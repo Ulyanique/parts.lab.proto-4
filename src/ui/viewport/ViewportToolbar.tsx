@@ -32,6 +32,14 @@ export default function ViewportToolbar({ isAssembly, opts, onView, onOpts, onSn
       >
         ОРТО
       </button>
+      <button
+        className="btn !h-6 !border-transparent"
+        data-on={Boolean(opts.bbox)}
+        onClick={() => onOpts({ bbox: !opts.bbox })}
+        title="Показать / скрыть габаритный бокс (B)"
+      >
+        ГАБАРИТ
+      </button>
       <button className="btn !h-6 !border-transparent" data-on={opts.wire} onClick={() => onOpts({ wire: !opts.wire })}>
         СЕТКА
       </button>

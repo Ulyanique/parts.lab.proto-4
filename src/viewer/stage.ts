@@ -1,10 +1,14 @@
 import {
   ACESFilmicToneMapping,
   AmbientLight,
+  BoxGeometry,
   CanvasTexture,
   Color,
   DirectionalLight,
+  EdgesGeometry,
   Group,
+  LineBasicMaterial,
+  LineSegments,
   Material,
   Matrix4,
   Mesh,
@@ -35,6 +39,7 @@ Object3D.DEFAULT_UP.set(0, 0, 1);
 export interface StageOptions {
   wire: boolean;
   ortho?: boolean;
+  bbox?: boolean;
   section: "off" | "x" | "y" | "z";
   sectionPos: number; // −1…1 относительно габарита
   explode: number; // 0…1
@@ -70,6 +75,7 @@ export class Stage {
   private light: DirectionalLight;
   private ground: Mesh;
   private contact: Mesh;
+  private bboxWire: LineSegments;
   private raf = 0;
   private dirty = true;
   private plane = new Plane(new Vector3(0, 1, 0), 0);
@@ -131,6 +137,13 @@ export class Stage {
     this.scene.add(this.contact);
 
     this.scene.add(this.model);
+
+    this.bboxWire = new LineSegments(
+      new EdgesGeometry(new BoxGeometry(1, 1, 1)),
+      new LineBasicMaterial({ color: 0x2563eb, transparent: true, opacity: 0.45 }),
+    );
+    this.bboxWire.visible = false;
+    this.scene.add(this.bboxWire);
 
     this.resizeObs = new ResizeObserver(() => this.resize());
     this.resizeObs.observe(host);
@@ -223,6 +236,12 @@ export class Stage {
     const bb = res.bbox;
     if (bb) {
       this.center.set((bb.min[0] + bb.max[0]) / 2, (bb.min[1] + bb.max[1]) / 2, (bb.min[2] + bb.max[2]) / 2);
+      this.bboxWire.position.copy(this.center);
+      this.bboxWire.scale.set(
+        Math.max(1e-4, bb.max[0] - bb.min[0]),
+        Math.max(1e-4, bb.max[1] - bb.min[1]),
+        Math.max(1e-4, bb.max[2] - bb.min[2]),
+      );
       this.radius = Math.max(1, Math.hypot(bb.max[0] - bb.min[0], bb.max[1] - bb.min[1], bb.max[2] - bb.min[2]) / 2);
       this.flat = bb.max[2] - bb.min[2] < 0.55 * Math.max(bb.max[0] - bb.min[0], bb.max[1] - bb.min[1]);
       const zmin = bb.min[2];
@@ -312,6 +331,7 @@ export class Stage {
     if (force || Boolean(prev.ortho) !== Boolean(o.ortho)) {
       this.setProjection(Boolean(o.ortho));
     }
+    this.bboxWire.visible = Boolean(o.bbox);
     if (force || prev.wire !== o.wire) {
       for (const e of this.entries) for (const m of e.meshes) (m.material as MeshPhysicalMaterial).wireframe = o.wire;
       for (const m of this.mats.values()) m.wireframe = o.wire;
