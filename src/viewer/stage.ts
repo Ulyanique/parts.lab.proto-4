@@ -28,6 +28,7 @@ import type { BuildResult, MaterialDef } from "../engine/build";
 import { geometryOf } from "./render";
 import { makeCapMaterial, makeMaterial } from "./materials";
 import { makeStudioEnvironment } from "./studio";
+import { projectAxes, ProjectedAxis } from "./axes";
 
 Object3D.DEFAULT_UP.set(0, 0, 1);
 
@@ -79,6 +80,7 @@ export class Stage {
   private hover: string | null = null;
   private resizeObs: ResizeObserver;
   private lastSide = 0;
+  private axesCb: ((axes: ProjectedAxis[]) => void) | null = null;
 
   constructor(private host: HTMLElement) {
     const r = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -138,6 +140,11 @@ export class Stage {
 
   setMaterialDefs(defs: Record<string, MaterialDef>) {
     this.materialDefs = defs;
+  }
+
+  onAxes(cb: ((axes: ProjectedAxis[]) => void) | null) {
+    this.axesCb = cb;
+    if (cb) cb(projectAxes(this.camera.quaternion));
   }
 
   private updateOrthoFrustum(aspect: number) {
@@ -385,6 +392,7 @@ export class Stage {
     if (changed || this.dirty) {
       this.updateSection();
       this.renderer.render(this.scene, this.camera);
+      if (this.axesCb) this.axesCb(projectAxes(this.camera.quaternion));
       this.dirty = false;
     }
   };

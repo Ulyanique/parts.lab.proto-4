@@ -1,9 +1,11 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BuildResult, Catalog } from "../engine/build";
 import { Stage, StageOptions, ViewPreset } from "../viewer/stage";
+import type { ProjectedAxis } from "../viewer/axes";
 import { download } from "../export/exporters";
 import { sanitizeFilename } from "../utils/format";
 import ViewportToolbar from "./viewport/ViewportToolbar";
+import AxesIndicator from "./viewport/AxesIndicator";
 
 interface Props {
   cat: Catalog;
@@ -23,13 +25,16 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const lastId = useRef("");
+  const [axes, setAxes] = useState<ProjectedAxis[]>([]);
 
   useEffect(() => {
     const s = new Stage(host.current!);
     s.setMaterialDefs(cat.materials);
+    s.onAxes(setAxes);
     stage.current = s;
     (window as any).__stage = s;
     return () => {
+      s.onAxes(null);
       s.dispose();
       stage.current = null;
     };
@@ -102,6 +107,8 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
           <div className="mono break-words">{error}</div>
         </div>
       )}
+
+      <AxesIndicator axes={axes} />
 
       <ViewportToolbar
         isAssembly={isAssembly}
