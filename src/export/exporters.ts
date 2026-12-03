@@ -3,6 +3,7 @@ import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildResult, Catalog, PartDef } from "../engine/build";
 import { renderDataOf } from "../viewer/render";
+import { sanitizeFilename } from "../utils/format";
 
 /** Треугольники в мировых координатах (сборка в собранном виде), мм, Z вверх */
 interface Item {
@@ -40,7 +41,7 @@ function collect(res: BuildResult): Item[] {
 }
 
 export function fileBase(res: BuildResult): string {
-  return res.resolved.designation.replace(/[^\p{L}\p{N}.×-]+/gu, "_").replace(/^_+|_+$/g, "");
+  return sanitizeFilename(res.resolved.designation);
 }
 
 export function toSTL(res: BuildResult): Blob {

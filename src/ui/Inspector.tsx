@@ -1,8 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
-import { BuildResult, Catalog, ParamInfo, PartDef, Resolved } from "../engine/build";
-import { download, fileBase, toGLB, toJSON, toOBJZip, toSTL } from "../export/exporters";
-import { rawSource } from "../catalog";
+import { useState } from "react";
+import { BuildResult, Catalog, PartDef, Resolved } from "../engine/build";
 import { cn } from "../utils/cn";
+import { fmtDimensions, fmtMass, fmtVolume } from "../utils/format";
+import ParamRow from "./inspector/ParamRow";
+import BomTab from "./inspector/BomTab";
+import DimsTab from "./inspector/DimsTab";
+import ExportBar from "./inspector/ExportBar";
+import JsonTab from "./inspector/JsonTab";
 
 interface Props {
   cat: Catalog;
@@ -10,101 +14,61 @@ interface Props {
   resolved: Resolved;
   result: BuildResult | null;
   hidden: Set<string>;
+  hasCustomParams: boolean;
+  isCustomJson: boolean;
   onValue: (key: string, v: any) => void;
   onSlot: (key: string, v: string) => void;
+  onReset: () => void;
+  onApplyJson: (next: PartDef) => void;
+  onResetJson: () => void;
+  onCopyLink: () => Promise<boolean>;
   onToggle: (group: string) => void;
+  onShowAll: () => void;
   onHover: (group: string | null) => void;
 }
 
-const fmtMass = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(3)} кг` : g >= 100 ? `${g.toFixed(1)} г` : `${g.toFixed(2)} г`);
-
-function NumField({ info, onCommit }: { info: ParamInfo; onCommit: (v: number) => void }) {
-  const [draft, setDraft] = useState(String(info.value));
-  useEffect(() => setDraft(String(info.value)), [info.value]);
-  const commit = () => {
-    const n = parseFloat(draft.replace(",", "."));
-    if (Number.isFinite(n)) onCommit(n);
-    else setDraft(String(info.value));
-  };
-  return (
-    <div className="flex items-center gap-2">
-      {info.min !== undefined && info.max !== undefined && (
-        <input type="range" min={info.min} max={info.max} step={info.step || 0.01} value={info.value} onChange={(e) => onCommit(+e.target.value)} />
-      )}
-      <input
-        type="number"
-        value={draft}
-        step={info.step || "any"}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => e.key === "Enter" && commit()}
-        className="mono h-7 w-[84px] shrink-0 border border-[var(--line)] bg-white px-1.5 text-right text-[12px]"
-      />
-    </div>
-  );
-}
-
-function ParamRow({ info, onValue }: { info: ParamInfo; onValue: (k: string, v: any) => void }) {
-  if (info.hidden) return null;
-  return (
-    <div className="grid grid-cols-[104px_1fr] items-center gap-2 py-1.5">
-      <label className="text-[11px] leading-[14px] text-zinc-600">
-        {info.label}
-        {info.unit ? <span className="text-zinc-400">, {info.unit}</span> : null}
-      </label>
-      {info.type === "select" ? (
-        <select
-          className="mono h-7 w-full border border-[var(--line)] bg-white px-1.5 text-[12px]"
-          value={String(info.value)}
-          onChange={(e) => onValue(info.key, info.options!.find((o) => String(o.v) === e.target.value)!.v)}
-        >
-          {info.options!.map((o) => (
-            <option key={String(o.v)} value={String(o.v)}>
-              {o.l}
-            </option>
-          ))}
-        </select>
-      ) : (
-        <NumField info={info} onCommit={(v) => onValue(info.key, v)} />
-      )}
-    </div>
-  );
-}
-
-export default function Inspector({ cat, def, resolved, result, hidden, onValue, onSlot, onToggle, onHover }: Props) {
+export default function Inspector({
+  cat,
+  def,
+  resolved,
+  result,
+  hidden,
+  hasCustomParams,
+  isCustomJson,
+  onValue,
+  onSlot,
+  onReset,
+  onApplyJson,
+  onResetJson,
+  onCopyLink,
+  onToggle,
+  onShowAll,
+  onHover,
+}: Props) {
   const [tab, setTab] = useState<"params" | "dims" | "bom" | "json">("params");
-  const [exporting, setExporting] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [copiedDesig, setCopiedDesig] = useState(false);
 
-  const groups = useMemo(() => {
-    if (!result) return [];
-    const m = new Map<string, { name: string; count: number; mass: number; part: BuildResult["instances"][number]["part"] }>();
-    for (const ins of result.instances) {
-      const g = m.get(ins.group);
-      if (g) {
-        g.count++;
-        g.mass += ins.part.mass;
-      } else m.set(ins.group, { name: ins.name, count: 1, mass: ins.part.mass, part: ins.part });
+  const handleCopy = async () => {
+    const ok = await onCopyLink();
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
     }
-    return [...m.entries()];
-  }, [result]);
+  };
+
+  const handleCopyDesig = async () => {
+    try {
+      await navigator.clipboard.writeText(resolved.designation);
+      setCopiedDesig(true);
+      setTimeout(() => setCopiedDesig(false), 1400);
+    } catch {
+      // ignore clipboard errors
+    }
+  };
 
   const bb = result?.bbox;
   const size = bb ? bb.max.map((v, i) => v - bb.min[i]) : null;
-
-  const run = async (kind: string) => {
-    if (!result) return;
-    setExporting(kind);
-    try {
-      await new Promise((r) => setTimeout(r, 20));
-      const base = fileBase(result);
-      if (kind === "stl") download(toSTL(result), `${base}.stl`);
-      else if (kind === "obj") download(toOBJZip(result, cat), `${base}_obj.zip`);
-      else if (kind === "glb") download(await toGLB(result, cat), `${base}.glb`);
-      else if (kind === "json") download(toJSON(result, def, cat), `${base}.json`);
-    } finally {
-      setExporting(null);
-    }
-  };
 
   const tabs: [typeof tab, string][] = [
     ["params", "Параметры"],
@@ -117,8 +81,30 @@ export default function Inspector({ cat, def, resolved, result, hidden, onValue,
     <aside className="flex h-full min-h-0 flex-col border-l border-[var(--line)] bg-white">
       {/* паспорт */}
       <div className="border-b border-[var(--line)] p-3">
-        <div className="label mb-1">Обозначение</div>
-        <div className="mono text-[13px] font-semibold leading-[18px] text-zinc-900">{resolved.designation}</div>
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <div className="label">Обозначение</div>
+          <div className="flex items-center gap-1">
+            {hasCustomParams && (
+              <button type="button" className="btn !h-5 !px-1.5 !text-[10px]" onClick={onReset} title="Сбросить параметры по умолчанию">
+                Сброс
+              </button>
+            )}
+            <button type="button" className="btn !h-5 !px-1.5 !text-[10px]" onClick={handleCopy} title="Скопировать ссылку на текущую конфигурацию">
+              {copied ? "Скопировано" : "Ссылка"}
+            </button>
+          </div>
+        </div>
+        <button
+          type="button"
+          onClick={handleCopyDesig}
+          title="Нажмите, чтобы скопировать обозначение"
+          className="mono group flex w-full items-baseline justify-between gap-2 text-left text-[13px] font-semibold leading-[18px] text-zinc-900 hover:text-zinc-700"
+        >
+          <span>{resolved.designation}</span>
+          <span className="shrink-0 text-[10px] font-normal text-zinc-400 group-hover:text-zinc-700">
+            {copiedDesig ? "✓" : "⧉"}
+          </span>
+        </button>
         <div className="mt-1 flex flex-wrap gap-1">
           {def.designations.map((d) => (
             <span key={d} className="mono border border-zinc-300 px-1.5 text-[10px] leading-[16px] text-zinc-600">
@@ -129,7 +115,7 @@ export default function Inspector({ cat, def, resolved, result, hidden, onValue,
         <div className="mt-3 grid grid-cols-2 gap-px border border-[var(--line)] bg-[var(--line)]">
           {[
             ["Масса", result ? fmtMass(result.mass) : "—"],
-            ["Объём", result ? `${(result.volume / 1000).toFixed(result.volume > 1e5 ? 1 : 2)} см³` : "—"],
+            ["Объём", result ? fmtVolume(result.volume) : "—"],
           ].map(([k, v]) => (
             <div key={k} className="bg-white px-2 py-1.5">
               <div className="label !text-[9px]">{k}</div>
@@ -138,7 +124,7 @@ export default function Inspector({ cat, def, resolved, result, hidden, onValue,
           ))}
           <div className="col-span-2 bg-white px-2 py-1.5">
             <div className="label !text-[9px]">Габарит, мм</div>
-            <div className="mono truncate text-[12px] text-zinc-900">{size ? size.map((v) => v.toFixed(v >= 100 ? 1 : 2)).join(" × ") : "—"}</div>
+            <div className="mono truncate text-[12px] text-zinc-900">{size ? fmtDimensions(size) : "—"}</div>
           </div>
         </div>
       </div>
@@ -149,7 +135,10 @@ export default function Inspector({ cat, def, resolved, result, hidden, onValue,
           <button
             key={k}
             onClick={() => setTab(k)}
-            className={cn("flex-1 border-b-2 py-2 text-[10px] uppercase tracking-[0.14em] transition-colors", tab === k ? "border-zinc-900 font-semibold text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800")}
+            className={cn(
+              "flex-1 border-b-2 py-2 text-[10px] uppercase tracking-[0.14em] transition-colors",
+              tab === k ? "border-zinc-900 font-semibold text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800",
+            )}
           >
             {l}
           </button>
@@ -186,94 +175,18 @@ export default function Inspector({ cat, def, resolved, result, hidden, onValue,
           </div>
         )}
 
-        {tab === "dims" && (
-          <div>
-            <table className="w-full border-collapse text-[11.5px]">
-              <tbody>
-                {resolved.show.map((r, i) => (
-                  <tr key={i} className="border-b border-zinc-200">
-                    <td className="py-1.5 pr-2 text-zinc-600">{r.label}</td>
-                    <td className="mono py-1.5 text-right text-zinc-900">
-                      {r.value}
-                      {r.unit ? <span className="ml-1 text-zinc-400">{r.unit}</span> : null}
-                    </td>
-                  </tr>
-                ))}
-                {size && (
-                  <tr className="border-b border-zinc-200">
-                    <td className="py-1.5 pr-2 text-zinc-600">Габарит (X×Y×Z)</td>
-                    <td className="mono py-1.5 text-right text-zinc-900">
-                      {size.map((v) => v.toFixed(2)).join(" × ")}
-                      <span className="ml-1 text-zinc-400">мм</span>
-                    </td>
-                  </tr>
-                )}
-                {result && (
-                  <tr className="border-b border-zinc-200">
-                    <td className="py-1.5 pr-2 text-zinc-600">Масса (по объёму сетки)</td>
-                    <td className="mono py-1.5 text-right text-zinc-900">{result.mass.toFixed(3)} г</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-            <p className="mt-3 text-[10px] leading-4 text-zinc-400">
-              Значения подставляются из таблиц стандарта (catalog/tables/*.json) и формул детали. Масса — объём триангулированной сетки × плотность материала.
-            </p>
-          </div>
-        )}
+        {tab === "dims" && <DimsTab resolved={resolved} result={result} size={size} />}
 
         {tab === "bom" && (
-          <div>
-            {groups.map(([gid, g]) => (
-              <div key={gid} className="mb-2 border border-[var(--line)]" onMouseEnter={() => onHover(gid)} onMouseLeave={() => onHover(null)}>
-                <div className="flex items-center gap-2 bg-[var(--paper)] px-2 py-1.5">
-                  <button className="mono h-5 w-5 border border-zinc-300 bg-white text-[10px] leading-none" title="Показать / скрыть" onClick={() => onToggle(gid)}>
-                    {hidden.has(gid) ? "○" : "●"}
-                  </button>
-                  <div className="min-w-0 flex-1 truncate text-[11.5px] font-medium">{g.name}</div>
-                  <div className="mono text-[11px] text-zinc-700">×{g.count}</div>
-                </div>
-                {g.part.bodies.map((b, i) => (
-                  <div key={i} className="grid grid-cols-[1fr_auto] gap-x-2 border-t border-zinc-200 px-2 py-1 text-[10.5px]">
-                    <div className="truncate text-zinc-600">{b.name}</div>
-                    <div className="mono text-right text-zinc-900">{b.mass.toFixed(3)} г</div>
-                    <div className="col-span-2 truncate text-[10px] text-zinc-400">{cat.materials[b.material]?.name}</div>
-                  </div>
-                ))}
-                <div className="mono border-t border-zinc-200 px-2 py-1 text-right text-[10.5px] text-zinc-700">Σ {fmtMass(g.mass)}</div>
-              </div>
-            ))}
-          </div>
+          <BomTab cat={cat} result={result} hidden={hidden} fmtMass={fmtMass} onToggle={onToggle} onShowAll={onShowAll} onHover={onHover} />
         )}
 
         {tab === "json" && (
-          <div>
-            <div className="label mb-1">catalog/parts/{def.id}.json</div>
-            <pre className="mono max-h-none whitespace-pre-wrap break-words border border-[var(--line)] bg-[var(--paper)] p-2 text-[10px] leading-[14px] text-zinc-700">{rawSource[def.id] ?? JSON.stringify(def, null, 2)}</pre>
-            <p className="mt-2 text-[10px] leading-4 text-zinc-400">
-              Деталь целиком описывается данными: параметры, таблица стандарта, формулы и дерево геометрии (revolve · extrude · loft · thread · булевы операции · паттерны). Для новой детали достаточно добавить JSON.
-            </p>
-          </div>
+          <JsonTab def={def} isCustomJson={isCustomJson} onApplyJson={onApplyJson} onResetJson={onResetJson} />
         )}
       </div>
 
-      {/* экспорт */}
-      <div className="border-t border-[var(--line)] p-3">
-        <div className="label mb-2">Экспорт модели</div>
-        <div className="grid grid-cols-4 gap-1.5">
-          {[
-            ["stl", "STL"],
-            ["obj", "OBJ"],
-            ["glb", "GLB"],
-            ["json", "JSON"],
-          ].map(([k, l]) => (
-            <button key={k} className="btn mono" disabled={!result || !!exporting} onClick={() => run(k)}>
-              {exporting === k ? "…" : l}
-            </button>
-          ))}
-        </div>
-        <div className="mt-2 text-[10px] leading-4 text-zinc-400">Триангулированная сетка, мм, ось Z вверх. GLB — PBR-материалы, м, Y вверх. Формат B-rep (STEP) не поддерживается.</div>
-      </div>
+      <ExportBar cat={cat} def={def} result={result} hidden={hidden} />
     </aside>
   );
 }

@@ -1,62 +1,111 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { catalog } from "./catalog";
-import { BuildResult, buildEntry, Quality, resolve } from "./engine/build";
+import { BuildResult, PartDef, Quality, resolve } from "./engine/build";
+import { reapplyMaterials } from "./engine/recolor";
+import { buildInWorker } from "./engine/workerClient";
 import type { StageOptions } from "./viewer/stage";
+import Header from "./ui/Header";
+import HelpModal from "./ui/HelpModal";
 import Sidebar from "./ui/Sidebar";
 import Viewport from "./ui/Viewport";
 import Inspector from "./ui/Inspector";
 import { cn } from "./utils/cn";
+import { buildShareUrl, readUrlState } from "./utils/urlState";
+import { Lang, loadPrefs, savePrefs } from "./utils/storage";
 
 const EMPTY: Record<string, any> = {};
 const EMPTY_S: Record<string, string> = {};
 
 export default function App() {
-  const [selected, setSelected] = useState(() => new URLSearchParams(location.search).get("part") || "iso4017");
-  const [values, setValues] = useState<Record<string, Record<string, any>>>(() => {
-    // глубокие ссылки: ?part=gear_spur&p.beta=20&p.z=30
-    const q = new URLSearchParams(location.search);
-    const v: Record<string, any> = {};
-    q.forEach((val, key) => {
-      if (key.startsWith("p.")) v[key.slice(2)] = val !== "" && Number.isFinite(Number(val)) ? Number(val) : val;
-    });
-    return Object.keys(v).length ? { [q.get("part") || "iso4017"]: v } : {};
-  });
-  const [slots, setSlots] = useState<Record<string, Record<string, string>>>({});
-  const [quality, setQuality] = useState<Quality>("standard");
+  const initial = useMemo(() => readUrlState(location.search), []);
+  const initialPrefs = useMemo(() => loadPrefs(), []);
+  const [selected, setSelected] = useState(initial.partId);
+  const [values, setValues] = useState<Record<string, Record<string, any>>>(initial.values);
+  const [slots, setSlots] = useState<Record<string, Record<string, string>>>(initial.slots);
+  const [quality, setQuality] = useState<Quality>(initialPrefs.quality);
   const [opts, setOpts] = useState<StageOptions>({ wire: false, section: "off", sectionPos: 0, explode: 0 });
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [hover, setHover] = useState<string | null>(null);
   const [result, setResult] = useState<BuildResult | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [showLeft, setShowLeft] = useState(initialPrefs.showLeft);
+  const [showRight, setShowRight] = useState(initialPrefs.showRight);
+  const [lang, setLang] = useState<Lang>(initialPrefs.lang);
+  const [favorites, setFavorites] = useState<Set<string>>(() => new Set(initialPrefs.favorites));
+  const [showHelp, setShowHelp] = useState(false);
+  const [customDefs, setCustomDefs] = useState<Record<string, PartDef>>({});
 
-  const def = catalog.parts[selected] ?? catalog.parts["iso4017"];
+  useEffect(() => {
+    savePrefs({ quality, showLeft, showRight, lang, favorites: [...favorites] });
+  }, [quality, showLeft, showRight, lang, favorites]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "?") setShowHelp((v) => !v);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
+  const baseDef = catalog.parts[selected] ?? catalog.parts["iso4017"];
+  const def = customDefs[baseDef.id] ?? baseDef;
+  const isCustomJson = Boolean(customDefs[baseDef.id]);
   const vals = values[def.id] ?? EMPTY;
   const sl = slots[def.id] ?? EMPTY_S;
   const resolved = useMemo(() => resolve(def, catalog, vals, sl), [def, vals, sl]);
 
   useEffect(() => {
+    document.title = resolved.designation ? `${resolved.designation} — PARTGEN` : "PARTGEN";
+  }, [resolved.designation]);
+
+  const geomKey = useMemo(
+    () => `${def.id}|${quality}|${JSON.stringify(vals)}|${isCustomJson ? JSON.stringify(def) : ""}`,
+    [def, quality, vals, isCustomJson],
+  );
+  const lastGeomKey = useRef("");
+  const lastResult = useRef<BuildResult | null>(null);
+
+  useEffect(() => {
     let cancelled = false;
+
+    if (lastResult.current && lastGeomKey.current === geomKey) {
+      const fast = reapplyMaterials(lastResult.current, def, catalog, vals, sl);
+      if (fast) {
+        lastResult.current = fast;
+        setResult(fast);
+        setError(null);
+        setBusy(false);
+        return;
+      }
+    }
+
     setBusy(true);
     const t = setTimeout(() => {
-      try {
-        const r = buildEntry(def, catalog, vals, sl, quality);
-        if (!cancelled) {
-          setResult(r);
-          setError(null);
-        }
-      } catch (e) {
-        console.error(e);
-        if (!cancelled) setError((e as Error).message);
-      } finally {
-        if (!cancelled) setBusy(false);
-      }
-    }, 80);
+      buildInWorker(def, vals, sl, quality)
+        .then((r) => {
+          if (!cancelled) {
+            lastGeomKey.current = geomKey;
+            lastResult.current = r;
+            setResult(r);
+            setError(null);
+          }
+        })
+        .catch((e) => {
+          console.error(e);
+          if (!cancelled) setError((e as Error).message);
+        })
+        .finally(() => {
+          if (!cancelled) setBusy(false);
+        });
+    }, 60);
     return () => {
       cancelled = true;
       clearTimeout(t);
     };
-  }, [def, vals, sl, quality]);
+  }, [def, vals, sl, quality, geomKey]);
 
   const select = useCallback((id: string) => {
     setSelected(id);
@@ -74,6 +123,43 @@ export default function App() {
     (k: string, v: string) => setSlots((s) => ({ ...s, [def.id]: { ...(s[def.id] ?? {}), [k]: v } })),
     [def.id],
   );
+  const onReset = useCallback(() => {
+    setValues((s) => {
+      const next = { ...s };
+      delete next[def.id];
+      return next;
+    });
+    setSlots((s) => {
+      const next = { ...s };
+      delete next[def.id];
+      return next;
+    });
+    history.replaceState(null, "", `?part=${def.id}`);
+  }, [def.id]);
+
+  const onApplyJson = useCallback(
+    (next: PartDef) => setCustomDefs((d) => ({ ...d, [baseDef.id]: next })),
+    [baseDef.id],
+  );
+  const onResetJson = useCallback(() => {
+    setCustomDefs((d) => {
+      const next = { ...d };
+      delete next[baseDef.id];
+      return next;
+    });
+  }, [baseDef.id]);
+
+  const onCopyLink = useCallback(async () => {
+    const shareUrl = buildShareUrl(location.href, def.id, resolved.values, resolved.slotVals);
+    history.replaceState(null, "", shareUrl);
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      return true;
+    } catch {
+      return false;
+    }
+  }, [def.id, resolved.values, resolved.slotVals]);
+
   const onToggle = useCallback(
     (g: string) =>
       setHidden((h) => {
@@ -84,38 +170,55 @@ export default function App() {
       }),
     [],
   );
+  const onShowAll = useCallback(() => setHidden(new Set()), []);
+  const onToggleFavorite = useCallback((id: string) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
+
+  const hasCustomParams = Object.keys(vals).length > 0 || Object.keys(sl).length > 0;
+  const gridCols =
+    showLeft && showRight
+      ? "grid-cols-[264px_minmax(0,1fr)_328px]"
+      : showLeft
+        ? "grid-cols-[264px_minmax(0,1fr)]"
+        : showRight
+          ? "grid-cols-[minmax(0,1fr)_328px]"
+          : "grid-cols-[minmax(0,1fr)]";
 
   return (
     <div className="grid h-full grid-rows-[40px_1fr]">
-      <header className="flex items-center justify-between border-b border-[var(--line)] bg-white px-4">
-        <div className="flex items-baseline gap-4">
-          <span className="mono text-[12px] font-bold tracking-[0.28em]">PARTGEN</span>
-          <span className="label hidden md:inline">Параметрический генератор деталей · ISO · DIN · ГОСТ</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="label">Качество сетки</span>
-          <div className="flex">
-            {(
-              [
-                ["draft", "Черновик"],
-                ["standard", "Стандарт"],
-                ["fine", "Высокое"],
-              ] as [Quality, string][]
-            ).map(([q, l]) => (
-              <button key={q} data-on={quality === q} className={cn("btn !h-6", q !== "draft" && "-ml-px")} onClick={() => setQuality(q)}>
-                {l}
-              </button>
-            ))}
-          </div>
-        </div>
-      </header>
-      <main className="grid min-h-0 grid-cols-[264px_minmax(0,1fr)_328px]">
-        <Sidebar cat={catalog} selected={def.id} onSelect={select} />
+      <Header
+        quality={quality}
+        lang={lang}
+        showLeft={showLeft}
+        showRight={showRight}
+        onQuality={setQuality}
+        onLang={setLang}
+        onToggleLeft={() => setShowLeft((v) => !v)}
+        onToggleRight={() => setShowRight((v) => !v)}
+        onHelp={() => setShowHelp(true)}
+      />
+      <main className={cn("grid min-h-0", gridCols)}>
+        {showLeft && (
+          <Sidebar
+            cat={catalog}
+            selected={def.id}
+            lang={lang}
+            favorites={favorites}
+            onSelect={select}
+            onToggleFavorite={onToggleFavorite}
+          />
+        )}
         <Viewport
           cat={catalog}
           result={result}
           designation={resolved.designation}
-          title={def.name.ru}
+          title={def.name[lang] || def.name.ru}
           isAssembly={def.kind === "assembly"}
           opts={opts}
           hidden={hidden}
@@ -124,8 +227,28 @@ export default function App() {
           error={error ?? resolved.error ?? null}
           onOpts={setOpts}
         />
-        <Inspector cat={catalog} def={def} resolved={resolved} result={result} hidden={hidden} onValue={onValue} onSlot={onSlot} onToggle={onToggle} onHover={setHover} />
+        {showRight && (
+          <Inspector
+            cat={catalog}
+            def={def}
+            resolved={resolved}
+            result={result}
+            hidden={hidden}
+            hasCustomParams={hasCustomParams}
+            isCustomJson={isCustomJson}
+            onValue={onValue}
+            onSlot={onSlot}
+            onReset={onReset}
+            onApplyJson={onApplyJson}
+            onResetJson={onResetJson}
+            onCopyLink={onCopyLink}
+            onToggle={onToggle}
+            onShowAll={onShowAll}
+            onHover={setHover}
+          />
+        )}
       </main>
+      <HelpModal open={showHelp} onClose={() => setShowHelp(false)} />
     </div>
   );
 }
