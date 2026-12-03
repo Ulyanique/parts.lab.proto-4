@@ -8,6 +8,8 @@
     "build": "vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "test:catalog": "npx esbuild scripts/test-all.ts --bundle --platform=node --format=esm --outfile=/tmp/partgen-test-all.mjs && node /tmp/partgen-test-all.mjs"
   },
   "dependencies": {
@@ -29,6 +31,7 @@
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
     "vite": "7.3.7",
-    "vite-plugin-singlefile": "2.3.0"
+    "vite-plugin-singlefile": "2.3.0",
+    "vitest": "^5.1.2"
   }
 }

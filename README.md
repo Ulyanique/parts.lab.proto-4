@@ -20,10 +20,13 @@ npm run dev
 
 ```bash
 npm run typecheck      # проверка типов TypeScript
+npm test               # unit- и интеграционные тесты (Vitest)
 npm run build          # production-сборка (single-file bundle)
 npm run test:catalog   # геометрическая проверка всех деталей каталога
 ```
 
 ## Документация
-- [src/catalog/README.md](src/catalog/README.md) — формат каталога деталей, выражений, узлов геометрии и сборок.
+- [ARCHITECTURE.md](ARCHITECTURE.md) — архитектура слоёв и поток данных.
 - [AGENTS.md](AGENTS.md) — универсальный стандарт максимальной модульности кода (MMS) и карта слоёв проекта.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — руководство по контрибуции и добавлению деталей.
+- [src/catalog/README.md](src/catalog/README.md) — формат каталога деталей, выражений, узлов геометрии и сборок.

@@ -93,6 +93,7 @@ ui / entry         (компоненты, связывание состояни�
 ### Обязательные команды проверки
 ```bash
 npm run typecheck      # строгая проверка TypeScript (tsc --noEmit)
+npm test               # unit- и интеграционные тесты (Vitest)
 npm run build          # production-сборка Vite
 npm run test:catalog   # прогон всех деталей и таблиц каталога
 ```
