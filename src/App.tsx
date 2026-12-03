@@ -10,25 +10,31 @@ import Viewport from "./ui/Viewport";
 import Inspector from "./ui/Inspector";
 import { cn } from "./utils/cn";
 import { buildShareUrl, readUrlState } from "./utils/urlState";
+import { loadPrefs, savePrefs } from "./utils/storage";
 
 const EMPTY: Record<string, any> = {};
 const EMPTY_S: Record<string, string> = {};
 
 export default function App() {
   const initial = useMemo(() => readUrlState(location.search), []);
+  const initialPrefs = useMemo(() => loadPrefs(), []);
   const [selected, setSelected] = useState(initial.partId);
   const [values, setValues] = useState<Record<string, Record<string, any>>>(initial.values);
   const [slots, setSlots] = useState<Record<string, Record<string, string>>>(initial.slots);
-  const [quality, setQuality] = useState<Quality>("standard");
+  const [quality, setQuality] = useState<Quality>(initialPrefs.quality);
   const [opts, setOpts] = useState<StageOptions>({ wire: false, section: "off", sectionPos: 0, explode: 0 });
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [hover, setHover] = useState<string | null>(null);
   const [result, setResult] = useState<BuildResult | null>(null);
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [showLeft, setShowLeft] = useState(true);
-  const [showRight, setShowRight] = useState(true);
+  const [showLeft, setShowLeft] = useState(initialPrefs.showLeft);
+  const [showRight, setShowRight] = useState(initialPrefs.showRight);
   const [customDefs, setCustomDefs] = useState<Record<string, PartDef>>({});
+
+  useEffect(() => {
+    savePrefs({ quality, showLeft, showRight });
+  }, [quality, showLeft, showRight]);
 
   const baseDef = catalog.parts[selected] ?? catalog.parts["iso4017"];
   const def = customDefs[baseDef.id] ?? baseDef;

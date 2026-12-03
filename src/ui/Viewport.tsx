@@ -108,7 +108,7 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
         </div>
       )}
 
-      <AxesIndicator axes={axes} />
+      <AxesIndicator axes={axes} onView={view} />
 
       <ViewportToolbar
         isAssembly={isAssembly}
