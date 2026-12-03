@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { BuildResult, Catalog, PartDef, Resolved } from "../engine/build";
-import { getPartJson } from "../catalog";
 import { cn } from "../utils/cn";
 import { fmtDimensions, fmtMass, fmtVolume } from "../utils/format";
 import ParamRow from "./inspector/ParamRow";
 import BomTab from "./inspector/BomTab";
 import DimsTab from "./inspector/DimsTab";
 import ExportBar from "./inspector/ExportBar";
+import JsonTab from "./inspector/JsonTab";
 
 interface Props {
   cat: Catalog;
@@ -15,9 +15,12 @@ interface Props {
   result: BuildResult | null;
   hidden: Set<string>;
   hasCustomParams: boolean;
+  isCustomJson: boolean;
   onValue: (key: string, v: any) => void;
   onSlot: (key: string, v: string) => void;
   onReset: () => void;
+  onApplyJson: (next: PartDef) => void;
+  onResetJson: () => void;
   onCopyLink: () => Promise<boolean>;
   onToggle: (group: string) => void;
   onHover: (group: string | null) => void;
@@ -30,9 +33,12 @@ export default function Inspector({
   result,
   hidden,
   hasCustomParams,
+  isCustomJson,
   onValue,
   onSlot,
   onReset,
+  onApplyJson,
+  onResetJson,
   onCopyLink,
   onToggle,
   onHover,
@@ -151,15 +157,7 @@ export default function Inspector({
         {tab === "bom" && <BomTab cat={cat} result={result} hidden={hidden} fmtMass={fmtMass} onToggle={onToggle} onHover={onHover} />}
 
         {tab === "json" && (
-          <div>
-            <div className="label mb-1">catalog/parts/{def.id}.json</div>
-            <pre className="mono max-h-none whitespace-pre-wrap break-words border border-[var(--line)] bg-[var(--paper)] p-2 text-[10px] leading-[14px] text-zinc-700">
-              {getPartJson(def)}
-            </pre>
-            <p className="mt-2 text-[10px] leading-4 text-zinc-400">
-              Деталь целиком описывается данными: параметры, таблица стандарта, формулы и дерево геометрии (revolve · extrude · loft · thread · булевы операции · паттерны). Для новой детали достаточно добавить JSON.
-            </p>
-          </div>
+          <JsonTab def={def} isCustomJson={isCustomJson} onApplyJson={onApplyJson} onResetJson={onResetJson} />
         )}
       </div>
 

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { catalog } from "./catalog";
-import { BuildResult, buildEntry, Quality, resolve } from "./engine/build";
+import { BuildResult, buildEntry, PartDef, Quality, resolve } from "./engine/build";
 import { reapplyMaterials } from "./engine/recolor";
 import type { StageOptions } from "./viewer/stage";
 import Header from "./ui/Header";
@@ -27,13 +27,19 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [showLeft, setShowLeft] = useState(true);
   const [showRight, setShowRight] = useState(true);
+  const [customDefs, setCustomDefs] = useState<Record<string, PartDef>>({});
 
-  const def = catalog.parts[selected] ?? catalog.parts["iso4017"];
+  const baseDef = catalog.parts[selected] ?? catalog.parts["iso4017"];
+  const def = customDefs[baseDef.id] ?? baseDef;
+  const isCustomJson = Boolean(customDefs[baseDef.id]);
   const vals = values[def.id] ?? EMPTY;
   const sl = slots[def.id] ?? EMPTY_S;
   const resolved = useMemo(() => resolve(def, catalog, vals, sl), [def, vals, sl]);
 
-  const geomKey = useMemo(() => `${def.id}|${quality}|${JSON.stringify(vals)}`, [def.id, quality, vals]);
+  const geomKey = useMemo(
+    () => `${def.id}|${quality}|${JSON.stringify(vals)}|${isCustomJson ? JSON.stringify(def) : ""}`,
+    [def, quality, vals, isCustomJson],
+  );
   const lastGeomKey = useRef("");
   const lastResult = useRef<BuildResult | null>(null);
 
@@ -104,6 +110,18 @@ export default function App() {
     history.replaceState(null, "", `?part=${def.id}`);
   }, [def.id]);
 
+  const onApplyJson = useCallback(
+    (next: PartDef) => setCustomDefs((d) => ({ ...d, [baseDef.id]: next })),
+    [baseDef.id],
+  );
+  const onResetJson = useCallback(() => {
+    setCustomDefs((d) => {
+      const next = { ...d };
+      delete next[baseDef.id];
+      return next;
+    });
+  }, [baseDef.id]);
+
   const onCopyLink = useCallback(async () => {
     const shareUrl = buildShareUrl(location.href, def.id, resolved.values, resolved.slotVals);
     history.replaceState(null, "", shareUrl);
@@ -169,9 +187,12 @@ export default function App() {
             result={result}
             hidden={hidden}
             hasCustomParams={hasCustomParams}
+            isCustomJson={isCustomJson}
             onValue={onValue}
             onSlot={onSlot}
             onReset={onReset}
+            onApplyJson={onApplyJson}
+            onResetJson={onResetJson}
             onCopyLink={onCopyLink}
             onToggle={onToggle}
             onHover={setHover}
