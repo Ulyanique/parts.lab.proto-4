@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Catalog } from "../engine/build";
 import { cn } from "../utils/cn";
 import { matchesPart } from "../utils/search";
@@ -11,6 +11,7 @@ interface Props {
 
 export default function Sidebar({ cat, selected, onSelect }: Props) {
   const [q, setQ] = useState("");
+  const inputRef = useRef<HTMLInputElement>(null);
   const parts = useMemo(() => Object.values(cat.parts).filter((p) => !p.hidden), [cat]);
   const total = parts.length;
   const sections = useMemo(
@@ -26,14 +27,35 @@ export default function Sidebar({ cat, selected, onSelect }: Props) {
     [cat.categories, parts, q],
   );
 
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === "/") {
+        e.preventDefault();
+        inputRef.current?.focus();
+        inputRef.current?.select();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   return (
     <aside className="flex h-full min-h-0 flex-col border-r border-[var(--line)] bg-white">
       <div className="relative border-b border-[var(--line)] p-3">
         <input
+          ref={inputRef}
           type="text"
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Поиск: ISO 4017, DIN 933, 6204, гайка…"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              if (q) setQ("");
+              else inputRef.current?.blur();
+            }
+          }}
+          placeholder="Поиск (/): ISO 4017, DIN 933, 6204…"
           className="h-8 w-full border border-[var(--line)] bg-white pl-2 pr-7 text-[12px] placeholder:text-zinc-400"
         />
         {q && (
