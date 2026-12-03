@@ -97,3 +97,8 @@ npm test               # unit- и интеграционные тесты (Vites
 npm run build          # production-сборка Vite
 npm run test:catalog   # прогон всех деталей и таблиц каталога
 ```
+
+### Обновления GitHub Actions Workflows
+- AI-агенты **не должны** создавать или изменять файлы напрямую в `.github/workflows/` (из-за ограничений прав токена `workflows`).
+- Все новые и обновлённые workflow-файлы размещаются в `.github/workflows-updates/` (например, `.github/workflows-updates/ci.yml`).
+- Перенос файлов из `.github/workflows-updates/` в `.github/workflows/` владелец репозитория выполняет лично.
