@@ -1,5 +1,7 @@
 import { useMemo } from "react";
 import { BuildResult, Catalog } from "../../engine/build";
+import { buildBomCsv } from "../../export/bomCsv";
+import { download, fileBase } from "../../export/exporters";
 
 interface Props {
   cat: Catalog;
@@ -29,12 +31,28 @@ export default function BomTab({ cat, result, hidden, fmtMass, onToggle, onShowA
 
   return (
     <div>
-      {hidden.size > 0 && (
+      {result && (
         <div className="mb-2 flex items-center justify-between border border-[var(--line)] bg-[var(--paper)] px-2 py-1 text-[10.5px]">
-          <span className="text-zinc-600">Скрыто групп: {hidden.size}</span>
-          <button type="button" className="btn !h-5 !px-1.5 !text-[10px]" onClick={onShowAll}>
-            Показать все
-          </button>
+          <span className="text-zinc-600">
+            {hidden.size > 0 ? `Скрыто групп: ${hidden.size}` : `Групп в составе: ${groups.length}`}
+          </span>
+          <div className="flex items-center gap-1">
+            {hidden.size > 0 && (
+              <button type="button" className="btn !h-5 !px-1.5 !text-[10px]" onClick={onShowAll}>
+                Показать все
+              </button>
+            )}
+            <button
+              type="button"
+              className="btn mono !h-5 !px-1.5 !text-[10px]"
+              title="Скачать спецификацию (BOM) в CSV для Excel"
+              onClick={() =>
+                download(new Blob([buildBomCsv(result, cat)], { type: "text/csv;charset=utf-8" }), `${fileBase(result)}_bom.csv`)
+              }
+            >
+              CSV
+            </button>
+          </div>
         </div>
       )}
       {groups.map(([gid, g]) => (
