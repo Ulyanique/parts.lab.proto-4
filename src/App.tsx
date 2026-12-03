@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { catalog } from "./catalog";
-import { BuildResult, buildEntry, PartDef, Quality, resolve } from "./engine/build";
+import { BuildResult, PartDef, Quality, resolve } from "./engine/build";
 import { reapplyMaterials } from "./engine/recolor";
+import { buildInWorker } from "./engine/workerClient";
 import type { StageOptions } from "./viewer/stage";
 import Header from "./ui/Header";
 import Sidebar from "./ui/Sidebar";
@@ -59,21 +60,23 @@ export default function App() {
 
     setBusy(true);
     const t = setTimeout(() => {
-      try {
-        const r = buildEntry(def, catalog, vals, sl, quality);
-        if (!cancelled) {
-          lastGeomKey.current = geomKey;
-          lastResult.current = r;
-          setResult(r);
-          setError(null);
-        }
-      } catch (e) {
-        console.error(e);
-        if (!cancelled) setError((e as Error).message);
-      } finally {
-        if (!cancelled) setBusy(false);
-      }
-    }, 80);
+      buildInWorker(def, vals, sl, quality)
+        .then((r) => {
+          if (!cancelled) {
+            lastGeomKey.current = geomKey;
+            lastResult.current = r;
+            setResult(r);
+            setError(null);
+          }
+        })
+        .catch((e) => {
+          console.error(e);
+          if (!cancelled) setError((e as Error).message);
+        })
+        .finally(() => {
+          if (!cancelled) setBusy(false);
+        });
+    }, 60);
     return () => {
       cancelled = true;
       clearTimeout(t);
