@@ -17,11 +17,12 @@ interface Props {
   hidden: Set<string>;
   hover: string | null;
   busy: boolean;
+  stale: boolean;
   error: string | null;
   onOpts: (o: StageOptions) => void;
 }
 
-export default function Viewport({ cat, result, designation, title, isAssembly, opts, hidden, hover, busy, error, onOpts }: Props) {
+export default function Viewport({ cat, result, designation, title, isAssembly, opts, hidden, hover, busy, stale, error, onOpts }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const lastId = useRef("");
@@ -102,6 +103,11 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
         )}
         <div>ЛКМ — вращение · ПКМ — сдвиг · колесо — масштаб · 1–4 / O / B / W / X</div>
       </div>
+      {stale && (
+        <div role="status" className="pointer-events-none absolute bottom-14 left-3 border border-amber-600 bg-amber-50 px-2 py-1 text-[11px] text-amber-900">
+          Показана предыдущая модель. Экспорт недоступен до успешного построения.
+        </div>
+      )}
       {error && (
         <div className="absolute left-1/2 top-1/2 max-w-md -translate-x-1/2 -translate-y-1/2 border border-red-700 bg-white p-3 text-[11px] text-red-800">
           <div className="label mb-1 text-red-700">Ошибка генерации</div>
@@ -112,11 +118,13 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
       <AxesIndicator axes={axes} onView={view} />
 
       <ViewportToolbar
+        canSnapshot={Boolean(result) && !stale}
         isAssembly={isAssembly}
         opts={opts}
         onView={view}
         onOpts={set}
         onSnapshot={() => {
+          if (!result || stale) return;
           const url = stage.current?.snapshot();
           if (!url) return;
           fetch(url)

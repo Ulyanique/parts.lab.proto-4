@@ -39,3 +39,22 @@ describe("engine/expr", () => {
     expect(() => evaluate("2 + * 3", {})).toThrow();
   });
 });
+
+describe("expression resource limits", () => {
+  it("keeps normal and fractional ranges deterministic", () => {
+    expect(evaluate("range(1, 3)", {})).toEqual([1, 2, 3]);
+    expect(evaluate("range(0, 0.3, 0.1)", {})).toEqual([0, 0.1, 0.2, 0.3]);
+    expect(evaluate("range(3, 1)", {})).toEqual([]);
+  });
+
+  it.each(["range(0, 1, 0)", "range(0, 1, -1)", "range(0, 1/0)", "range(0, 1, 1e-100)", "range(0, 10000)"])(
+    "rejects unsafe range: %s", (source) => expect(() => evaluate(source, {})).toThrow("range()"),
+  );
+
+  it("rejects unterminated strings and excessive expressions", () => {
+    expect(() => evaluate("'unterminated", {})).toThrow("Незакрытая");
+    expect(() => evaluate("1".repeat(4097), {})).toThrow("длинное");
+    expect(() => evaluate("(".repeat(41) + "1" + ")".repeat(41), {})).toThrow("вложенное");
+    expect(() => evaluate(Array(300).fill("1").join("+"), {})).toThrow("токенов");
+  });
+});

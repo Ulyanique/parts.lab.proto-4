@@ -10,9 +10,12 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:catalog": "npx esbuild scripts/test-all.ts --bundle --platform=node --format=esm --outfile=/tmp/partgen-test-all.mjs && node /tmp/partgen-test-all.mjs"
+    "test:catalog": "npx esbuild scripts/test-all.ts --bundle --platform=node --format=esm --outfile=/tmp/partgen-test-all.mjs && node /tmp/partgen-test-all.mjs",
+    "test:catalog:report": "npm run test:catalog -- --report-only",
+    "test:browser": "npm run build && node scripts/test-browser.mjs"
   },
   "dependencies": {
+    "ajv": "8.20.0",
     "clsx": "2.1.1",
     "react": "19.2.6",
     "react-dom": "19.2.6",
@@ -22,12 +25,14 @@
     "three-mesh-bvh": "^0.10.0"
   },
   "devDependencies": {
+    "@sparticuz/chromium": "158.0.0",
     "@tailwindcss/vite": "4.1.17",
     "@types/node": "22.19.17",
     "@types/react": "19.2.7",
     "@types/react-dom": "19.2.3",
     "@types/three": "^0.187.0",
     "@vitejs/plugin-react": "5.1.1",
+    "playwright-core": "1.65.2",
     "tailwindcss": "4.1.17",
     "typescript": "5.9.3",
     "vite": "7.3.7",

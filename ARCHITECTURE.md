@@ -25,3 +25,10 @@ src/viewer/       src/export/        (Adapters: Three.js сцена и эксп�
 3. **Построение геометрии (`buildEntry` в `src/engine/build.ts`):** вычисляет дерево узлов (`revolve`, `extrude`, `loft`, `thread`, `union`/`subtract`/`intersect`, `pattern`), возвращает `BuildResult` (меши, объём, массу, габарит, предупреждения).
 4. **Быстрое обновление материалов (`src/engine/recolor.ts`):** при смене только материала без зависимости геометрии от `mat_<slot>` обновляет материалы и массу без перестройки мешей.
 5. **Рендеринг и экспорт:** `src/viewer/stage.ts` отображает `BuildResult` в WebGL; `src/export/exporters.ts` сериализует его в STL, OBJ+MTL (ZIP), GLB или JSON.
+
+## Надёжность границ
+- `src/catalog/validate.ts` проверяет пользовательское разрешённое определение перед применением.
+- `src/engine/buildKey.ts` идентифицирует входы; UI разрешает экспорт только результата с совпадающим ключом.
+- `src/engine/workerClient.ts` управляет отменой и тайм-аутом; отмена завершает Worker целиком.
+- `src/engine/validateBuild.ts` содержит чистую диагностику для строгого прогона каталога.
+- Ограничения и известные дефекты: [docs/RELIABILITY.md](docs/RELIABILITY.md).

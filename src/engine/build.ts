@@ -1,3 +1,4 @@
+import { boundedInteger } from "./limits";
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { ev, evNum, evaluate, template, Scope, setTableResolver } from "./expr";
 import {
@@ -276,7 +277,7 @@ function matrixFrom(at: any, rot: any, scale: any, scope: Scope): Matrix4 | null
 function evalNode(node: any, c: Ctx): MeshData {
   if (node.if !== undefined && !ev(node.if, c.scope)) return emptyMesh();
   const sc = c.scope;
-  const seg = node.seg ? Math.round(evNum(node.seg, sc)) : c.seg;
+  const seg = node.seg != null ? boundedInteger(evNum(node.seg, sc), "seg", 2048, 3) : c.seg;
   let m: MeshData;
   switch (node.type) {
     case "revolve": {
@@ -296,10 +297,12 @@ function evalNode(node: any, c: Ctx): MeshData {
     }
     case "thread": {
       const pitch = evNum(node.pitch, sc);
+      if (pitch <= 0) throw new Error("thread.pitch: требуется положительный шаг");
       const z0 = evNum(node.z0, sc),
         z1 = evNum(node.z1, sc);
-      let steps = node.steps ? Math.round(evNum(node.steps, sc)) : c.thread;
+      let steps = node.steps != null ? boundedInteger(evNum(node.steps, sc), "thread.steps", 2048, 3) : c.thread;
       const turns = Math.abs(z1 - z0) / pitch;
+      if (!Number.isFinite(turns) || turns > 1000) throw new Error("thread: лимит 1000 витков");
       if (turns * steps > 5200) steps = Math.max(24, Math.floor(5200 / turns));
       const spec: ThreadSpec = {
         major: evNum(node.major, sc),
@@ -331,8 +334,12 @@ function evalNode(node: any, c: Ctx): MeshData {
     case "pattern": {
       const child = evalNode(node.child, c);
       const pieces: MeshData[] = [];
+      const checkSize = (count: number) => {
+        if (count * triCount(child) > 2000000) throw new Error("pattern: лимит 2000000 треугольников");
+      };
       if (node.polar) {
-        const count = Math.round(evNum(node.polar.count, sc));
+        const count = boundedInteger(evNum(node.polar.count, sc), "pattern.polar.count", 512);
+        checkSize(count);
         const total = evNum(node.polar.angle, sc, 360);
         const phase = evNum(node.polar.phase, sc, 0);
         const step = Math.abs(total) >= 360 ? total / count : count > 1 ? total / (count - 1) : 0;
@@ -341,7 +348,8 @@ function evalNode(node: any, c: Ctx): MeshData {
           pieces.push(transformMesh(child, q));
         }
       } else if (node.linear) {
-        const count = Math.round(evNum(node.linear.count, sc));
+        const count = boundedInteger(evNum(node.linear.count, sc), "pattern.linear.count", 512);
+        checkSize(count);
         const st = ev(node.linear.step, sc) as number[];
         for (let i = 0; i < count; i++) pieces.push(transformMesh(child, new Matrix4().makeTranslation(st[0] * i, st[1] * i, st[2] * i)));
       } else throw new Error("pattern: нужен polar или linear");
@@ -454,7 +462,7 @@ export function buildEntry(
       const radial = comp.explode_radial ? evNum(comp.explode_radial, resolved.scope) : 0;
       const gid = comp.id || comp.name;
       if (comp.pattern?.polar) {
-        const count = Math.round(evNum(comp.pattern.polar.count, resolved.scope));
+        const count = boundedInteger(evNum(comp.pattern.polar.count, resolved.scope), "component.pattern.count", 512);
         const phase = evNum(comp.pattern.polar.phase, resolved.scope, 0);
         for (let i = 0; i < count; i++) {
           const rz = new Matrix4().makeRotationZ((phase + (360 * i) / count) * D2R);

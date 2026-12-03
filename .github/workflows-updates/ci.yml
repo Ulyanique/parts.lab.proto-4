@@ -7,30 +7,41 @@ on:
 
 jobs:
   verify:
-    name: Typecheck, Test & Build
+    name: Application — Types, Tests & Production Browser
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - name: Install dependencies
         run: npm ci
-
       - name: Typecheck
         run: npm run typecheck
-
       - name: Unit & Integration Tests
         run: npm test
+      - name: Production Build & Browser Regression Tests
+        run: npm run test:browser
 
+  geometry:
+    name: Strict Catalog Geometry (known baseline failures)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      # Intentionally fails until the existing topology debt is resolved.
+      # Do not replace with test:catalog:report or continue-on-error.
       - name: Catalog Geometry Verification
         run: npm run test:catalog
-
-      - name: Production Build
-        run: npm run build

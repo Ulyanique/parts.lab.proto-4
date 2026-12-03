@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { catalog } from "./catalog";
 import { BuildResult, PartDef, Quality, resolve } from "./engine/build";
 import { reapplyMaterials } from "./engine/recolor";
+import { buildKey, isBuildCurrent } from "./engine/buildKey";
 import { buildInWorker } from "./engine/workerClient";
 import type { StageOptions } from "./viewer/stage";
 import Header from "./ui/Header";
@@ -26,7 +27,8 @@ export default function App() {
   const [opts, setOpts] = useState<StageOptions>({ wire: false, section: "off", sectionPos: 0, explode: 0 });
   const [hidden, setHidden] = useState<Set<string>>(new Set());
   const [hover, setHover] = useState<string | null>(null);
-  const [result, setResult] = useState<BuildResult | null>(null);
+  const [built, setBuilt] = useState<{ result: BuildResult; key: string } | null>(null);
+  const result = built?.result ?? null;
   const [busy, setBusy] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showLeft, setShowLeft] = useState(initialPrefs.showLeft);
@@ -65,17 +67,20 @@ export default function App() {
     () => `${def.id}|${quality}|${JSON.stringify(vals)}|${isCustomJson ? JSON.stringify(def) : ""}`,
     [def, quality, vals, isCustomJson],
   );
+  const currentKey = useMemo(() => buildKey(def, vals, sl, quality), [def, vals, sl, quality]);
+  const canExport = isBuildCurrent(built?.key, currentKey, error ?? resolved.error);
   const lastGeomKey = useRef("");
   const lastResult = useRef<BuildResult | null>(null);
 
   useEffect(() => {
     let cancelled = false;
+    const controller = new AbortController();
 
     if (lastResult.current && lastGeomKey.current === geomKey) {
       const fast = reapplyMaterials(lastResult.current, def, catalog, vals, sl);
       if (fast) {
         lastResult.current = fast;
-        setResult(fast);
+        setBuilt({ result: fast, key: currentKey });
         setError(null);
         setBusy(false);
         return;
@@ -84,18 +89,20 @@ export default function App() {
 
     setBusy(true);
     const t = setTimeout(() => {
-      buildInWorker(def, vals, sl, quality)
+      buildInWorker(def, vals, sl, quality, { signal: controller.signal })
         .then((r) => {
           if (!cancelled) {
             lastGeomKey.current = geomKey;
             lastResult.current = r;
-            setResult(r);
+            setBuilt({ result: r, key: currentKey });
             setError(null);
           }
         })
         .catch((e) => {
-          console.error(e);
-          if (!cancelled) setError((e as Error).message);
+          if (!cancelled) {
+            console.error(e);
+            setError((e as Error).message);
+          }
         })
         .finally(() => {
           if (!cancelled) setBusy(false);
@@ -103,9 +110,10 @@ export default function App() {
     }, 60);
     return () => {
       cancelled = true;
+      controller.abort();
       clearTimeout(t);
     };
-  }, [def, vals, sl, quality, geomKey]);
+  }, [def, vals, sl, quality, geomKey, currentKey]);
 
   const select = useCallback((id: string) => {
     setSelected(id);
@@ -223,7 +231,8 @@ export default function App() {
           opts={opts}
           hidden={hidden}
           hover={hover}
-          busy={busy}
+          busy={busy || (!canExport && !error && !resolved.error)}
+          stale={Boolean(result) && !canExport}
           error={error ?? resolved.error ?? null}
           onOpts={setOpts}
         />
@@ -234,6 +243,7 @@ export default function App() {
             resolved={resolved}
             result={result}
             hidden={hidden}
+            canExport={canExport}
             hasCustomParams={hasCustomParams}
             isCustomJson={isCustomJson}
             onValue={onValue}

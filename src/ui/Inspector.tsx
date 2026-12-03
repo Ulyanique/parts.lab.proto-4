@@ -14,6 +14,7 @@ interface Props {
   resolved: Resolved;
   result: BuildResult | null;
   hidden: Set<string>;
+  canExport: boolean;
   hasCustomParams: boolean;
   isCustomJson: boolean;
   onValue: (key: string, v: any) => void;
@@ -33,6 +34,7 @@ export default function Inspector({
   resolved,
   result,
   hidden,
+  canExport,
   hasCustomParams,
   isCustomJson,
   onValue,
@@ -178,7 +180,7 @@ export default function Inspector({
         {tab === "dims" && <DimsTab resolved={resolved} result={result} size={size} />}
 
         {tab === "bom" && (
-          <BomTab cat={cat} result={result} hidden={hidden} fmtMass={fmtMass} onToggle={onToggle} onShowAll={onShowAll} onHover={onHover} />
+          <BomTab canExport={canExport} cat={cat} result={result} hidden={hidden} fmtMass={fmtMass} onToggle={onToggle} onShowAll={onShowAll} onHover={onHover} />
         )}
 
         {tab === "json" && (
@@ -186,7 +188,7 @@ export default function Inspector({
         )}
       </div>
 
-      <ExportBar cat={cat} def={def} result={result} hidden={hidden} />
+      <ExportBar canExport={canExport} cat={cat} def={def} result={result} hidden={hidden} />
     </aside>
   );
 }

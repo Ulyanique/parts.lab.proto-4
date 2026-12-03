@@ -46,6 +46,7 @@ function tokenize(src: string): Tok[] {
       let j = i + 1;
       let s = "";
       while (j < src.length && src[j] !== c) s += src[j++];
+      if (j >= src.length) throw new Error("Незакрытая строка в выражении");
       out.push({ t: "str", v: s });
       i = j + 1;
       continue;
@@ -112,10 +113,14 @@ const FN: Record<string, (a: any[], s: Scope) => any> = {
   len: (a) => a[0].length,
   has: (a) => (a[0] as any[]).includes(a[1]),
   range: (a) => {
-    const out: number[] = [];
-    const s = a[2] == null ? 1 : num(a[2]);
-    for (let v = num(a[0]); v <= num(a[1]) + 1e-9; v += s) out.push(Math.round(v * 1e6) / 1e6);
-    return out;
+    const start = num(a[0]), end = num(a[1]);
+    const step = a[2] == null ? 1 : num(a[2]);
+    if (![start, end, step].every(Number.isFinite) || step <= 0) {
+      throw new Error("range(): нужны конечные границы и положительный шаг");
+    }
+    const count = Math.max(0, Math.floor((end - start + 1e-9) / step) + 1);
+    if (!Number.isSafeInteger(count) || count > 10000) throw new Error("range(): лимит 10000 элементов");
+    return Array.from({ length: count }, (_, i) => Math.round((start + i * step) * 1e6) / 1e6);
   },
   str: (a) => String(a[0]),
   fmt: (a) => {
@@ -339,7 +344,17 @@ const cache = new Map<string, Node>();
 export function compile(src: string): Node {
   let n = cache.get(src);
   if (!n) {
-    n = new Parser(tokenize(src), src).parse();
+    if (src.length > 4096) throw new Error("Выражение слишком длинное (лимит 4096)");
+    const tokens = tokenize(src);
+    if (tokens.length > 512) throw new Error("Слишком много токенов в выражении (лимит 512)");
+    let depth = 0;
+    for (const t of tokens) {
+      if (t.t === "op" && (t.v === "(" || t.v === "[")) depth++;
+      if (depth > 40) throw new Error("Выражение слишком вложенное (лимит 40)");
+      if (t.t === "op" && (t.v === ")" || t.v === "]")) depth--;
+    }
+    n = new Parser(tokens, src).parse();
+    if (cache.size >= 1000) cache.delete(cache.keys().next().value!);
     cache.set(src, n);
   }
   return n;
