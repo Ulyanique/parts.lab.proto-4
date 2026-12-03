@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BuildResult, Catalog, PartDef } from "../../engine/build";
 import { download, fileBase, toGLB, toJSON, toOBJZip, toSTL } from "../../export/exporters";
 import { filterBuildResult } from "../../export/filter";
+import { toProjectionSVG } from "../../export/svg";
 
 interface Props {
   cat: Catalog;
@@ -14,6 +15,7 @@ const FORMATS: [string, string][] = [
   ["stl", "STL"],
   ["obj", "OBJ"],
   ["glb", "GLB"],
+  ["svg", "SVG"],
   ["json", "JSON"],
 ];
 
@@ -33,6 +35,7 @@ export default function ExportBar({ cat, def, result, hidden }: Props) {
       if (kind === "stl") download(toSTL(visibleResult), `${base}.stl`);
       else if (kind === "obj") download(toOBJZip(visibleResult, cat), `${base}_obj.zip`);
       else if (kind === "glb") download(await toGLB(visibleResult, cat), `${base}.glb`);
+      else if (kind === "svg") download(toProjectionSVG(visibleResult, "front"), `${base}.svg`);
       else if (kind === "json") download(toJSON(visibleResult, def, cat), `${base}.json`);
     } finally {
       setExporting(null);
@@ -49,7 +52,7 @@ export default function ExportBar({ cat, def, result, hidden }: Props) {
           </span>
         )}
       </div>
-      <div className="grid grid-cols-4 gap-1.5">
+      <div className="grid grid-cols-5 gap-1">
         {FORMATS.map(([k, l]) => (
           <button key={k} className="btn mono" disabled={!hasVisible || !!exporting} onClick={() => run(k)}>
             {exporting === k ? "…" : l}
