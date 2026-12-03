@@ -47,12 +47,23 @@ export default function Inspector({
 }: Props) {
   const [tab, setTab] = useState<"params" | "dims" | "bom" | "json">("params");
   const [copied, setCopied] = useState(false);
+  const [copiedDesig, setCopiedDesig] = useState(false);
 
   const handleCopy = async () => {
     const ok = await onCopyLink();
     if (ok) {
       setCopied(true);
       setTimeout(() => setCopied(false), 1600);
+    }
+  };
+
+  const handleCopyDesig = async () => {
+    try {
+      await navigator.clipboard.writeText(resolved.designation);
+      setCopiedDesig(true);
+      setTimeout(() => setCopiedDesig(false), 1400);
+    } catch {
+      // ignore clipboard errors
     }
   };
 
@@ -83,7 +94,17 @@ export default function Inspector({
             </button>
           </div>
         </div>
-        <div className="mono text-[13px] font-semibold leading-[18px] text-zinc-900">{resolved.designation}</div>
+        <button
+          type="button"
+          onClick={handleCopyDesig}
+          title="Нажмите, чтобы скопировать обозначение"
+          className="mono group flex w-full items-baseline justify-between gap-2 text-left text-[13px] font-semibold leading-[18px] text-zinc-900 hover:text-zinc-700"
+        >
+          <span>{resolved.designation}</span>
+          <span className="shrink-0 text-[10px] font-normal text-zinc-400 group-hover:text-zinc-700">
+            {copiedDesig ? "✓" : "⧉"}
+          </span>
+        </button>
         <div className="mt-1 flex flex-wrap gap-1">
           {def.designations.map((d) => (
             <span key={d} className="mono border border-zinc-300 px-1.5 text-[10px] leading-[16px] text-zinc-600">
