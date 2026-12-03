@@ -1,0 +1,61 @@
+{
+  "id": "din127",
+  "kind": "part",
+  "category": "washers",
+  "name": { "ru": "Шайба пружинная (гровер)", "en": "Spring lock washer (Form B)" },
+  "designations": ["DIN 127 B", "ГОСТ 6402-70"],
+  "tags": ["гровер", "пружинная", "стопорная", "washer", "lock"],
+  "description": "Пружинная разрезная шайба (гровер) с плоскими торцами (форма B) для предотвращения самоотвинчивания резьбовых соединений. ГОСТ 6402-70 — ближайший аналог.",
+  "table": { "ref": "spring_washers", "key": "size" },
+  "params": {
+    "size": { "label": "Под винт", "default": "M10" }
+  },
+  "slots": {
+    "main": {
+      "label": "Материал / покрытие",
+      "options": ["black_oxide", "zinc_clear", "zinc_yellow", "steel_plain", "stainless_a2", "stainless_a4"],
+      "default": "black_oxide"
+    }
+  },
+  "derive": {
+    "e": "0.06*s+0.03",
+    "gap": "max(0.6, 0.35*s)",
+    "r_mid": "(d1+d2)/4",
+    "cut_w": "(d2-d1)/2+2"
+  },
+  "designation": "Шайба пружинная {d} DIN 127 B",
+  "show": [
+    { "k": "d1", "label": "d₁ — внутренний диаметр", "unit": "мм" },
+    { "k": "d2", "label": "d₂ — наружный диаметр", "unit": "мм" },
+    { "k": "s", "label": "s — толщина", "unit": "мм" },
+    { "k": "b", "label": "b — ширина сечения", "unit": "мм" }
+  ],
+  "bodies": [
+    {
+      "name": "Шайба",
+      "material": "main",
+      "solid": {
+        "type": "subtract",
+        "children": [
+          {
+            "type": "revolve",
+            "profile": [
+              ["d1/2", 0, "e"],
+              ["d2/2", 0, "e"],
+              ["d2/2", "s", "e"],
+              ["d1/2", "s", "e"]
+            ]
+          },
+          {
+            "type": "extrude",
+            "z0": "-1",
+            "z1": "s+1",
+            "at": ["r_mid", 0, 0],
+            "rot": [0, 0, 15],
+            "shape": { "type": "rect", "w": "cut_w", "h": "gap" }
+          }
+        ]
+      }
+    }
+  ]
+}
