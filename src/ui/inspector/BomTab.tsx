@@ -7,10 +7,11 @@ interface Props {
   hidden: Set<string>;
   fmtMass: (g: number) => string;
   onToggle: (group: string) => void;
+  onShowAll: () => void;
   onHover: (group: string | null) => void;
 }
 
-export default function BomTab({ cat, result, hidden, fmtMass, onToggle, onHover }: Props) {
+export default function BomTab({ cat, result, hidden, fmtMass, onToggle, onShowAll, onHover }: Props) {
   const groups = useMemo(() => {
     if (!result) return [];
     const m = new Map<string, { name: string; count: number; mass: number; part: BuildResult["instances"][number]["part"] }>();
@@ -28,6 +29,14 @@ export default function BomTab({ cat, result, hidden, fmtMass, onToggle, onHover
 
   return (
     <div>
+      {hidden.size > 0 && (
+        <div className="mb-2 flex items-center justify-between border border-[var(--line)] bg-[var(--paper)] px-2 py-1 text-[10.5px]">
+          <span className="text-zinc-600">Скрыто групп: {hidden.size}</span>
+          <button type="button" className="btn !h-5 !px-1.5 !text-[10px]" onClick={onShowAll}>
+            Показать все
+          </button>
+        </div>
+      )}
       {groups.map(([gid, g]) => (
         <div key={gid} className="mb-2 border border-[var(--line)]" onMouseEnter={() => onHover(gid)} onMouseLeave={() => onHover(null)}>
           <div className="flex items-center gap-2 bg-[var(--paper)] px-2 py-1.5">

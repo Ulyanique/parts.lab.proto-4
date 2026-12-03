@@ -23,6 +23,7 @@ interface Props {
   onResetJson: () => void;
   onCopyLink: () => Promise<boolean>;
   onToggle: (group: string) => void;
+  onShowAll: () => void;
   onHover: (group: string | null) => void;
 }
 
@@ -41,6 +42,7 @@ export default function Inspector({
   onResetJson,
   onCopyLink,
   onToggle,
+  onShowAll,
   onHover,
 }: Props) {
   const [tab, setTab] = useState<"params" | "dims" | "bom" | "json">("params");
@@ -154,7 +156,9 @@ export default function Inspector({
 
         {tab === "dims" && <DimsTab resolved={resolved} result={result} size={size} />}
 
-        {tab === "bom" && <BomTab cat={cat} result={result} hidden={hidden} fmtMass={fmtMass} onToggle={onToggle} onHover={onHover} />}
+        {tab === "bom" && (
+          <BomTab cat={cat} result={result} hidden={hidden} fmtMass={fmtMass} onToggle={onToggle} onShowAll={onShowAll} onHover={onHover} />
+        )}
 
         {tab === "json" && (
           <JsonTab def={def} isCustomJson={isCustomJson} onApplyJson={onApplyJson} onResetJson={onResetJson} />

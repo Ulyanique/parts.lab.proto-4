@@ -164,6 +164,7 @@ export default function App() {
       }),
     [],
   );
+  const onShowAll = useCallback(() => setHidden(new Set()), []);
 
   const hasCustomParams = Object.keys(vals).length > 0 || Object.keys(sl).length > 0;
   const gridCols =
@@ -217,6 +218,7 @@ export default function App() {
             onResetJson={onResetJson}
             onCopyLink={onCopyLink}
             onToggle={onToggle}
+            onShowAll={onShowAll}
             onHover={setHover}
           />
         )}
