@@ -1,10 +1,11 @@
 import { useState } from "react";
 import { BuildResult, Catalog, PartDef, Resolved } from "../engine/build";
-import { download, fileBase, toGLB, toJSON, toOBJZip, toSTL } from "../export/exporters";
 import { getPartJson } from "../catalog";
 import { cn } from "../utils/cn";
 import ParamRow from "./inspector/ParamRow";
 import BomTab from "./inspector/BomTab";
+import DimsTab from "./inspector/DimsTab";
+import ExportBar from "./inspector/ExportBar";
 
 interface Props {
   cat: Catalog;
@@ -38,7 +39,6 @@ export default function Inspector({
   onHover,
 }: Props) {
   const [tab, setTab] = useState<"params" | "dims" | "bom" | "json">("params");
-  const [exporting, setExporting] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
   const handleCopy = async () => {
@@ -51,21 +51,6 @@ export default function Inspector({
 
   const bb = result?.bbox;
   const size = bb ? bb.max.map((v, i) => v - bb.min[i]) : null;
-
-  const run = async (kind: string) => {
-    if (!result) return;
-    setExporting(kind);
-    try {
-      await new Promise((r) => setTimeout(r, 20));
-      const base = fileBase(result);
-      if (kind === "stl") download(toSTL(result), `${base}.stl`);
-      else if (kind === "obj") download(toOBJZip(result, cat), `${base}_obj.zip`);
-      else if (kind === "glb") download(await toGLB(result, cat), `${base}.glb`);
-      else if (kind === "json") download(toJSON(result, def, cat), `${base}.json`);
-    } finally {
-      setExporting(null);
-    }
-  };
 
   const tabs: [typeof tab, string][] = [
     ["params", "Параметры"],
@@ -162,41 +147,7 @@ export default function Inspector({
           </div>
         )}
 
-        {tab === "dims" && (
-          <div>
-            <table className="w-full border-collapse text-[11.5px]">
-              <tbody>
-                {resolved.show.map((r, i) => (
-                  <tr key={i} className="border-b border-zinc-200">
-                    <td className="py-1.5 pr-2 text-zinc-600">{r.label}</td>
-                    <td className="mono py-1.5 text-right text-zinc-900">
-                      {r.value}
-                      {r.unit ? <span className="ml-1 text-zinc-400">{r.unit}</span> : null}
-                    </td>
-                  </tr>
-                ))}
-                {size && (
-                  <tr className="border-b border-zinc-200">
-                    <td className="py-1.5 pr-2 text-zinc-600">Габарит (X×Y×Z)</td>
-                    <td className="mono py-1.5 text-right text-zinc-900">
-                      {size.map((v) => v.toFixed(2)).join(" × ")}
-                      <span className="ml-1 text-zinc-400">мм</span>
-                    </td>
-                  </tr>
-                )}
-                {result && (
-                  <tr className="border-b border-zinc-200">
-                    <td className="py-1.5 pr-2 text-zinc-600">Масса (по объёму сетки)</td>
-                    <td className="mono py-1.5 text-right text-zinc-900">{result.mass.toFixed(3)} г</td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-            <p className="mt-3 text-[10px] leading-4 text-zinc-400">
-              Значения подставляются из таблиц стандарта (catalog/tables/*.json) и формул детали. Масса — объём триангулированной сетки × плотность материала.
-            </p>
-          </div>
-        )}
+        {tab === "dims" && <DimsTab resolved={resolved} result={result} size={size} />}
 
         {tab === "bom" && <BomTab cat={cat} result={result} hidden={hidden} fmtMass={fmtMass} onToggle={onToggle} onHover={onHover} />}
 
@@ -213,23 +164,7 @@ export default function Inspector({
         )}
       </div>
 
-      {/* экспорт */}
-      <div className="border-t border-[var(--line)] p-3">
-        <div className="label mb-2">Экспорт модели</div>
-        <div className="grid grid-cols-4 gap-1.5">
-          {[
-            ["stl", "STL"],
-            ["obj", "OBJ"],
-            ["glb", "GLB"],
-            ["json", "JSON"],
-          ].map(([k, l]) => (
-            <button key={k} className="btn mono" disabled={!result || !!exporting} onClick={() => run(k)}>
-              {exporting === k ? "…" : l}
-            </button>
-          ))}
-        </div>
-        <div className="mt-2 text-[10px] leading-4 text-zinc-400">Триангулированная сетка, мм, ось Z вверх. GLB — PBR-материалы, м, Y вверх. Формат B-rep (STEP) не поддерживается.</div>
-      </div>
+      <ExportBar cat={cat} def={def} result={result} />
     </aside>
   );
 }
