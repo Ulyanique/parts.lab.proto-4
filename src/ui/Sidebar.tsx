@@ -53,6 +53,12 @@ export default function Sidebar({ cat, selected, onSelect }: Props) {
             if (e.key === "Escape") {
               if (q) setQ("");
               else inputRef.current?.blur();
+            } else if (e.key === "Enter") {
+              const first = sections[0]?.subs[0]?.items[0];
+              if (first) {
+                onSelect(first.id);
+                inputRef.current?.blur();
+              }
             }
           }}
           placeholder="Поиск (/): ISO 4017, DIN 933, 6204…"
