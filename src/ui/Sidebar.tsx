@@ -1,20 +1,12 @@
 import { useMemo, useState } from "react";
-import { Catalog, PartDef } from "../engine/build";
+import { Catalog } from "../engine/build";
 import { cn } from "../utils/cn";
+import { matchesPart } from "../utils/search";
 
 interface Props {
   cat: Catalog;
   selected: string;
   onSelect: (id: string) => void;
-}
-
-function matches(p: PartDef, q: string): boolean {
-  if (!q) return true;
-  const hay = [p.id, p.name.ru, p.name.en, ...p.designations, ...(p.tags || [])].join(" ").toLowerCase();
-  return q
-    .toLowerCase()
-    .split(/\s+/)
-    .every((t) => hay.includes(t));
 }
 
 export default function Sidebar({ cat, selected, onSelect }: Props) {
@@ -27,7 +19,7 @@ export default function Sidebar({ cat, selected, onSelect }: Props) {
         .map((top) => ({
           top,
           subs: (top.children || [])
-            .map((sub) => ({ sub, items: parts.filter((p) => p.category === sub.id && matches(p, q)) }))
+            .map((sub) => ({ sub, items: parts.filter((p) => p.category === sub.id && matchesPart(p, q)) }))
             .filter((s) => s.items.length),
         }))
         .filter((s) => s.subs.length),

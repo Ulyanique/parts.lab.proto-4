@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { BuildResult, Catalog } from "../engine/build";
 import { Stage, StageOptions, ViewPreset } from "../viewer/stage";
 import { download } from "../export/exporters";
+import ViewportToolbar from "./viewport/ViewportToolbar";
 
 interface Props {
   cat: Catalog;
@@ -100,51 +101,19 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
         </div>
       )}
 
-      <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-px border border-[var(--line)] bg-white/90 p-1 backdrop-blur">
-        {(["iso", "front", "top", "right"] as ViewPreset[]).map((v) => (
-          <button key={v} className="btn !h-6 !border-transparent" onClick={() => view(v)}>
-            {{ iso: "ISO", front: "СПЕРЕДИ", top: "СВЕРХУ", right: "СПРАВА" }[v]}
-          </button>
-        ))}
-        <span className="mx-1 h-4 w-px bg-zinc-300" />
-        <button className="btn !h-6 !border-transparent" data-on={opts.wire} onClick={() => set({ wire: !opts.wire })}>
-          СЕТКА
-        </button>
-        <button className="btn !h-6 !border-transparent" data-on={opts.section !== "off"} onClick={() => set({ section: opts.section === "off" ? "y" : "off" })}>
-          РАЗРЕЗ
-        </button>
-        {opts.section !== "off" && (
-          <>
-            {(["x", "y", "z"] as const).map((a) => (
-              <button key={a} className="btn mono !h-6 !border-transparent !px-2" data-on={opts.section === a} onClick={() => set({ section: a })}>
-                {a.toUpperCase()}
-              </button>
-            ))}
-            <input type="range" min={-1} max={1} step={0.01} value={opts.sectionPos} onChange={(e) => set({ sectionPos: +e.target.value })} className="mx-1 !w-24" />
-          </>
-        )}
-        {isAssembly && (
-          <>
-            <span className="mx-1 h-4 w-px bg-zinc-300" />
-            <span className="label px-1">разнесение</span>
-            <input type="range" min={0} max={1} step={0.01} value={opts.explode} onChange={(e) => set({ explode: +e.target.value })} className="mx-1 !w-24" />
-          </>
-        )}
-        <span className="mx-1 h-4 w-px bg-zinc-300" />
-        <button
-          className="btn !h-6 !border-transparent"
-          onClick={() => {
-            const url = stage.current?.snapshot();
-            if (!url) return;
-            fetch(url)
-              .then((r) => r.blob())
-              .then((b) => download(b, `${designation.replace(/[^\p{L}\p{N}.×-]+/gu, "_")}.png`));
-          }}
-        >
-          PNG
-        </button>
-      </div>
-
+      <ViewportToolbar
+        isAssembly={isAssembly}
+        opts={opts}
+        onView={view}
+        onOpts={set}
+        onSnapshot={() => {
+          const url = stage.current?.snapshot();
+          if (!url) return;
+          fetch(url)
+            .then((r) => r.blob())
+            .then((b) => download(b, `${designation.replace(/[^\p{L}\p{N}.×-]+/gu, "_")}.png`));
+        }}
+      />
     </div>
   );
 }
