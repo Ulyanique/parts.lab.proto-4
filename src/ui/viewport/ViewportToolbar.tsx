@@ -24,6 +24,14 @@ export default function ViewportToolbar({ isAssembly, opts, onView, onOpts, onSn
         </button>
       ))}
       <span className="mx-1 h-4 w-px bg-zinc-300" />
+      <button
+        className="btn !h-6 !border-transparent"
+        data-on={Boolean(opts.ortho)}
+        onClick={() => onOpts({ ortho: !opts.ortho })}
+        title="Переключить проекцию: Перспектива / Ортографическая (O)"
+      >
+        ОРТО
+      </button>
       <button className="btn !h-6 !border-transparent" data-on={opts.wire} onClick={() => onOpts({ wire: !opts.wire })}>
         СЕТКА
       </button>

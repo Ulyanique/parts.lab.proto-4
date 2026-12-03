@@ -12,6 +12,7 @@ import {
   MeshPhysicalMaterial,
   NeutralToneMapping,
   Object3D,
+  OrthographicCamera,
   PCFShadowMap,
   PerspectiveCamera,
   Plane,
@@ -32,6 +33,7 @@ Object3D.DEFAULT_UP.set(0, 0, 1);
 
 export interface StageOptions {
   wire: boolean;
+  ortho?: boolean;
   section: "off" | "x" | "y" | "z";
   sectionPos: number; // −1…1 относительно габарита
   explode: number; // 0…1
@@ -53,7 +55,10 @@ export type ViewPreset = "iso" | "front" | "top" | "right";
 export class Stage {
   renderer: WebGLRenderer;
   scene = new Scene();
-  camera: PerspectiveCamera;
+  camera: PerspectiveCamera | OrthographicCamera;
+  private perspCamera: PerspectiveCamera;
+  private orthoCamera: OrthographicCamera;
+  private orthoHalfH = 20;
   controls: OrbitControls;
   private model = new Group();
   private entries: Entry[] = [];
@@ -89,7 +94,9 @@ export class Stage {
     host.appendChild(r.domElement);
     r.domElement.style.display = "block";
 
-    this.camera = new PerspectiveCamera(28, 1, 0.1, 5000);
+    this.perspCamera = new PerspectiveCamera(28, 1, 0.1, 5000);
+    this.orthoCamera = new OrthographicCamera(-20, 20, 20, -20, 0.1, 5000);
+    this.camera = this.perspCamera;
     this.controls = new OrbitControls(this.camera, r.domElement);
     this.controls.enableDamping = true;
     this.controls.dampingFactor = 0.09;
@@ -133,14 +140,25 @@ export class Stage {
     this.materialDefs = defs;
   }
 
+  private updateOrthoFrustum(aspect: number) {
+    const h = this.orthoHalfH;
+    this.orthoCamera.left = -h * aspect;
+    this.orthoCamera.right = h * aspect;
+    this.orthoCamera.top = h;
+    this.orthoCamera.bottom = -h;
+    this.orthoCamera.updateProjectionMatrix();
+  }
+
   private resize() {
     const w = this.host.clientWidth || 1;
     const h = this.host.clientHeight || 1;
+    const aspect = w / h;
     this.renderer.setSize(w, h, false);
     this.renderer.domElement.style.width = "100%";
     this.renderer.domElement.style.height = "100%";
-    this.camera.aspect = w / h;
-    this.camera.updateProjectionMatrix();
+    this.perspCamera.aspect = aspect;
+    this.perspCamera.updateProjectionMatrix();
+    this.updateOrthoFrustum(aspect);
     this.dirty = true;
   }
 
@@ -223,9 +241,13 @@ export class Stage {
       L.shadow.blurSamples = 16;
       this.controls.minDistance = this.radius * 0.6;
       this.controls.maxDistance = this.radius * 30;
-      this.camera.near = this.radius * 0.05;
-      this.camera.far = this.radius * 80;
-      this.camera.updateProjectionMatrix();
+      this.perspCamera.near = this.radius * 0.05;
+      this.perspCamera.far = this.radius * 80;
+      this.perspCamera.updateProjectionMatrix();
+      this.orthoCamera.near = -this.radius * 80;
+      this.orthoCamera.far = this.radius * 80;
+      this.orthoHalfH = this.radius * 1.32;
+      this.updateOrthoFrustum((this.host.clientWidth || 1) / (this.host.clientHeight || 1));
     }
     this.applyOptions(this.opts, true);
     if (reframe) this.setView("iso");
@@ -233,7 +255,7 @@ export class Stage {
   }
 
   setView(v: ViewPreset) {
-    const dist = (this.radius / Math.tan((this.camera.fov * Math.PI) / 360)) * 1.32;
+    const dist = (this.radius / Math.tan((this.perspCamera.fov * Math.PI) / 360)) * 1.32;
     const dir: Record<ViewPreset, [number, number, number]> = {
       iso: this.flat ? [0.5, -0.62, 0.9] : [0.62, -0.78, 0.55],
       front: [0, -1, 0.0001],
@@ -244,13 +266,45 @@ export class Stage {
     this.camera.position.copy(this.center).add(d);
     this.controls.target.copy(this.center);
     this.camera.up.set(0, 0, 1);
+    if (this.camera instanceof OrthographicCamera) {
+      this.orthoHalfH = this.radius * 1.32;
+      this.orthoCamera.zoom = 1;
+      this.updateOrthoFrustum((this.host.clientWidth || 1) / (this.host.clientHeight || 1));
+    }
     this.controls.update();
     this.dirty = true;
+  }
+
+  private setProjection(ortho: boolean) {
+    const targetCam = ortho ? this.orthoCamera : this.perspCamera;
+    if (this.camera === targetCam) return;
+    const prevCam = this.camera;
+    const target = this.controls.target.clone();
+    const dist = prevCam.position.distanceTo(target);
+    targetCam.position.copy(prevCam.position);
+    targetCam.up.copy(prevCam.up);
+    if (ortho) {
+      this.orthoHalfH = Math.max(0.5, dist * Math.tan((this.perspCamera.fov * Math.PI) / 360));
+      this.orthoCamera.zoom = 1;
+      this.updateOrthoFrustum((this.host.clientWidth || 1) / (this.host.clientHeight || 1));
+    } else {
+      const halfH = this.orthoHalfH / Math.max(0.05, this.orthoCamera.zoom);
+      const nextDist = halfH / Math.tan((this.perspCamera.fov * Math.PI) / 360);
+      const dir = prevCam.position.clone().sub(target).normalize();
+      this.perspCamera.position.copy(target).addScaledVector(dir, nextDist);
+    }
+    this.camera = targetCam;
+    this.controls.object = targetCam;
+    this.controls.target.copy(target);
+    this.controls.update();
   }
 
   applyOptions(o: StageOptions, force = false) {
     const prev = this.opts;
     this.opts = o;
+    if (force || Boolean(prev.ortho) !== Boolean(o.ortho)) {
+      this.setProjection(Boolean(o.ortho));
+    }
     if (force || prev.wire !== o.wire) {
       for (const e of this.entries) for (const m of e.meshes) (m.material as MeshPhysicalMaterial).wireframe = o.wire;
       for (const m of this.mats.values()) m.wireframe = o.wire;

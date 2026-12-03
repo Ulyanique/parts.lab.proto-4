@@ -57,6 +57,7 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
       else if (k === "3") stage.current?.setView("top");
       else if (k === "4") stage.current?.setView("right");
       else if (k === "w") onOpts({ ...opts, wire: !opts.wire });
+      else if (k === "o") onOpts({ ...opts, ortho: !opts.ortho });
       else if (k === "x") onOpts({ ...opts, section: opts.section === "off" ? "y" : "off" });
     };
     window.addEventListener("keydown", onKeyDown);
@@ -93,7 +94,7 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
             {result.warnings.length > 1 ? ` (+${result.warnings.length - 1})` : ""}
           </div>
         )}
-        <div>ЛКМ — вращение · ПКМ — сдвиг · колесо — масштаб · 1–4 / W / X</div>
+        <div>ЛКМ — вращение · ПКМ — сдвиг · колесо — масштаб · 1–4 / O / W / X</div>
       </div>
       {error && (
         <div className="absolute left-1/2 top-1/2 max-w-md -translate-x-1/2 -translate-y-1/2 border border-red-700 bg-white p-3 text-[11px] text-red-800">
