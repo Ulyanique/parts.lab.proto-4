@@ -11,7 +11,7 @@ import Viewport from "./ui/Viewport";
 import Inspector from "./ui/Inspector";
 import { cn } from "./utils/cn";
 import { buildShareUrl, readUrlState } from "./utils/urlState";
-import { loadPrefs, savePrefs } from "./utils/storage";
+import { Lang, loadPrefs, savePrefs } from "./utils/storage";
 
 const EMPTY: Record<string, any> = {};
 const EMPTY_S: Record<string, string> = {};
@@ -31,12 +31,14 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [showLeft, setShowLeft] = useState(initialPrefs.showLeft);
   const [showRight, setShowRight] = useState(initialPrefs.showRight);
+  const [lang, setLang] = useState<Lang>(initialPrefs.lang);
+  const [favorites, setFavorites] = useState<Set<string>>(() => new Set(initialPrefs.favorites));
   const [showHelp, setShowHelp] = useState(false);
   const [customDefs, setCustomDefs] = useState<Record<string, PartDef>>({});
 
   useEffect(() => {
-    savePrefs({ quality, showLeft, showRight });
-  }, [quality, showLeft, showRight]);
+    savePrefs({ quality, showLeft, showRight, lang, favorites: [...favorites] });
+  }, [quality, showLeft, showRight, lang, favorites]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -169,6 +171,14 @@ export default function App() {
     [],
   );
   const onShowAll = useCallback(() => setHidden(new Set()), []);
+  const onToggleFavorite = useCallback((id: string) => {
+    setFavorites((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }, []);
 
   const hasCustomParams = Object.keys(vals).length > 0 || Object.keys(sl).length > 0;
   const gridCols =
@@ -184,20 +194,31 @@ export default function App() {
     <div className="grid h-full grid-rows-[40px_1fr]">
       <Header
         quality={quality}
+        lang={lang}
         showLeft={showLeft}
         showRight={showRight}
         onQuality={setQuality}
+        onLang={setLang}
         onToggleLeft={() => setShowLeft((v) => !v)}
         onToggleRight={() => setShowRight((v) => !v)}
         onHelp={() => setShowHelp(true)}
       />
       <main className={cn("grid min-h-0", gridCols)}>
-        {showLeft && <Sidebar cat={catalog} selected={def.id} onSelect={select} />}
+        {showLeft && (
+          <Sidebar
+            cat={catalog}
+            selected={def.id}
+            lang={lang}
+            favorites={favorites}
+            onSelect={select}
+            onToggleFavorite={onToggleFavorite}
+          />
+        )}
         <Viewport
           cat={catalog}
           result={result}
           designation={resolved.designation}
-          title={def.name.ru}
+          title={def.name[lang] || def.name.ru}
           isAssembly={def.kind === "assembly"}
           opts={opts}
           hidden={hidden}
