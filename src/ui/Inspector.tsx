@@ -1,8 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
-import { BuildResult, Catalog, ParamInfo, PartDef, Resolved } from "../engine/build";
+import { useState } from "react";
+import { BuildResult, Catalog, PartDef, Resolved } from "../engine/build";
 import { download, fileBase, toGLB, toJSON, toOBJZip, toSTL } from "../export/exporters";
 import { getPartJson } from "../catalog";
 import { cn } from "../utils/cn";
+import ParamRow from "./inspector/ParamRow";
+import BomTab from "./inspector/BomTab";
 
 interface Props {
   cat: Catalog;
@@ -20,69 +22,6 @@ interface Props {
 }
 
 const fmtMass = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(3)} кг` : g >= 100 ? `${g.toFixed(1)} г` : `${g.toFixed(2)} г`);
-
-function NumField({ info, onCommit }: { info: ParamInfo; onCommit: (v: number) => void }) {
-  const [draft, setDraft] = useState(String(info.value));
-  useEffect(() => setDraft(String(info.value)), [info.value]);
-  const commit = () => {
-    const n = parseFloat(draft.replace(",", "."));
-    if (Number.isFinite(n)) onCommit(n);
-    else setDraft(String(info.value));
-  };
-  return (
-    <div className="flex items-center gap-2">
-      {info.min !== undefined && info.max !== undefined && (
-        <input type="range" min={info.min} max={info.max} step={info.step || 0.01} value={info.value} onChange={(e) => onCommit(+e.target.value)} />
-      )}
-      <input
-        type="number"
-        value={draft}
-        step={info.step || "any"}
-        onChange={(e) => setDraft(e.target.value)}
-        onBlur={commit}
-        onKeyDown={(e) => e.key === "Enter" && commit()}
-        className="mono h-7 w-[84px] shrink-0 border border-[var(--line)] bg-white px-1.5 text-right text-[12px]"
-      />
-    </div>
-  );
-}
-
-function ParamRow({ info, onValue }: { info: ParamInfo; onValue: (k: string, v: any) => void }) {
-  if (info.hidden) return null;
-  return (
-    <div className="grid grid-cols-[104px_1fr] items-center gap-2 py-1.5">
-      <label className="text-[11px] leading-[14px] text-zinc-600">
-        {info.label}
-        {info.unit ? <span className="text-zinc-400">, {info.unit}</span> : null}
-      </label>
-      {info.type === "select" ? (
-        <select
-          className="mono h-7 w-full border border-[var(--line)] bg-white px-1.5 text-[12px]"
-          value={String(info.value)}
-          onChange={(e) => onValue(info.key, info.options!.find((o) => String(o.v) === e.target.value)!.v)}
-        >
-          {info.options!.map((o) => (
-            <option key={String(o.v)} value={String(o.v)}>
-              {o.l}
-            </option>
-          ))}
-        </select>
-      ) : info.type === "toggle" ? (
-        <label className="flex cursor-pointer items-center gap-2 text-[12px] text-zinc-700">
-          <input
-            type="checkbox"
-            checked={Boolean(info.value)}
-            onChange={(e) => onValue(info.key, e.target.checked)}
-            className="h-3.5 w-3.5 accent-zinc-900"
-          />
-          <span>{info.value ? "Да" : "Нет"}</span>
-        </label>
-      ) : (
-        <NumField info={info} onCommit={(v) => onValue(info.key, v)} />
-      )}
-    </div>
-  );
-}
 
 export default function Inspector({
   cat,
@@ -109,19 +48,6 @@ export default function Inspector({
       setTimeout(() => setCopied(false), 1600);
     }
   };
-
-  const groups = useMemo(() => {
-    if (!result) return [];
-    const m = new Map<string, { name: string; count: number; mass: number; part: BuildResult["instances"][number]["part"] }>();
-    for (const ins of result.instances) {
-      const g = m.get(ins.group);
-      if (g) {
-        g.count++;
-        g.mass += ins.part.mass;
-      } else m.set(ins.group, { name: ins.name, count: 1, mass: ins.part.mass, part: ins.part });
-    }
-    return [...m.entries()];
-  }, [result]);
 
   const bb = result?.bbox;
   const size = bb ? bb.max.map((v, i) => v - bb.min[i]) : null;
@@ -196,7 +122,10 @@ export default function Inspector({
           <button
             key={k}
             onClick={() => setTab(k)}
-            className={cn("flex-1 border-b-2 py-2 text-[10px] uppercase tracking-[0.14em] transition-colors", tab === k ? "border-zinc-900 font-semibold text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800")}
+            className={cn(
+              "flex-1 border-b-2 py-2 text-[10px] uppercase tracking-[0.14em] transition-colors",
+              tab === k ? "border-zinc-900 font-semibold text-zinc-900" : "border-transparent text-zinc-500 hover:text-zinc-800",
+            )}
           >
             {l}
           </button>
@@ -269,34 +198,14 @@ export default function Inspector({
           </div>
         )}
 
-        {tab === "bom" && (
-          <div>
-            {groups.map(([gid, g]) => (
-              <div key={gid} className="mb-2 border border-[var(--line)]" onMouseEnter={() => onHover(gid)} onMouseLeave={() => onHover(null)}>
-                <div className="flex items-center gap-2 bg-[var(--paper)] px-2 py-1.5">
-                  <button className="mono h-5 w-5 border border-zinc-300 bg-white text-[10px] leading-none" title="Показать / скрыть" onClick={() => onToggle(gid)}>
-                    {hidden.has(gid) ? "○" : "●"}
-                  </button>
-                  <div className="min-w-0 flex-1 truncate text-[11.5px] font-medium">{g.name}</div>
-                  <div className="mono text-[11px] text-zinc-700">×{g.count}</div>
-                </div>
-                {g.part.bodies.map((b, i) => (
-                  <div key={i} className="grid grid-cols-[1fr_auto] gap-x-2 border-t border-zinc-200 px-2 py-1 text-[10.5px]">
-                    <div className="truncate text-zinc-600">{b.name}</div>
-                    <div className="mono text-right text-zinc-900">{b.mass.toFixed(3)} г</div>
-                    <div className="col-span-2 truncate text-[10px] text-zinc-400">{cat.materials[b.material]?.name}</div>
-                  </div>
-                ))}
-                <div className="mono border-t border-zinc-200 px-2 py-1 text-right text-[10.5px] text-zinc-700">Σ {fmtMass(g.mass)}</div>
-              </div>
-            ))}
-          </div>
-        )}
+        {tab === "bom" && <BomTab cat={cat} result={result} hidden={hidden} fmtMass={fmtMass} onToggle={onToggle} onHover={onHover} />}
 
         {tab === "json" && (
           <div>
             <div className="label mb-1">catalog/parts/{def.id}.json</div>
-            <pre className="mono max-h-none whitespace-pre-wrap break-words border border-[var(--line)] bg-[var(--paper)] p-2 text-[10px] leading-[14px] text-zinc-700">{getPartJson(def)}</pre>
+            <pre className="mono max-h-none whitespace-pre-wrap break-words border border-[var(--line)] bg-[var(--paper)] p-2 text-[10px] leading-[14px] text-zinc-700">
+              {getPartJson(def)}
+            </pre>
             <p className="mt-2 text-[10px] leading-4 text-zinc-400">
               Деталь целиком описывается данными: параметры, таблица стандарта, формулы и дерево геометрии (revolve · extrude · loft · thread · булевы операции · паттерны). Для новой детали достаточно добавить JSON.
             </p>
