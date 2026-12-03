@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { BuildResult, Catalog, ParamInfo, PartDef, Resolved } from "../engine/build";
 import { download, fileBase, toGLB, toJSON, toOBJZip, toSTL } from "../export/exporters";
-import { rawSource } from "../catalog";
+import { getPartJson } from "../catalog";
 import { cn } from "../utils/cn";
 
 interface Props {
@@ -10,8 +10,11 @@ interface Props {
   resolved: Resolved;
   result: BuildResult | null;
   hidden: Set<string>;
+  hasCustomParams: boolean;
   onValue: (key: string, v: any) => void;
   onSlot: (key: string, v: string) => void;
+  onReset: () => void;
+  onCopyLink: () => Promise<boolean>;
   onToggle: (group: string) => void;
   onHover: (group: string | null) => void;
 }
@@ -64,6 +67,16 @@ function ParamRow({ info, onValue }: { info: ParamInfo; onValue: (k: string, v: 
             </option>
           ))}
         </select>
+      ) : info.type === "toggle" ? (
+        <label className="flex cursor-pointer items-center gap-2 text-[12px] text-zinc-700">
+          <input
+            type="checkbox"
+            checked={Boolean(info.value)}
+            onChange={(e) => onValue(info.key, e.target.checked)}
+            className="h-3.5 w-3.5 accent-zinc-900"
+          />
+          <span>{info.value ? "Да" : "Нет"}</span>
+        </label>
       ) : (
         <NumField info={info} onCommit={(v) => onValue(info.key, v)} />
       )}
@@ -71,9 +84,31 @@ function ParamRow({ info, onValue }: { info: ParamInfo; onValue: (k: string, v: 
   );
 }
 
-export default function Inspector({ cat, def, resolved, result, hidden, onValue, onSlot, onToggle, onHover }: Props) {
+export default function Inspector({
+  cat,
+  def,
+  resolved,
+  result,
+  hidden,
+  hasCustomParams,
+  onValue,
+  onSlot,
+  onReset,
+  onCopyLink,
+  onToggle,
+  onHover,
+}: Props) {
   const [tab, setTab] = useState<"params" | "dims" | "bom" | "json">("params");
   const [exporting, setExporting] = useState<string | null>(null);
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    const ok = await onCopyLink();
+    if (ok) {
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1600);
+    }
+  };
 
   const groups = useMemo(() => {
     if (!result) return [];
@@ -117,7 +152,19 @@ export default function Inspector({ cat, def, resolved, result, hidden, onValue,
     <aside className="flex h-full min-h-0 flex-col border-l border-[var(--line)] bg-white">
       {/* паспорт */}
       <div className="border-b border-[var(--line)] p-3">
-        <div className="label mb-1">Обозначение</div>
+        <div className="mb-1 flex items-center justify-between gap-2">
+          <div className="label">Обозначение</div>
+          <div className="flex items-center gap-1">
+            {hasCustomParams && (
+              <button type="button" className="btn !h-5 !px-1.5 !text-[10px]" onClick={onReset} title="Сбросить параметры по умолчанию">
+                Сброс
+              </button>
+            )}
+            <button type="button" className="btn !h-5 !px-1.5 !text-[10px]" onClick={handleCopy} title="Скопировать ссылку на текущую конфигурацию">
+              {copied ? "Скопировано" : "Ссылка"}
+            </button>
+          </div>
+        </div>
         <div className="mono text-[13px] font-semibold leading-[18px] text-zinc-900">{resolved.designation}</div>
         <div className="mt-1 flex flex-wrap gap-1">
           {def.designations.map((d) => (
@@ -249,7 +296,7 @@ export default function Inspector({ cat, def, resolved, result, hidden, onValue,
         {tab === "json" && (
           <div>
             <div className="label mb-1">catalog/parts/{def.id}.json</div>
-            <pre className="mono max-h-none whitespace-pre-wrap break-words border border-[var(--line)] bg-[var(--paper)] p-2 text-[10px] leading-[14px] text-zinc-700">{rawSource[def.id] ?? JSON.stringify(def, null, 2)}</pre>
+            <pre className="mono max-h-none whitespace-pre-wrap break-words border border-[var(--line)] bg-[var(--paper)] p-2 text-[10px] leading-[14px] text-zinc-700">{getPartJson(def)}</pre>
             <p className="mt-2 text-[10px] leading-4 text-zinc-400">
               Деталь целиком описывается данными: параметры, таблица стандарта, формулы и дерево геометрии (revolve · extrude · loft · thread · булевы операции · паттерны). Для новой детали достаточно добавить JSON.
             </p>

@@ -357,6 +357,7 @@ function evalNode(node: any, c: Ctx): MeshData {
 
 export interface BuiltBody {
   name: string;
+  slot?: string;
   material: string;
   mesh: MeshData;
   volume: number; // мм³
@@ -388,7 +389,7 @@ function buildPartGeometry(def: PartDef, cat: Catalog, r: Resolved, quality: Qua
     const matId = matOverride ?? r.slotVals[slot] ?? (cat.materials[slot] ? slot : "steel_plain");
     const volume = Math.abs(signedVolume(mesh));
     const dens = cat.materials[matId]?.density ?? 7850;
-    bodies.push({ name: body.name, material: matId, mesh, volume, mass: (volume * dens) / 1e6 });
+    bodies.push({ name: body.name, slot, material: matId, mesh, volume, mass: (volume * dens) / 1e6 });
     bbox = unionBox(bbox, bboxOf(mesh));
   }
   const volume = bodies.reduce((s, b) => s + b.volume, 0);
@@ -401,6 +402,7 @@ export interface Instance {
   group: string;
   name: string;
   partId: string;
+  slot?: string;
   part: BuiltPart;
   matrix: Matrix4;
   explode: [number, number, number];
@@ -461,6 +463,7 @@ export function buildEntry(
             group: gid,
             name: comp.name,
             partId: comp.ref,
+            slot: comp.material,
             part: built,
             matrix: rz.multiply(base),
             explode: ex,
@@ -468,7 +471,7 @@ export function buildEntry(
           });
         }
       } else {
-        instances.push({ key: gid, group: gid, name: comp.name, partId: comp.ref, part: built, matrix: base, explode: ex, radial });
+        instances.push({ key: gid, group: gid, name: comp.name, partId: comp.ref, slot: comp.material, part: built, matrix: base, explode: ex, radial });
       }
     }
   } else {

@@ -45,6 +45,22 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
   useEffect(() => stage.current?.setHidden(hidden), [hidden]);
   useEffect(() => stage.current?.setHover(hover), [hover]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "1" || k === "r") stage.current?.setView("iso");
+      else if (k === "2") stage.current?.setView("front");
+      else if (k === "3") stage.current?.setView("top");
+      else if (k === "4") stage.current?.setView("right");
+      else if (k === "w") onOpts({ ...opts, wire: !opts.wire });
+      else if (k === "x") onOpts({ ...opts, section: opts.section === "off" ? "y" : "off" });
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [opts, onOpts]);
+
   const view = (v: ViewPreset) => stage.current?.setView(v);
   const set = (p: Partial<StageOptions>) => onOpts({ ...opts, ...p });
 
@@ -69,8 +85,13 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
             </div>
           )
         )}
-        {result && result.warnings.length > 0 && <div className="text-amber-700">⚠ {result.warnings[0]}</div>}
-        <div>ЛКМ — вращение · ПКМ — сдвиг · колесо — масштаб</div>
+        {result && result.warnings.length > 0 && (
+          <div className="pointer-events-auto cursor-help text-amber-700" title={result.warnings.join("\n")}>
+            ⚠ {result.warnings[0]}
+            {result.warnings.length > 1 ? ` (+${result.warnings.length - 1})` : ""}
+          </div>
+        )}
+        <div>ЛКМ — вращение · ПКМ — сдвиг · колесо — масштаб · 1–4 / W / X</div>
       </div>
       {error && (
         <div className="absolute left-1/2 top-1/2 max-w-md -translate-x-1/2 -translate-y-1/2 border border-red-700 bg-white p-3 text-[11px] text-red-800">
