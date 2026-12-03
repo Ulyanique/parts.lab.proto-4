@@ -5,6 +5,7 @@ import { reapplyMaterials } from "./engine/recolor";
 import { buildInWorker } from "./engine/workerClient";
 import type { StageOptions } from "./viewer/stage";
 import Header from "./ui/Header";
+import HelpModal from "./ui/HelpModal";
 import Sidebar from "./ui/Sidebar";
 import Viewport from "./ui/Viewport";
 import Inspector from "./ui/Inspector";
@@ -30,11 +31,22 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [showLeft, setShowLeft] = useState(initialPrefs.showLeft);
   const [showRight, setShowRight] = useState(initialPrefs.showRight);
+  const [showHelp, setShowHelp] = useState(false);
   const [customDefs, setCustomDefs] = useState<Record<string, PartDef>>({});
 
   useEffect(() => {
     savePrefs({ quality, showLeft, showRight });
   }, [quality, showLeft, showRight]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement | null)?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "?") setShowHelp((v) => !v);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   const baseDef = catalog.parts[selected] ?? catalog.parts["iso4017"];
   const def = customDefs[baseDef.id] ?? baseDef;
@@ -172,6 +184,7 @@ export default function App() {
         onQuality={setQuality}
         onToggleLeft={() => setShowLeft((v) => !v)}
         onToggleRight={() => setShowRight((v) => !v)}
+        onHelp={() => setShowHelp(true)}
       />
       <main className={cn("grid min-h-0", gridCols)}>
         {showLeft && <Sidebar cat={catalog} selected={def.id} onSelect={select} />}
@@ -208,6 +221,7 @@ export default function App() {
           />
         )}
       </main>
+      <HelpModal open={showHelp} onClose={() => setShowHelp(false)} />
     </div>
   );
 }

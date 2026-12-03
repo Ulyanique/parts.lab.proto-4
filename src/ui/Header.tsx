@@ -8,6 +8,7 @@ interface Props {
   onQuality: (q: Quality) => void;
   onToggleLeft: () => void;
   onToggleRight: () => void;
+  onHelp: () => void;
 }
 
 const QUALITIES: [Quality, string][] = [
@@ -16,7 +17,7 @@ const QUALITIES: [Quality, string][] = [
   ["fine", "Высокое"],
 ];
 
-export default function Header({ quality, showLeft, showRight, onQuality, onToggleLeft, onToggleRight }: Props) {
+export default function Header({ quality, showLeft, showRight, onQuality, onToggleLeft, onToggleRight, onHelp }: Props) {
   return (
     <header className="flex items-center justify-between border-b border-[var(--line)] bg-white px-4">
       <div className="flex items-center gap-3">
@@ -37,6 +38,9 @@ export default function Header({ quality, showLeft, showRight, onQuality, onTogg
         </div>
         <button type="button" className="btn !h-6 !px-2" data-on={showRight} onClick={onToggleRight} title="Показать/скрыть инспектор">
           Инспектор
+        </button>
+        <button type="button" className="btn mono !h-6 !px-2" onClick={onHelp} title="Горячие клавиши и справка (?)">
+          ?
         </button>
       </div>
     </header>
