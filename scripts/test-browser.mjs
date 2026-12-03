@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { mkdir, readFile } from "node:fs/promises";
 import chromium, { inflate, setupLambdaEnvironment } from "@sparticuz/chromium";
 import { fileURLToPath } from "node:url";
 import { join } from "node:path";
@@ -110,8 +110,22 @@ try {
   await page.getByRole("button", { name: "JSON", exact: true }).first().click();
   await page.getByRole("button", { name: "Сбросить", exact: true }).click();
   await page.waitForFunction(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "STL")?.disabled === false);
+  // Exercise actual CSG/WASM in the production worker, not just the plain washer.
+  for (const id of ["iso4017", "bearing_dgbb", "bearing_thrust"]) {
+    await page.goto(`http://localhost:4174/?part=${id}`);
+    await page.waitForFunction(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "STL")?.disabled === false);
+    assert.ok(await page.evaluate(() => window.__stage.renderer.info.memory.geometries > 0), `${id}: visible rendered geometry`);
+    assert.equal(await page.getByText("Ошибка генерации", { exact: true }).count(), 0);
+  }
+  await mkdir("out", { recursive: true });
+  await page.screenshot({ path: "out/browser-geometry.png" });
+  // The no-Worker fallback must load the same kernel, not a second boolean engine.
+  await page.addInitScript(() => { window.Worker = undefined; });
+  await page.goto("http://localhost:4174/?part=iso4017");
+  await page.waitForFunction(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "STL")?.disabled === false);
+  assert.equal(await page.evaluate(() => window.__workerMessages), 0);
   assert.deepEqual(errors, [], "no uncaught browser errors");
-  console.log("Browser checks passed: production Worker, stale responses, export freshness/download, JSON rejection, build failure and recovery.");
+  console.log("Browser checks passed: production Worker, stale responses, export freshness/download, JSON rejection, build failure/recovery, CSG/WASM in worker and fallback.");
 } finally {
   await browser?.close();
   await new Promise((resolve, reject) => server.httpServer.close((error) => error ? reject(error) : resolve()));

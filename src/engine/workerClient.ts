@@ -1,3 +1,4 @@
+import type { BooleanKernel } from "./boolean/types";
 import { catalog } from "../catalog";
 import { BuildResult, buildEntry, PartDef, Quality } from "./build";
 import { deserializeBuildResult, SerializedBuildResult } from "./serialize";
@@ -23,6 +24,7 @@ export interface BuildOptions {
 let worker: Worker | null = null;
 let workerFailed = false;
 let seq = 0;
+let fallbackKernel: Promise<BooleanKernel> | undefined;
 const pending = new Map<number, Pending>();
 const abortError = () => new DOMException("Построение отменено", "AbortError");
 
@@ -87,9 +89,13 @@ export function buildInWorker(
   if (!Number.isFinite(timeoutMs) || timeoutMs <= 0) return Promise.reject(new Error("Некорректный тайм-аут Worker"));
   const w = getWorker();
   if (!w) {
-    return Promise.resolve().then(() => {
+    fallbackKernel ??= (typeof window === "undefined"
+      ? import("./boolean/manifold").then((m) => m.createManifoldKernel())
+      : import("./boolean/browser").then((m) => m.loadBrowserKernel()))
+      .catch((error) => { fallbackKernel = undefined; throw error; });
+    return fallbackKernel.then((kernel) => {
       if (signal?.aborted) throw abortError();
-      return buildEntry(def, catalog, values, slots, quality);
+      return buildEntry(def, catalog, values, slots, quality, kernel);
     });
   }
   const reqId = ++seq;

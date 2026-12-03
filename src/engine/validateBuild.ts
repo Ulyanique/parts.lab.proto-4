@@ -1,7 +1,8 @@
 import type { BuildResult } from "./build";
-import { edgeReport, triCount } from "./mesh";
+import { auditMesh } from "./topology/audit";
+import { triCount } from "./mesh";
 
-/** Diagnostic, not a certification: edgeReport welds coordinates at 0.0001 mm. */
+/** Indexed topology is authoritative; coordinate welding is a separate diagnostic. */
 export function validateBuild(result: BuildResult): string[] {
   const issues = [...result.warnings.map((warning) => `warning: ${warning}`)];
   if (!Number.isFinite(result.mass) || result.mass <= 0) issues.push("mass must be finite and positive");
@@ -26,9 +27,12 @@ export function validateBuild(result: BuildResult): string[] {
         issues.push(`${prefix}: invalid mesh buffers`);
         continue;
       }
-      const edges = edgeReport(body.mesh);
-      if (edges.open) issues.push(`${prefix}: open=${edges.open}`);
-      if (edges.nonManifold) issues.push(`${prefix}: nonManifold=${edges.nonManifold}`);
+      const topology = auditMesh(pos, idx);
+      if (topology.openEdges) issues.push(`${prefix}: open=${topology.openEdges}`);
+      if (topology.nonManifoldEdges) issues.push(`${prefix}: nonManifold=${topology.nonManifoldEdges}`);
+      if (topology.inconsistentWindingEdges) issues.push(`${prefix}: winding=${topology.inconsistentWindingEdges}`);
+      if (topology.degenerate) issues.push(`${prefix}: degenerate=${topology.degenerate}`);
+      if (topology.duplicateTriangles) issues.push(`${prefix}: duplicates=${topology.duplicateTriangles}`);
     }
   }
   return issues;

@@ -32,3 +32,14 @@ src/viewer/       src/export/        (Adapters: Three.js сцена и эксп�
 - `src/engine/workerClient.ts` управляет отменой и тайм-аутом; отмена завершает Worker целиком.
 - `src/engine/validateBuild.ts` содержит чистую диагностику для строгого прогона каталога.
 - Ограничения и известные дефекты: [docs/RELIABILITY.md](docs/RELIABILITY.md).
+
+## Булево ядро и переносимая топология
+- `src/engine/boolean/types.ts` — data-only порт `BooleanKernel`, согласованный с proto-3.
+- `src/engine/boolean/manifold.ts` — WASM-адаптер; `createManifoldKernel()` асинхронен,
+  `buildEntry(def, catalog, values, slots, quality, kernel)` остаётся синхронным.
+  Без ядра разрешены только деревья без булевых операций.
+- `src/engine/boolean/browser.ts` — загрузка локально встроенного WASM для Worker/fallback.
+- `src/engine/topology/` — независимый аудит, ограниченная переиндексация и JSON-fixtures.
+- CSG не возвращает исходное тело при ошибке; каждый результат повторно проверяется.
+- `scripts/catalogCases.ts` — общий детерминированный набор конфигураций для качеств;
+  `test-all.ts` сохраняет `parts.lab.geometry-report/v1` по `--json=...`.

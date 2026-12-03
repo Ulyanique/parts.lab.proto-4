@@ -1,3 +1,4 @@
+import type { BooleanKernel } from "./boolean/types";
 import { boundedInteger } from "./limits";
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
 import { ev, evNum, evaluate, template, Scope, setTableResolver } from "./expr";
@@ -14,7 +15,7 @@ import {
   unionBox,
 } from "./mesh";
 import { buildLoops, buildPath } from "./path2d";
-import { csg, csgWarnings, extrude, loft, revolve } from "./solids";
+import { csg, extrude, loft, revolve } from "./solids";
 import { buildThread, ThreadSpec } from "./thread";
 
 /* ------------------------------------------------------------------ */
@@ -256,6 +257,7 @@ interface Ctx {
   scope: Scope;
   seg: number;
   thread: number;
+  kernel?: BooleanKernel;
 }
 
 const D2R = Math.PI / 180;
@@ -323,7 +325,7 @@ function evalNode(node: any, c: Ctx): MeshData {
     case "intersect": {
       const kids = (node.children as any[]).map((k) => evalNode(k, c));
       let acc = kids[0] ?? emptyMesh();
-      for (let i = 1; i < kids.length; i++) acc = csg(node.type, acc, kids[i]);
+      for (let i = 1; i < kids.length; i++) acc = csg(node.type, acc, kids[i], c.kernel);
       m = acc;
       break;
     }
@@ -379,9 +381,9 @@ export interface BuiltPart {
   bbox: BBox | null;
 }
 
-function buildPartGeometry(def: PartDef, cat: Catalog, r: Resolved, quality: Quality, matOverride?: string): BuiltPart {
+function buildPartGeometry(def: PartDef, cat: Catalog, r: Resolved, { quality, matOverride, kernel }: { quality: Quality; matOverride?: string; kernel?: BooleanKernel }): BuiltPart {
   const q = QUALITY[quality];
-  const ctx: Ctx = { scope: r.scope, seg: q.seg, thread: q.thread };
+  const ctx: Ctx = { scope: r.scope, seg: q.seg, thread: q.thread, kernel };
   const bodies: BuiltBody[] = [];
   let bbox: BBox | null = null;
   for (const body of def.bodies || []) {
@@ -434,9 +436,9 @@ export function buildEntry(
   values: Record<string, any>,
   slots: Record<string, string>,
   quality: Quality,
+  kernel?: BooleanKernel,
 ): BuildResult {
   const t0 = performance.now();
-  csgWarnings.length = 0;
   const resolved = resolve(def, cat, values, slots);
   if (resolved.error) throw new Error(resolved.error);
   const instances: Instance[] = [];
@@ -454,7 +456,7 @@ export function buildEntry(
       const ck = comp.ref + "|" + JSON.stringify(pv) + "|" + (matOverride || "");
       let built = cache.get(ck);
       if (!built) {
-        built = buildPartGeometry(pd, cat, cr, quality, matOverride);
+        built = buildPartGeometry(pd, cat, cr, { quality, matOverride, kernel });
         cache.set(ck, built);
       }
       const base = matrixFrom(comp.at, comp.rot, null, resolved.scope) ?? new Matrix4();
@@ -483,7 +485,7 @@ export function buildEntry(
       }
     }
   } else {
-    const built = buildPartGeometry(def, cat, resolved, quality);
+    const built = buildPartGeometry(def, cat, resolved, { quality, kernel });
     instances.push({ key: def.id, group: def.id, name: def.name.ru, partId: def.id, part: built, matrix: new Matrix4(), explode: [0, 0, 0], radial: 0 });
   }
   let bbox: BBox | null = null;
@@ -507,7 +509,7 @@ export function buildEntry(
     mass,
     volume,
     bbox,
-    warnings: [...csgWarnings],
+    warnings: [],
     ms: performance.now() - t0,
     triangles,
   };

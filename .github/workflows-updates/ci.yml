@@ -28,7 +28,7 @@ jobs:
         run: npm run test:browser
 
   geometry:
-    name: Strict Catalog Geometry (known baseline failures)
+    name: Strict Catalog Geometry & Cross-quality Regressions
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -41,7 +41,13 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
-      # Intentionally fails until the existing topology debt is resolved.
-      # Do not replace with test:catalog:report or continue-on-error.
       - name: Catalog Geometry Verification
-        run: npm run test:catalog
+        run: npm run test:catalog -- --json=out/geometry-report-draft.json
+      - name: Cross-quality Regression and Tolerance Sweep
+        run: npm run test:catalog -- --quality=all --regressions --tolerance-sweep --json=out/geometry-report-regressions.json
+      - name: Geometry Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geometry-reports
+          path: out/geometry-report-*.json
