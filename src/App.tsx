@@ -55,6 +55,10 @@ export default function App() {
   const sl = slots[def.id] ?? EMPTY_S;
   const resolved = useMemo(() => resolve(def, catalog, vals, sl), [def, vals, sl]);
 
+  useEffect(() => {
+    document.title = resolved.designation ? `${resolved.designation} — PARTGEN` : "PARTGEN";
+  }, [resolved.designation]);
+
   const geomKey = useMemo(
     () => `${def.id}|${quality}|${JSON.stringify(vals)}|${isCustomJson ? JSON.stringify(def) : ""}`,
     [def, quality, vals, isCustomJson],
