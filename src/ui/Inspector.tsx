@@ -161,7 +161,7 @@ export default function Inspector({
         )}
       </div>
 
-      <ExportBar cat={cat} def={def} result={result} />
+      <ExportBar cat={cat} def={def} result={result} hidden={hidden} />
     </aside>
   );
 }
