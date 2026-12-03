@@ -2,6 +2,7 @@ import { useEffect, useRef } from "react";
 import { BuildResult, Catalog } from "../engine/build";
 import { Stage, StageOptions, ViewPreset } from "../viewer/stage";
 import { download } from "../export/exporters";
+import { sanitizeFilename } from "../utils/format";
 import ViewportToolbar from "./viewport/ViewportToolbar";
 
 interface Props {
@@ -111,7 +112,7 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
           if (!url) return;
           fetch(url)
             .then((r) => r.blob())
-            .then((b) => download(b, `${designation.replace(/[^\p{L}\p{N}.×-]+/gu, "_")}.png`));
+            .then((b) => download(b, `${sanitizeFilename(designation)}.png`));
         }}
       />
     </div>

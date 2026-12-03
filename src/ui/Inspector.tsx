@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BuildResult, Catalog, PartDef, Resolved } from "../engine/build";
 import { getPartJson } from "../catalog";
 import { cn } from "../utils/cn";
+import { fmtDimensions, fmtMass, fmtVolume } from "../utils/format";
 import ParamRow from "./inspector/ParamRow";
 import BomTab from "./inspector/BomTab";
 import DimsTab from "./inspector/DimsTab";
@@ -21,8 +22,6 @@ interface Props {
   onToggle: (group: string) => void;
   onHover: (group: string | null) => void;
 }
-
-const fmtMass = (g: number) => (g >= 1000 ? `${(g / 1000).toFixed(3)} кг` : g >= 100 ? `${g.toFixed(1)} г` : `${g.toFixed(2)} г`);
 
 export default function Inspector({
   cat,
@@ -87,7 +86,7 @@ export default function Inspector({
         <div className="mt-3 grid grid-cols-2 gap-px border border-[var(--line)] bg-[var(--line)]">
           {[
             ["Масса", result ? fmtMass(result.mass) : "—"],
-            ["Объём", result ? `${(result.volume / 1000).toFixed(result.volume > 1e5 ? 1 : 2)} см³` : "—"],
+            ["Объём", result ? fmtVolume(result.volume) : "—"],
           ].map(([k, v]) => (
             <div key={k} className="bg-white px-2 py-1.5">
               <div className="label !text-[9px]">{k}</div>
@@ -96,7 +95,7 @@ export default function Inspector({
           ))}
           <div className="col-span-2 bg-white px-2 py-1.5">
             <div className="label !text-[9px]">Габарит, мм</div>
-            <div className="mono truncate text-[12px] text-zinc-900">{size ? size.map((v) => v.toFixed(v >= 100 ? 1 : 2)).join(" × ") : "—"}</div>
+            <div className="mono truncate text-[12px] text-zinc-900">{size ? fmtDimensions(size) : "—"}</div>
           </div>
         </div>
       </div>
