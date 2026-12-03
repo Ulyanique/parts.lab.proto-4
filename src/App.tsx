@@ -3,6 +3,7 @@ import { catalog } from "./catalog";
 import { BuildResult, buildEntry, Quality, resolve } from "./engine/build";
 import { reapplyMaterials } from "./engine/recolor";
 import type { StageOptions } from "./viewer/stage";
+import Header from "./ui/Header";
 import Sidebar from "./ui/Sidebar";
 import Viewport from "./ui/Viewport";
 import Inspector from "./ui/Inspector";
@@ -137,34 +138,14 @@ export default function App() {
 
   return (
     <div className="grid h-full grid-rows-[40px_1fr]">
-      <header className="flex items-center justify-between border-b border-[var(--line)] bg-white px-4">
-        <div className="flex items-center gap-3">
-          <button type="button" className="btn !h-6 !px-2" data-on={showLeft} onClick={() => setShowLeft((v) => !v)} title="Показать/скрыть каталог">
-            Каталог
-          </button>
-          <span className="mono text-[12px] font-bold tracking-[0.28em]">PARTGEN</span>
-          <span className="label hidden md:inline">Параметрический генератор деталей · ISO · DIN · ГОСТ</span>
-        </div>
-        <div className="flex items-center gap-3">
-          <span className="label hidden sm:inline">Качество сетки</span>
-          <div className="flex">
-            {(
-              [
-                ["draft", "Черновик"],
-                ["standard", "Стандарт"],
-                ["fine", "Высокое"],
-              ] as [Quality, string][]
-            ).map(([q, l]) => (
-              <button key={q} data-on={quality === q} className={cn("btn !h-6", q !== "draft" && "-ml-px")} onClick={() => setQuality(q)}>
-                {l}
-              </button>
-            ))}
-          </div>
-          <button type="button" className="btn !h-6 !px-2" data-on={showRight} onClick={() => setShowRight((v) => !v)} title="Показать/скрыть инспектор">
-            Инспектор
-          </button>
-        </div>
-      </header>
+      <Header
+        quality={quality}
+        showLeft={showLeft}
+        showRight={showRight}
+        onQuality={setQuality}
+        onToggleLeft={() => setShowLeft((v) => !v)}
+        onToggleRight={() => setShowRight((v) => !v)}
+      />
       <main className={cn("grid min-h-0", gridCols)}>
         {showLeft && <Sidebar cat={catalog} selected={def.id} onSelect={select} />}
         <Viewport
