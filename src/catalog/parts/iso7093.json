@@ -1,0 +1,31 @@
+{
+  "id": "iso7093",
+  "kind": "part",
+  "category": "washers",
+  "name": { "ru": "Шайба плоская увеличенная", "en": "Plain washer, large series" },
+  "designations": ["ISO 7093-1", "DIN 9021", "ГОСТ 6958-78"],
+  "description": "Шайба с увеличенным наружным диаметром (≈3d). ГОСТ 6958-78 — ближайший аналог, размеры d₂ и s у ряда типоразмеров отличаются.",
+  "table": { "ref": "washers", "key": "size" },
+  "params": {
+    "size": { "label": "Под винт", "default": "M10" }
+  },
+  "slots": {
+    "main": { "label": "Материал / покрытие", "options": ["zinc_clear", "zinc_yellow", "black_oxide", "steel_plain", "stainless_a2", "stainless_a4"], "default": "zinc_clear" }
+  },
+  "derive": {
+    "e": "0.05*h_l+0.03"
+  },
+  "designation": "Шайба {d} ISO 7093-1 / DIN 9021 — 200 HV",
+  "show": [
+    { "k": "d1_l", "label": "d₁ — внутренний диаметр", "unit": "мм" },
+    { "k": "d2_l", "label": "d₂ — наружный диаметр", "unit": "мм" },
+    { "k": "h_l", "label": "h — толщина", "unit": "мм" }
+  ],
+  "bodies": [
+    {
+      "name": "Шайба",
+      "material": "main",
+      "solid": { "type": "revolve", "profile": [["d1_l/2", 0, "e"], ["d2_l/2", 0, "e"], ["d2_l/2", "h_l", "e"], ["d1_l/2", "h_l", "e"]] }
+    }
+  ]
+}

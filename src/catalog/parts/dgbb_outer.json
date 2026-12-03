@@ -1,0 +1,53 @@
+{
+  "id": "dgbb_outer",
+  "kind": "part",
+  "category": "bearing_parts",
+  "name": { "ru": "Наружное кольцо шарикоподшипника", "en": "Deep groove ball bearing, outer ring" },
+  "designations": ["ISO 15", "ГОСТ 520-2011"],
+  "description": "Кольцо с дорожкой качения радиусом 0,52·Dw. При включённой опции — канавки под защитные шайбы / уплотнения.",
+  "params": {
+    "D": { "label": "Наружный диаметр D", "unit": "мм", "type": "number", "default": 47, "min": 10, "max": 400, "step": 0.5 },
+    "B": { "label": "Ширина B", "unit": "мм", "type": "number", "default": 14, "min": 3, "max": 80, "step": 0.5 },
+    "dpw": { "label": "Диаметр центров шариков Dpw", "unit": "мм", "type": "number", "default": 33.5, "min": 8, "max": 400, "step": 0.1 },
+    "Dw": { "label": "Диаметр шарика Dw", "unit": "мм", "type": "number", "default": 7.938, "min": 2, "max": 40, "step": 0.001 },
+    "rs": { "label": "Скругление rs", "unit": "мм", "type": "number", "default": 1, "min": 0.1, "max": 3, "step": 0.1 },
+    "seal": { "label": "Канавки под шайбы", "type": "select", "default": 0, "options": [ { "v": 0, "l": "Нет" }, { "v": 1, "l": "Есть" } ] }
+  },
+  "slots": {
+    "main": { "label": "Материал", "options": ["bearing_steel", "steel_hardened", "stainless_a2"], "default": "bearing_steel" }
+  },
+  "derive": {
+    "ro": "0.52*Dw",
+    "phi": "50",
+    "Rb": "dpw/2+Dw/2",
+    "rco": "Rb-ro",
+    "rsh": "rco+ro*cos(phi)",
+    "gw": "ro*sin(phi)",
+    "zc": "B/2",
+    "gd": "seal>0 ? max(0.25,0.012*B) : 0",
+    "gz": "max(0.5,0.09*B)",
+    "ts": "max(0.3,0.05*B)"
+  },
+  "designation": "Кольцо наружное D{D}×B{B}",
+  "show": [
+    { "k": "D", "label": "D — наружный диаметр", "unit": "мм" },
+    { "expr": "2*rsh", "label": "D₁ — диаметр заплечиков", "unit": "мм", "prec": 2 },
+    { "expr": "dpw+Dw", "label": "диаметр дна дорожки", "unit": "мм", "prec": 2 },
+    { "k": "B", "label": "B — ширина", "unit": "мм" }
+  ],
+  "bodies": [
+    {
+      "name": "Наружное кольцо",
+      "material": "main",
+      "solid": {
+        "type": "revolve",
+        "profile": [
+          ["D/2", 0, "rs"], ["D/2", "B", "rs"], ["rsh", "B", "rs"],
+          ["rsh", "B-gz"], ["rsh+gd", "B-gz"], ["rsh+gd", "B-gz-ts"], ["rsh", "B-gz-ts"],
+          ["rsh", "zc+gw"], { "arc": ["rco", "zc", "ro", "phi", "-phi"] }, ["rsh", "gz+ts"],
+          ["rsh+gd", "gz+ts"], ["rsh+gd", "gz"], ["rsh", "gz"]
+        ]
+      }
+    }
+  ]
+}

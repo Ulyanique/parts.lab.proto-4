@@ -1,0 +1,73 @@
+{
+  "id": "iso4762",
+  "kind": "part",
+  "category": "bolts",
+  "name": { "ru": "Винт с цилиндрической головкой и внутренним шестигранником", "en": "Hexagon socket head cap screw" },
+  "designations": ["ISO 4762", "DIN 912", "ГОСТ 11738-84"],
+  "description": "Головка с внутренним шестигранником, коническое дно гнезда 118°, фаска входа. Резьба ISO 68-1, 6g. Длина резьбы b по таблице стандарта.",
+  "table": { "ref": "socket_head", "key": "size" },
+  "params": {
+    "size": { "label": "Резьба", "default": "M8" },
+    "l": { "label": "Длина l", "unit": "мм", "type": "select", "default": 30, "values": "between(LEN_ISO888, lmin, lmax)" },
+    "hand": { "label": "Направление резьбы", "type": "select", "default": 1, "options": [ { "v": 1, "l": "Правая" }, { "v": -1, "l": "Левая" } ] }
+  },
+  "slots": {
+    "main": { "label": "Материал / покрытие", "options": ["black_oxide", "zinc_clear", "zinc_yellow", "steel_plain", "stainless_a2", "stainless_a4"], "default": "black_oxide" }
+  },
+  "derive": {
+    "es": "0.015+0.011*P",
+    "R": "d/2-es",
+    "rb": "R-0.6134*P",
+    "rend": "rb-0.12*P",
+    "bb": "min(l, l<=125 ? b : b+6)",
+    "ls": "l-bb",
+    "tclip": "[[-l, rend], [-l+(R-rend), R+0.02]]",
+    "rf": "max(0.3,0.04*d)",
+    "rc": "s/sqrt(3)",
+    "za": "k-t-rc/tan(59)",
+    "zcs": "k-0.12*s",
+    "ctop": "0.05*dk+0.1",
+    "rbot": "0.04*d+0.1"
+  },
+  "designation": "Винт M{d}×{l} {mat_main=='stainless_a2' ? 'A2-70' : (mat_main=='stainless_a4' ? 'A4-70' : '12.9')} ISO 4762 / DIN 912",
+  "show": [
+    { "k": "d", "label": "d — номинальный диаметр", "unit": "мм" },
+    { "k": "P", "label": "P — шаг резьбы (крупный)", "unit": "мм" },
+    { "k": "dk", "label": "dk — диаметр головки", "unit": "мм" },
+    { "k": "k", "label": "k — высота головки", "unit": "мм" },
+    { "k": "s", "label": "s — шестигранник гнезда", "unit": "мм" },
+    { "k": "t", "label": "t — глубина гнезда (мин.)", "unit": "мм" },
+    { "k": "bb", "label": "b — длина резьбы", "unit": "мм" }
+  ],
+  "bodies": [
+    {
+      "name": "Головка",
+      "material": "main",
+      "solid": {
+        "type": "subtract",
+        "children": [
+          { "type": "revolve", "profile": [[0, 0], ["dk/2", 0, "rbot"], ["dk/2", "k", 0, "ctop"], [0, "k"]] },
+          {
+            "type": "intersect",
+            "children": [
+              { "type": "extrude", "shape": { "type": "polygon", "n": 6, "af": "s" }, "z0": "za-1", "z1": "k+1" },
+              { "type": "revolve", "profile": [[0, "za"], ["rc*1.2", "za+rc*1.2/tan(59)"], ["rc*1.2", "k+2"], [0, "k+2"]] }
+            ]
+          },
+          { "type": "revolve", "profile": [[0, "zcs"], ["rc", "zcs"], ["rc+k+1-zcs", "k+1"], [0, "k+1"]] }
+        ]
+      }
+    },
+    {
+      "name": "Стержень (гладкая часть)",
+      "material": "main",
+      "if": "ls>0.01",
+      "solid": { "type": "revolve", "profile": [[0, 0], ["d/2+rf", 0], { "arc": ["d/2+rf", "-rf", "rf", 90, 180] }, ["d/2", "-ls"], [0, "-ls"]] }
+    },
+    {
+      "name": "Резьба",
+      "material": "main",
+      "solid": { "type": "thread", "major": "2*R", "pitch": "P", "z0": "-l", "z1": "-ls", "hand": "hand", "clip": "tclip" }
+    }
+  ]
+}

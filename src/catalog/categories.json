@@ -1,0 +1,26 @@
+[
+  {
+    "id": "fasteners", "name": "Крепёж",
+    "children": [
+      { "id": "bolts", "name": "Болты и винты" },
+      { "id": "nuts", "name": "Гайки" },
+      { "id": "washers", "name": "Шайбы" }
+    ]
+  },
+  {
+    "id": "bearings", "name": "Подшипники",
+    "children": [
+      { "id": "bearing_assy", "name": "Подшипники качения (сборки)" },
+      { "id": "bearing_parts", "name": "Детали подшипников" }
+    ]
+  },
+  {
+    "id": "shaft", "name": "Валы и соединения",
+    "children": [
+      { "id": "pins", "name": "Штифты" },
+      { "id": "keys", "name": "Шпонки" }
+    ]
+  },
+  { "id": "seals", "name": "Уплотнения", "children": [ { "id": "orings", "name": "Кольца круглого сечения" } ] },
+  { "id": "gears", "name": "Передачи", "children": [ { "id": "spur", "name": "Зубчатые колёса" } ] }
+]

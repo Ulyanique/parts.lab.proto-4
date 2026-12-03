@@ -1,0 +1,45 @@
+{
+  "id": "din938",
+  "kind": "part",
+  "category": "bolts",
+  "name": { "ru": "Шпилька с ввинчиваемым концом", "en": "Stud, screw-in end" },
+  "designations": ["DIN 938", "DIN 939", "DIN 835", "ГОСТ 22032-76"],
+  "description": "Шпилька с двумя резьбовыми концами. Длина l — длина гаечного конца без ввинчиваемого; ввинчиваемый конец b_m = 1d (DIN 938 / ГОСТ 22032-76), 1,25d (DIN 939 / ГОСТ 22034-76) или 2d (DIN 835 / ГОСТ 22038-76). Стержень — по среднему диаметру резьбы.",
+  "table": { "ref": "hex_bolt", "key": "size" },
+  "params": {
+    "size": { "label": "Резьба", "default": "M10" },
+    "bmk": { "label": "Ввинчиваемый конец", "type": "select", "default": 1, "options": [ { "v": 1, "l": "1·d — DIN 938 / ГОСТ 22032-76" }, { "v": 1.25, "l": "1,25·d — DIN 939 / ГОСТ 22034-76" }, { "v": 2, "l": "2·d — DIN 835 / ГОСТ 22038-76" } ] },
+    "l": { "label": "Длина l", "unit": "мм", "type": "select", "default": 50, "values": "between(LEN_ISO888, max(2*d+4, 16), 300)" }
+  },
+  "slots": {
+    "main": { "label": "Материал / покрытие", "options": ["zinc_clear", "zinc_yellow", "black_oxide", "steel_plain", "stainless_a2", "stainless_a4"], "default": "zinc_clear" }
+  },
+  "derive": {
+    "bm": "bmk*d",
+    "L": "l+bm",
+    "bn": "min(l, l<=125 ? 2*d+6 : 2*d+12)",
+    "es": "0.015+0.011*P",
+    "R": "d/2-es",
+    "rb": "R-0.6134*P",
+    "rend": "rb-0.12*P",
+    "rs_": "(d-0.649519*P)/2",
+    "cw": "R-rend",
+    "clip1": "[[0, rend], [cw, R+0.02]]",
+    "clip2": "[[L-cw, R+0.02], [L, rend]]",
+    "std_no": "bmk==1 ? 'DIN 938' : (bmk==1.25 ? 'DIN 939' : 'DIN 835')"
+  },
+  "designation": "Шпилька M{d}×{l} {std_no} — {mat_main=='stainless_a2' ? 'A2-70' : '8.8'}",
+  "show": [
+    { "k": "d", "label": "d — номинальный диаметр", "unit": "мм" },
+    { "k": "P", "label": "P — шаг резьбы", "unit": "мм" },
+    { "k": "bm", "label": "bₘ — ввинчиваемый конец", "unit": "мм" },
+    { "k": "bn", "label": "b — гаечный конец", "unit": "мм" },
+    { "k": "L", "label": "полная длина", "unit": "мм" },
+    { "expr": "2*rs_", "label": "dₛ — диаметр стержня (≈ d₂)", "unit": "мм", "prec": 3 }
+  ],
+  "bodies": [
+    { "name": "Ввинчиваемый конец (резьба)", "material": "main", "solid": { "type": "thread", "major": "2*R", "pitch": "P", "z0": 0, "z1": "bm", "clip": "clip1" } },
+    { "name": "Стержень", "material": "main", "if": "L-bn>bm+0.01", "solid": { "type": "revolve", "profile": [[0, "bm"], ["rs_", "bm"], ["rs_", "L-bn"], [0, "L-bn"]] } },
+    { "name": "Гаечный конец (резьба)", "material": "main", "solid": { "type": "thread", "major": "2*R", "pitch": "P", "z0": "L-bn", "z1": "L", "clip": "clip2" } }
+  ]
+}

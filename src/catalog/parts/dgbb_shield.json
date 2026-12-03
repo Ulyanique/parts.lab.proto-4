@@ -1,0 +1,49 @@
+{
+  "id": "dgbb_shield",
+  "kind": "part",
+  "category": "bearing_parts",
+  "name": { "ru": "Защитная шайба / уплотнение подшипника", "en": "Bearing shield / seal" },
+  "designations": ["ISO 15", "ZZ / 2RS"],
+  "description": "Металлическая шайба (Z) или резиновое уплотнение с кромкой (RS). Система координат — как у наружного кольца, верхняя торцевая канавка.",
+  "params": {
+    "d": { "label": "Диаметр отверстия d", "unit": "мм", "type": "number", "default": 20, "min": 3, "max": 200, "step": 0.5 },
+    "D": { "label": "Наружный диаметр D", "unit": "мм", "type": "number", "default": 47, "min": 10, "max": 400, "step": 0.5 },
+    "B": { "label": "Ширина B", "unit": "мм", "type": "number", "default": 14, "min": 3, "max": 80, "step": 0.5 },
+    "dpw": { "label": "Dpw", "unit": "мм", "type": "number", "default": 33.5, "min": 8, "max": 400, "step": 0.1 },
+    "Dw": { "label": "Dw", "unit": "мм", "type": "number", "default": 7.938, "min": 2, "max": 40, "step": 0.001 },
+    "kind": { "label": "Тип", "type": "select", "default": "Z", "options": [ { "v": "Z", "l": "Z — стальная шайба" }, { "v": "RS", "l": "RS — резиновое уплотнение" } ] }
+  },
+  "derive": {
+    "ri": "0.52*Dw",
+    "phi": "50",
+    "rsh_i": "dpw/2-Dw/2+ri-ri*cos(phi)",
+    "rsh_o": "dpw/2+Dw/2-ri+ri*cos(phi)",
+    "gd": "max(0.25,0.012*B)",
+    "gz": "max(0.5,0.09*B)",
+    "ts": "max(0.3,0.05*B)",
+    "zb": "B-gz-ts",
+    "rin": "rsh_i+(kind=='Z' ? 0.25 : 0.0)",
+    "rout": "rsh_o+gd",
+    "lip": "0.8*ts"
+  },
+  "designation": "Шайба {kind}, ⌀{fmt(2*rout,1)}",
+  "show": [
+    { "expr": "2*rin", "label": "внутренний диаметр", "unit": "мм", "prec": 2 },
+    { "expr": "2*rout", "label": "наружный диаметр", "unit": "мм", "prec": 2 },
+    { "k": "ts", "label": "толщина", "unit": "мм", "prec": 2 }
+  ],
+  "bodies": [
+    {
+      "name": "Шайба стальная",
+      "material": "steel_plain",
+      "if": "kind=='Z'",
+      "solid": { "type": "revolve", "profile": [["rin", "zb"], ["rout", "zb"], ["rout", "zb+ts"], ["rin", "zb+ts"]] }
+    },
+    {
+      "name": "Уплотнение NBR",
+      "material": "nbr",
+      "if": "kind=='RS'",
+      "solid": { "type": "revolve", "profile": [["rin", "zb-lip"], ["rin+0.9", "zb-lip"], ["rin+1.5", "zb"], ["rout", "zb"], ["rout", "zb+ts"], ["rin", "zb+ts"]] }
+    }
+  ]
+}

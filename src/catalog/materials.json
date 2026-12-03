@@ -1,0 +1,23 @@
+{
+  "zinc_clear":      { "name": "Сталь, цинк бесцветный (Zn)",        "family": "Сталь с покрытием", "color": "#b4bcc4", "metalness": 1.0, "roughness": 0.34, "density": 7850, "micro": "fine" },
+  "zinc_yellow":     { "name": "Сталь, цинк жёлтый (хромат)",        "family": "Сталь с покрытием", "color": "#c7a238", "metalness": 1.0, "roughness": 0.30, "density": 7850, "micro": "fine" },
+  "black_oxide":     { "name": "Сталь, чернение (Black oxide)",      "family": "Сталь с покрытием", "color": "#3a3d43", "metalness": 0.92, "roughness": 0.38, "density": 7850, "micro": "fine", "clearcoat": 0.55, "clearcoatRoughness": 0.22 },
+  "steel_plain":     { "name": "Сталь светлая, без покрытия",         "family": "Сталь",            "color": "#a7abb0", "metalness": 1.0, "roughness": 0.36, "density": 7850, "micro": "turned" },
+  "steel_hardened":  { "name": "Сталь закалённая, шлифованная",       "family": "Сталь",            "color": "#c3c6ca", "metalness": 1.0, "roughness": 0.20, "density": 7850, "micro": "turned" },
+  "steel_blue":      { "name": "Сталь, воронение",                    "family": "Сталь с покрытием", "color": "#27324a", "metalness": 0.9, "roughness": 0.30, "density": 7850, "micro": "fine" },
+  "phosphate":       { "name": "Сталь, фосфатирование",               "family": "Сталь с покрытием", "color": "#3d4045", "metalness": 0.55, "roughness": 0.66, "density": 7850, "micro": "fine" },
+  "stainless_a2":    { "name": "Нержавеющая сталь A2 (AISI 304)",     "family": "Нержавеющая сталь", "color": "#c5c9cd", "metalness": 1.0, "roughness": 0.28, "density": 7900, "micro": "turned" },
+  "stainless_a4":    { "name": "Нержавеющая сталь A4 (AISI 316)",     "family": "Нержавеющая сталь", "color": "#bcc2c8", "metalness": 1.0, "roughness": 0.30, "density": 8000, "micro": "turned" },
+  "bearing_steel":   { "name": "Подшипниковая сталь 100Cr6 (ШХ15)",   "family": "Подшипниковые",    "color": "#d4d6da", "metalness": 1.0, "roughness": 0.15, "density": 7810, "micro": "none" },
+  "bearing_ceramic": { "name": "Керамика Si₃N₄",                      "family": "Подшипниковые",    "color": "#17181b", "metalness": 0.0, "roughness": 0.08, "density": 3200, "micro": "none", "clearcoat": 1.0, "clearcoatRoughness": 0.05 },
+  "cage_steel":      { "name": "Сталь листовая, оцинк. (сепаратор)",  "family": "Подшипниковые",    "color": "#9da1a6", "metalness": 1.0, "roughness": 0.42, "density": 7850, "micro": "fine" },
+  "brass":           { "name": "Латунь CuZn39Pb3 (ЛС59-1)",           "family": "Цветные металлы",  "color": "#cda14b", "metalness": 1.0, "roughness": 0.28, "density": 8470, "micro": "turned" },
+  "bronze":          { "name": "Бронза CuSn8 (БрОФ8-0,3)",            "family": "Цветные металлы",  "color": "#a8743f", "metalness": 1.0, "roughness": 0.34, "density": 8800, "micro": "turned" },
+  "aluminium":       { "name": "Алюминий EN AW-6082",                 "family": "Цветные металлы",  "color": "#cacfd4", "metalness": 1.0, "roughness": 0.38, "density": 2700, "micro": "turned" },
+  "cast_iron":       { "name": "Чугун EN-GJL-250 (СЧ25)",             "family": "Чугун",            "color": "#6d7176", "metalness": 1.0, "roughness": 0.55, "density": 7200, "micro": "fine" },
+  "nylon_blue":      { "name": "Полиамид PA66, синий",                "family": "Полимеры",         "color": "#1f58b8", "metalness": 0.0, "roughness": 0.48, "density": 1140, "micro": "none", "sheen": 0.3 },
+  "nylon_white":     { "name": "Полиамид PA66, натуральный",          "family": "Полимеры",         "color": "#e6e3d8", "metalness": 0.0, "roughness": 0.5,  "density": 1140, "micro": "none", "sheen": 0.3 },
+  "nylon_black":     { "name": "Полиамид PA66, чёрный",               "family": "Полимеры",         "color": "#1c1d20", "metalness": 0.0, "roughness": 0.5,  "density": 1140, "micro": "none", "sheen": 0.2 },
+  "nbr":             { "name": "Резина NBR 70 Shore A",               "family": "Эластомеры",       "color": "#17181a", "metalness": 0.0, "roughness": 0.80, "density": 1250, "micro": "none" },
+  "fkm":             { "name": "Фторкаучук FKM 75, коричневый",       "family": "Эластомеры",       "color": "#4b2e22", "metalness": 0.0, "roughness": 0.72, "density": 1850, "micro": "none" }
+}

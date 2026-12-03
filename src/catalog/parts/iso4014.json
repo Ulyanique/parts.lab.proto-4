@@ -1,0 +1,17 @@
+{
+  "id": "iso4014",
+  "extends": "iso4017",
+  "category": "bolts",
+  "name": { "ru": "Болт с шестигранной головкой, неполная резьба", "en": "Hexagon head bolt, partial thread" },
+  "designations": ["ISO 4014", "DIN 931", "ГОСТ 7798-70"],
+  "description": "Класс точности A/B. Длина резьбы b = 2d+6 (l ≤ 125), 2d+12 (l ≤ 200). Гладкая часть стержня с галтелью под головкой.",
+  "params": {
+    "std": { "options": [ { "v": "ISO", "l": "ISO 4014" }, { "v": "DIN", "l": "DIN 931" }, { "v": "GOST", "l": "ГОСТ 7798-70" } ] },
+    "l": { "default": 60, "values": "between(LEN_ISO888, lmin14, lmax14)" }
+  },
+  "derive": {
+    "std_no": "std=='ISO' ? 'ISO 4014' : (std=='DIN' ? 'DIN 931' : 'ГОСТ 7798-70')",
+    "b": "min(l, l<=125 ? 2*d+6 : (l<=200 ? 2*d+12 : 2*d+25))",
+    "ls": "l-b"
+  }
+}

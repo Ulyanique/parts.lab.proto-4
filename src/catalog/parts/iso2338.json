@@ -1,0 +1,25 @@
+{
+  "id": "iso2338",
+  "kind": "part",
+  "category": "pins",
+  "name": { "ru": "Штифт цилиндрический", "en": "Parallel pin, unhardened" },
+  "designations": ["ISO 2338", "DIN 7", "ГОСТ 3128-70"],
+  "description": "Цилиндрический штифт, допуск m6, фаски c на обоих торцах.",
+  "table": { "ref": "dowel_pin", "key": "size" },
+  "params": {
+    "size": { "label": "Диаметр d", "default": "6" },
+    "l": { "label": "Длина l", "unit": "мм", "type": "select", "default": 20, "values": "between(LEN_PIN, lmin, lmax)" }
+  },
+  "slots": {
+    "main": { "label": "Материал", "options": ["steel_plain", "steel_hardened", "stainless_a2", "zinc_clear", "brass"], "default": "steel_plain" }
+  },
+  "designation": "Штифт {d}m6×{l} ISO 2338",
+  "show": [
+    { "k": "d", "label": "d — диаметр (m6)", "unit": "мм" },
+    { "k": "c", "label": "c — фаска", "unit": "мм" },
+    { "k": "l", "label": "l — длина", "unit": "мм" }
+  ],
+  "bodies": [
+    { "name": "Штифт", "material": "main", "solid": { "type": "revolve", "profile": [[0, 0], ["d/2", 0, 0, "c"], ["d/2", "l", 0, "c"], [0, "l"]] } }
+  ]
+}

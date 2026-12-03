@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+:root {
+  --ink: #16181d;
+  --line: #d3d5da;
+  --paper: #f6f6f7;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 12px;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.mono {
+  font-family: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #6b6f78;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #c4c6cc transparent;
+}
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+*::-webkit-scrollbar-thumb {
+  background: #c4c6cc;
+  border-radius: 0;
+}
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 14px;
+  background: transparent;
+  width: 100%;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 1px;
+  background: #9a9ea8;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 9px;
+  height: 14px;
+  background: #16181d;
+  margin-top: -6px;
+  border-radius: 0;
+}
+input[type="range"]::-moz-range-track {
+  height: 1px;
+  background: #9a9ea8;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 9px;
+  height: 14px;
+  background: #16181d;
+  border: 0;
+  border-radius: 0;
+}
+
+select,
+input[type="number"],
+input[type="text"] {
+  border-radius: 0;
+  outline: none;
+}
+select:focus,
+input:focus {
+  border-color: #16181d;
+}
+
+.btn {
+  border: 1px solid var(--line);
+  background: #fff;
+  height: 26px;
+  padding: 0 10px;
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+.btn:hover {
+  border-color: #16181d;
+}
+.btn[data-on="true"] {
+  background: #16181d;
+  color: #fff;
+  border-color: #16181d;
+}
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}

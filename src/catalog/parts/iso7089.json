@@ -1,0 +1,36 @@
+{
+  "id": "iso7089",
+  "kind": "part",
+  "category": "washers",
+  "name": { "ru": "Шайба плоская, нормальный ряд", "en": "Plain washer, normal series, product grade A" },
+  "designations": ["ISO 7089", "DIN 125 A", "ГОСТ 11371-78"],
+  "description": "Плоская шайба без фаски. Размеры d₁×d₂×h по ISO 7089; для DIN 125 A отличается наружный диаметр у M10 (21 мм). ГОСТ 11371-78 — ближайший аналог.",
+  "table": { "ref": "washers", "key": "size" },
+  "params": {
+    "std": { "label": "Стандарт", "type": "select", "default": "ISO", "options": [ { "v": "ISO", "l": "ISO 7089" }, { "v": "DIN", "l": "DIN 125 A" } ] },
+    "size": { "label": "Под винт", "default": "M10" }
+  },
+  "slots": {
+    "main": { "label": "Материал / покрытие", "options": ["zinc_clear", "zinc_yellow", "black_oxide", "steel_plain", "stainless_a2", "stainless_a4", "brass"], "default": "zinc_clear" }
+  },
+  "derive": {
+    "std_no": "std=='ISO' ? 'ISO 7089' : 'DIN 125 A'",
+    "D2": "std=='ISO' ? d2 : d2_din",
+    "th": "std=='ISO' ? h : h_din",
+    "e": "0.05*th+0.03",
+    "ch": "0"
+  },
+  "designation": "Шайба {d} {std_no} — 200 HV",
+  "show": [
+    { "k": "d1", "label": "d₁ — внутренний диаметр", "unit": "мм" },
+    { "k": "D2", "label": "d₂ — наружный диаметр", "unit": "мм" },
+    { "k": "th", "label": "h — толщина", "unit": "мм" }
+  ],
+  "bodies": [
+    {
+      "name": "Шайба",
+      "material": "main",
+      "solid": { "type": "revolve", "profile": [["d1/2", 0, "e"], ["D2/2", 0, "e"], ["D2/2", "th", "e", "ch"], ["d1/2", "th", "e"]] }
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "id": "iso10642",
+  "kind": "part",
+  "category": "bolts",
+  "name": { "ru": "Винт с потайной головкой и внутренним шестигранником", "en": "Hexagon socket countersunk head screw" },
+  "designations": ["ISO 10642", "DIN 7991"],
+  "description": "Потайная головка 90°, длина l измеряется от плоскости торца головки до конца винта. Резьба до головки.",
+  "table": { "ref": "button_csk", "key": "size" },
+  "params": {
+    "size": { "label": "Резьба", "default": "M8" },
+    "l": { "label": "Длина l (от торца головки)", "unit": "мм", "type": "select", "default": 25, "values": "between(LEN_ISO888, lmin, lmax)" }
+  },
+  "slots": {
+    "main": { "label": "Материал / покрытие", "options": ["black_oxide", "zinc_clear", "steel_plain", "stainless_a2"], "default": "black_oxide" }
+  },
+  "derive": {
+    "dk": "dk_c", "s": "s_c", "t": "t_c",
+    "k": "(dk-d)/2",
+    "es": "0.015+0.011*P",
+    "R": "d/2-es",
+    "rb": "R-0.6134*P",
+    "rend": "rb-0.12*P",
+    "zt": "k-l",
+    "tclip": "[[k-l, rend], [k-l+(R-rend), R+0.02]]",
+    "rc": "s/sqrt(3)",
+    "za": "k-t-rc/tan(59)",
+    "zcs": "k-0.1*s"
+  },
+  "designation": "Винт M{d}×{l} {mat_main=='stainless_a2' ? 'A2-70' : '10.9'} ISO 10642",
+  "show": [
+    { "k": "d", "label": "d — номинальный диаметр", "unit": "мм" },
+    { "k": "P", "label": "P — шаг резьбы", "unit": "мм" },
+    { "k": "dk", "label": "dk — диаметр головки", "unit": "мм" },
+    { "k": "k", "label": "k — высота головки", "unit": "мм" },
+    { "k": "s", "label": "s — шестигранник гнезда", "unit": "мм" },
+    { "k": "t", "label": "t — глубина гнезда (мин.)", "unit": "мм" }
+  ],
+  "bodies": [
+    {
+      "name": "Головка",
+      "material": "main",
+      "solid": {
+        "type": "subtract",
+        "children": [
+          { "type": "revolve", "profile": [[0, 0], ["d/2", 0], ["dk/2", "k", 0, "0.03*dk"], [0, "k"]] },
+          {
+            "type": "intersect",
+            "children": [
+              { "type": "extrude", "shape": { "type": "polygon", "n": 6, "af": "s" }, "z0": "za-1", "z1": "k+1" },
+              { "type": "revolve", "profile": [[0, "za"], ["rc*1.2", "za+rc*1.2/tan(59)"], ["rc*1.2", "k+2"], [0, "k+2"]] }
+            ]
+          },
+          { "type": "revolve", "profile": [[0, "zcs"], ["rc", "zcs"], ["rc+k+1-zcs", "k+1"], [0, "k+1"]] }
+        ]
+      }
+    },
+    {
+      "name": "Резьба",
+      "material": "main",
+      "solid": { "type": "thread", "major": "2*R", "pitch": "P", "z0": "zt", "z1": 0, "clip": "tclip" }
+    }
+  ]
+}

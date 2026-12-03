@@ -1,0 +1,205 @@
+{
+  "id": "dgbb_cage",
+  "kind": "part",
+  "category": "bearing_parts",
+  "name": {
+    "ru": "Сепаратор шарикоподшипника (заклёпочный)",
+    "en": "Ball bearing cage, riveted"
+  },
+  "designations": [
+    "ISO 15",
+    "ГОСТ 520-2011"
+  ],
+  "description": "Два штампованных кольца-«короны» по обе стороны плоскости шариков, сферические гнёзда (зазор 4 %) и заклёпки между гнёздами. Система координат — центр плоскости шариков в нуле.",
+  "params": {
+    "dpw": {
+      "label": "Диаметр центров шариков Dpw",
+      "unit": "мм",
+      "type": "number",
+      "default": 33.5,
+      "min": 8,
+      "max": 400,
+      "step": 0.1
+    },
+    "Dw": {
+      "label": "Диаметр шарика Dw",
+      "unit": "мм",
+      "type": "number",
+      "default": 7.938,
+      "min": 2,
+      "max": 40,
+      "step": 0.001
+    },
+    "Zb": {
+      "label": "Число шариков Z",
+      "type": "number",
+      "default": 8,
+      "min": 5,
+      "max": 30,
+      "step": 1
+    }
+  },
+  "slots": {
+    "main": {
+      "label": "Материал",
+      "options": [
+        "cage_steel",
+        "brass",
+        "nylon_white",
+        "nylon_black",
+        "steel_plain"
+      ],
+      "default": "cage_steel"
+    }
+  },
+  "derive": {
+    "rp": "dpw/2",
+    "tr": "0.29*Dw",
+    "z0": "0.28*Dw",
+    "z1": "0.53*Dw",
+    "rr": "0.11*Dw",
+    "hr": "0.56*Dw"
+  },
+  "designation": "Сепаратор Dpw{dpw}, Z={Zb}",
+  "show": [
+    {
+      "k": "Zb",
+      "label": "Z — число гнёзд"
+    },
+    {
+      "expr": "2*PI*rp/Zb",
+      "label": "шаг гнёзд по Dpw",
+      "unit": "мм",
+      "prec": 2
+    }
+  ],
+  "bodies": [
+    {
+      "name": "Сепаратор",
+      "material": "main",
+      "solid": {
+        "type": "subtract",
+        "children": [
+          {
+            "type": "union",
+            "children": [
+              {
+                "type": "revolve",
+                "profile": [
+                  [
+                    "rp-tr",
+                    "z0"
+                  ],
+                  [
+                    "rp+tr",
+                    "z0"
+                  ],
+                  [
+                    "rp+tr",
+                    "z1",
+                    0.12
+                  ],
+                  [
+                    "rp-tr",
+                    "z1",
+                    0.12
+                  ]
+                ]
+              },
+              {
+                "type": "revolve",
+                "profile": [
+                  [
+                    "rp-tr",
+                    "z0"
+                  ],
+                  [
+                    "rp+tr",
+                    "z0"
+                  ],
+                  [
+                    "rp+tr",
+                    "z1",
+                    0.12
+                  ],
+                  [
+                    "rp-tr",
+                    "z1",
+                    0.12
+                  ]
+                ],
+                "rot": [
+                  180,
+                  0,
+                  0
+                ]
+              },
+              {
+                "type": "pattern",
+                "polar": {
+                  "count": "Zb",
+                  "phase": "180/Zb"
+                },
+                "child": {
+                  "type": "revolve",
+                  "seg": 32,
+                  "profile": [
+                    [
+                      0,
+                      "-hr"
+                    ],
+                    [
+                      "rr",
+                      "-hr",
+                      "0.05*Dw"
+                    ],
+                    [
+                      "rr",
+                      "hr",
+                      "0.05*Dw"
+                    ],
+                    [
+                      0,
+                      "hr"
+                    ]
+                  ],
+                  "at": [
+                    "rp",
+                    0,
+                    0
+                  ]
+                }
+              }
+            ]
+          },
+          {
+            "type": "pattern",
+            "polar": {
+              "count": "Zb"
+            },
+            "child": {
+              "type": "revolve",
+              "seg": 56,
+              "profile": [
+                {
+                  "arc": [
+                    0,
+                    0,
+                    "0.52*Dw",
+                    -90,
+                    90
+                  ]
+                }
+              ],
+              "at": [
+                "rp",
+                0,
+                0
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

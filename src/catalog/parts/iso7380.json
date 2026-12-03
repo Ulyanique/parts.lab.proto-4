@@ -1,0 +1,65 @@
+{
+  "id": "iso7380",
+  "kind": "part",
+  "category": "bolts",
+  "name": { "ru": "Винт с полукруглой головкой и внутренним шестигранником", "en": "Hexagon socket button head screw" },
+  "designations": ["ISO 7380-1", "DIN 7380"],
+  "description": "Низкая сферическая головка, резьба до головки. Радиус купола вычисляется из dk и k.",
+  "table": { "ref": "button_csk", "key": "size" },
+  "params": {
+    "size": { "label": "Резьба", "default": "M6" },
+    "l": { "label": "Длина l", "unit": "мм", "type": "select", "default": 16, "values": "between(LEN_ISO888, lmin, lmax)" }
+  },
+  "slots": {
+    "main": { "label": "Материал / покрытие", "options": ["black_oxide", "zinc_clear", "steel_plain", "stainless_a2"], "default": "black_oxide" }
+  },
+  "derive": {
+    "dk": "dk_b", "k": "k_b", "s": "s_b", "t": "t_b",
+    "es": "0.015+0.011*P",
+    "R": "d/2-es",
+    "rb": "R-0.6134*P",
+    "rend": "rb-0.12*P",
+    "tclip": "[[-l, rend], [-l+(R-rend), R+0.02]]",
+    "hc": "0.2*k",
+    "Rd": "((dk/2)^2+(k-hc)^2)/(2*(k-hc))",
+    "zc0": "k-Rd",
+    "a0": "atan2(hc-zc0, dk/2)",
+    "rc": "s/sqrt(3)",
+    "za": "k-t-rc/tan(59)",
+    "zcs": "k-0.1*s"
+  },
+  "designation": "Винт M{d}×{l} {mat_main=='stainless_a2' ? 'A2-70' : '10.9'} ISO 7380-1",
+  "show": [
+    { "k": "d", "label": "d — номинальный диаметр", "unit": "мм" },
+    { "k": "P", "label": "P — шаг резьбы", "unit": "мм" },
+    { "k": "dk", "label": "dk — диаметр головки", "unit": "мм" },
+    { "k": "k", "label": "k — высота головки", "unit": "мм" },
+    { "k": "s", "label": "s — шестигранник гнезда", "unit": "мм" },
+    { "k": "Rd", "label": "Rd — радиус купола (расчёт)", "unit": "мм", "prec": 2 }
+  ],
+  "bodies": [
+    {
+      "name": "Головка",
+      "material": "main",
+      "solid": {
+        "type": "subtract",
+        "children": [
+          { "type": "revolve", "profile": [[0, 0], ["dk/2", 0, "0.08*k"], ["dk/2", "hc"], { "arc": [0, "zc0", "Rd", "a0", 90] }] },
+          {
+            "type": "intersect",
+            "children": [
+              { "type": "extrude", "shape": { "type": "polygon", "n": 6, "af": "s" }, "z0": "za-1", "z1": "k+1" },
+              { "type": "revolve", "profile": [[0, "za"], ["rc*1.2", "za+rc*1.2/tan(59)"], ["rc*1.2", "k+2"], [0, "k+2"]] }
+            ]
+          },
+          { "type": "revolve", "profile": [[0, "zcs"], ["rc", "zcs"], ["rc+k+1-zcs", "k+1"], [0, "k+1"]] }
+        ]
+      }
+    },
+    {
+      "name": "Резьба",
+      "material": "main",
+      "solid": { "type": "thread", "major": "2*R", "pitch": "P", "z0": "-l", "z1": 0, "clip": "tclip" }
+    }
+  ]
+}

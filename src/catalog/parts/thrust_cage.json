@@ -1,0 +1,32 @@
+{
+  "id": "thrust_cage",
+  "kind": "part",
+  "category": "bearing_parts",
+  "name": { "ru": "Сепаратор упорного подшипника", "en": "Thrust ball bearing cage" },
+  "designations": ["ISO 104"],
+  "description": "Плоское кольцо толщиной 0,2·Dw со сквозными гнёздами под шарики. Система координат — плоскость центров шариков в нуле.",
+  "params": {
+    "dpw": { "label": "Dpw", "unit": "мм", "type": "number", "default": 36, "min": 8, "max": 400, "step": 0.1 },
+    "Dw": { "label": "Dw", "unit": "мм", "type": "number", "default": 7.938, "min": 2, "max": 40, "step": 0.001 },
+    "Zb": { "label": "Число шариков Z", "type": "number", "default": 9, "min": 5, "max": 40, "step": 1 }
+  },
+  "slots": {
+    "main": { "label": "Материал", "options": ["cage_steel", "brass", "nylon_white", "nylon_black"], "default": "cage_steel" }
+  },
+  "derive": { "rp": "dpw/2", "hw": "0.68*Dw", "ht": "0.1*Dw" },
+  "designation": "Сепаратор упорный Z={Zb}",
+  "show": [ { "k": "Zb", "label": "Z — число гнёзд" } ],
+  "bodies": [
+    {
+      "name": "Сепаратор",
+      "material": "main",
+      "solid": {
+        "type": "subtract",
+        "children": [
+          { "type": "revolve", "profile": [["rp-hw", "-ht", 0.12], ["rp+hw", "-ht", 0.12], ["rp+hw", "ht", 0.12], ["rp-hw", "ht", 0.12]] },
+          { "type": "pattern", "polar": { "count": "Zb" }, "child": { "type": "revolve", "seg": 56, "profile": [{ "arc": [0, 0, "0.54*Dw", -90, 90] }], "at": ["rp", 0, 0] } }
+        ]
+      }
+    }
+  ]
+}

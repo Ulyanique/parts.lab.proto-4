@@ -1,0 +1,22 @@
+{
+  "id": "ball",
+  "kind": "part",
+  "category": "bearing_parts",
+  "name": { "ru": "Шарик подшипниковый", "en": "Bearing ball" },
+  "designations": ["ISO 3290-1", "ГОСТ 3722-2014"],
+  "description": "Самостоятельная деталь. Сфера, класс G10. Используется как компонент подшипниковых сборок.",
+  "params": {
+    "Dw": { "label": "Диаметр Dw", "unit": "мм", "type": "select", "default": 7.938, "values": "BALL_SIZES" }
+  },
+  "slots": {
+    "main": { "label": "Материал", "options": ["bearing_steel", "bearing_ceramic", "stainless_a2", "stainless_a4"], "default": "bearing_steel" }
+  },
+  "designation": "Шарик {Dw} G10 ISO 3290-1",
+  "show": [
+    { "k": "Dw", "label": "Dw — диаметр", "unit": "мм", "prec": 3 },
+    { "expr": "Dw/25.4*32", "label": "Dw в 1/32 дюйма", "unit": "", "prec": 2 }
+  ],
+  "bodies": [
+    { "name": "Шарик", "material": "main", "solid": { "type": "revolve", "profile": [{ "arc": [0, 0, "Dw/2", -90, 90] }] } }
+  ]
+}

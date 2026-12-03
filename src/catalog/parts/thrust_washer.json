@@ -1,0 +1,42 @@
+{
+  "id": "thrust_washer",
+  "kind": "part",
+  "category": "bearing_parts",
+  "name": { "ru": "Кольцо упорного подшипника (шайба)", "en": "Thrust ball bearing washer" },
+  "designations": ["ISO 104", "ГОСТ 6874-75"],
+  "description": "Плоское кольцо с дорожкой качения на торце: радиус дорожки 0,54·Dw, глубина 0,25·Dw. Одна деталь для тугого (вал) и свободного (корпус) колец — отличаются диаметром отверстия.",
+  "params": {
+    "bore": { "label": "Отверстие", "unit": "мм", "type": "number", "default": 25, "min": 3, "max": 300, "step": 0.5 },
+    "od": { "label": "Наружный диаметр", "unit": "мм", "type": "number", "default": 47, "min": 8, "max": 400, "step": 0.5 },
+    "w": { "label": "Толщина кольца", "unit": "мм", "type": "number", "default": 5.5, "min": 1, "max": 40, "step": 0.1 },
+    "dpw": { "label": "Dpw", "unit": "мм", "type": "number", "default": 36, "min": 8, "max": 400, "step": 0.1 },
+    "Dw": { "label": "Dw", "unit": "мм", "type": "number", "default": 7.938, "min": 2, "max": 40, "step": 0.001 },
+    "rs": { "label": "Скругление rs", "unit": "мм", "type": "number", "default": 0.6, "min": 0.1, "max": 3, "step": 0.1 }
+  },
+  "slots": {
+    "main": { "label": "Материал", "options": ["bearing_steel", "steel_hardened", "stainless_a2"], "default": "bearing_steel" }
+  },
+  "derive": {
+    "ri": "0.54*Dw",
+    "hg": "0.25*Dw",
+    "sa": "asin((ri-hg)/ri)",
+    "gx": "sqrt(ri*ri-(ri-hg)*(ri-hg))"
+  },
+  "designation": "Кольцо упорное ⌀{bore}/{od}",
+  "show": [
+    { "k": "bore", "label": "отверстие", "unit": "мм" },
+    { "k": "od", "label": "наружный диаметр", "unit": "мм" },
+    { "k": "w", "label": "толщина", "unit": "мм" },
+    { "expr": "dpw-Dw", "label": "диаметр дна дорожки", "unit": "мм", "prec": 2 }
+  ],
+  "bodies": [
+    {
+      "name": "Кольцо",
+      "material": "main",
+      "solid": {
+        "type": "revolve",
+        "profile": [["bore/2", 0, "rs"], ["od/2", 0, "rs"], ["od/2", "w", "rs"], ["dpw/2+gx", "w"], { "arc": ["dpw/2", "w-hg+ri", "ri", "-sa", "-180+sa"] }, ["bore/2", "w", "rs"]]
+      }
+    }
+  ]
+}

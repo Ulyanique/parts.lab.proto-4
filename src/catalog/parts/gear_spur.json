@@ -1,0 +1,210 @@
+{
+  "id": "gear_spur",
+  "kind": "part",
+  "category": "spur",
+  "name": {
+    "ru": "Колесо зубчатое цилиндрическое эвольвентное",
+    "en": "Involute cylindrical gear"
+  },
+  "designations": [
+    "ISO 53",
+    "ISO 54",
+    "ГОСТ 13755-81",
+    "DIN 867"
+  ],
+  "description": "Исходный контур: α = 20°, h*a = 1, c* = 0,25, радиус кривизны переходной кривой 0,38·m. Прямой или косой зуб (правый), коррекция x, шпоночный паз ISO 773 в отверстии. Эвольвента строится точно по формулам; подрезание у основания аппроксимировано радиальным участком.",
+  "params": {
+    "m": {
+      "label": "Модуль m (нормальный)",
+      "unit": "мм",
+      "type": "select",
+      "default": 2,
+      "values": "MODULES_ISO54"
+    },
+    "z": {
+      "label": "Число зубьев z",
+      "type": "number",
+      "default": 24,
+      "min": 8,
+      "max": 120,
+      "step": 1
+    },
+    "beta": {
+      "label": "Угол наклона зуба β",
+      "unit": "°",
+      "type": "select",
+      "default": 0,
+      "options": [
+        0,
+        8,
+        15,
+        20,
+        25,
+        30
+      ]
+    },
+    "b": {
+      "label": "Ширина венца b",
+      "unit": "мм",
+      "type": "number",
+      "default": 20,
+      "min": 2,
+      "max": 150,
+      "step": 0.5
+    },
+    "bore": {
+      "label": "Отверстие d",
+      "unit": "мм",
+      "type": "number",
+      "default": 12,
+      "min": 2,
+      "max": "max(2, floor(m*z/cos(beta)-2.5*m-3))",
+      "step": 1
+    },
+    "x": {
+      "label": "Коэффициент смещения x",
+      "type": "number",
+      "default": 0,
+      "min": -0.5,
+      "max": 1,
+      "step": 0.05
+    },
+    "keyway": {
+      "label": "Шпоночный паз",
+      "type": "select",
+      "default": 1,
+      "options": [
+        {
+          "v": 1,
+          "l": "Есть (ISO 773)"
+        },
+        {
+          "v": 0,
+          "l": "Нет"
+        }
+      ]
+    }
+  },
+  "slots": {
+    "main": {
+      "label": "Материал",
+      "options": [
+        "steel_hardened",
+        "steel_plain",
+        "black_oxide",
+        "brass",
+        "bronze",
+        "cast_iron",
+        "aluminium",
+        "nylon_white"
+      ],
+      "default": "steel_plain"
+    }
+  },
+  "derive": {
+    "d": "m*z/cos(beta)",
+    "alpha_t": "atan(tan(20)/cos(beta))",
+    "db": "d*cos(alpha_t)",
+    "da": "d+2*(1+x)*m",
+    "df": "d-2*(1.25-x)*m",
+    "pt": "PI*m/cos(beta)",
+    "kb": "bore<=8?2:(bore<=10?3:(bore<=12?4:(bore<=17?5:(bore<=22?6:(bore<=30?8:(bore<=38?10:(bore<=44?12:(bore<=50?14:(bore<=58?16:(bore<=65?18:(bore<=75?20:(bore<=85?22:25))))))))))))",
+    "kt2": "kb<=2?1.0:(kb<=3?1.4:(kb<=4?1.8:(kb<=5?2.3:(kb<=6?2.8:(kb<=12?3.3:(kb<=14?3.8:(kb<=16?4.3:(kb<=18?4.4:(kb<=20?4.9:5.4)))))))))",
+    "twist": "beta==0 ? 0 : deg(b*tan(beta)/(d/2))",
+    "kw": "keyway>0 && bore>=6 ? 1 : 0"
+  },
+  "designation": "Колесо m{m} z{z} b{b}{beta>0 ? ' β'+beta+'°' : ''} ISO 53 — d{bore}",
+  "show": [
+    {
+      "k": "m",
+      "label": "m — нормальный модуль",
+      "unit": "мм"
+    },
+    {
+      "k": "z",
+      "label": "z — число зубьев"
+    },
+    {
+      "k": "d",
+      "label": "d — делительный диаметр",
+      "unit": "мм",
+      "prec": 3
+    },
+    {
+      "k": "da",
+      "label": "dₐ — диаметр вершин",
+      "unit": "мм",
+      "prec": 3
+    },
+    {
+      "k": "df",
+      "label": "d_f — диаметр впадин",
+      "unit": "мм",
+      "prec": 3
+    },
+    {
+      "k": "db",
+      "label": "d_b — основной диаметр",
+      "unit": "мм",
+      "prec": 3
+    },
+    {
+      "k": "pt",
+      "label": "p_t — окружной шаг",
+      "unit": "мм",
+      "prec": 3
+    }
+  ],
+  "bodies": [
+    {
+      "name": "Колесо (отверстие со шпоночным пазом)",
+      "material": "main",
+      "if": "kw>0",
+      "solid": {
+        "type": "extrude",
+        "shape": {
+          "type": "gear",
+          "m": "m",
+          "z": "z",
+          "x": "x",
+          "beta": "beta",
+          "holes": [
+            {
+              "type": "keyed_bore",
+              "d": "bore",
+              "b": "kb",
+              "t2": "kt2"
+            }
+          ]
+        },
+        "z0": 0,
+        "z1": "b",
+        "twist": "twist"
+      }
+    },
+    {
+      "name": "Колесо (гладкое отверстие)",
+      "material": "main",
+      "if": "kw<1",
+      "solid": {
+        "type": "extrude",
+        "shape": {
+          "type": "gear",
+          "m": "m",
+          "z": "z",
+          "x": "x",
+          "beta": "beta",
+          "holes": [
+            {
+              "type": "circle",
+              "d": "bore"
+            }
+          ]
+        },
+        "z0": 0,
+        "z1": "b",
+        "twist": "twist"
+      }
+    }
+  ]
+}

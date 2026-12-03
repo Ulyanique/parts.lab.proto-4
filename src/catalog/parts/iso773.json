@@ -1,0 +1,44 @@
+{
+  "id": "iso773",
+  "kind": "part",
+  "category": "keys",
+  "name": { "ru": "Шпонка призматическая", "en": "Parallel key" },
+  "designations": ["ISO 773", "DIN 6885-1", "ГОСТ 23360-78"],
+  "description": "Формы A (оба торца скруглены), B (оба торца прямые), C (один торец скруглён). Фаска по периметру c. Размеры пазов t₁ и t₂ — в таблице размеров.",
+  "table": { "ref": "key_parallel", "key": "size" },
+  "params": {
+    "size": { "label": "Сечение b×h", "default": "8×7" },
+    "form": { "label": "Форма", "type": "select", "default": "A", "options": [ { "v": "A", "l": "A — оба торца круглые" }, { "v": "B", "l": "B — оба торца прямые" }, { "v": "C", "l": "C — один торец круглый" } ] },
+    "l": { "label": "Длина l", "unit": "мм", "type": "select", "default": 32, "values": "between(LEN_KEY, lmin, lmax)" }
+  },
+  "slots": {
+    "main": { "label": "Материал", "options": ["steel_plain", "steel_hardened", "zinc_clear", "stainless_a2", "brass"], "default": "steel_plain" }
+  },
+  "derive": {
+    "ends": "form=='A' ? ['round','round'] : (form=='B' ? ['square','square'] : ['round','square'])"
+  },
+  "designation": "Шпонка {form} {b}×{h}×{l} ISO 773",
+  "show": [
+    { "k": "b", "label": "b — ширина", "unit": "мм" },
+    { "k": "h", "label": "h — высота", "unit": "мм" },
+    { "k": "c", "label": "c — фаска", "unit": "мм" },
+    { "expr": "fmt(dmin,0)+'…'+fmt(dmax,0)", "label": "диаметр вала d", "unit": "мм" },
+    { "k": "t1", "label": "t₁ — глубина паза на валу", "unit": "мм" },
+    { "k": "t2", "label": "t₂ — глубина паза во втулке", "unit": "мм" }
+  ],
+  "bodies": [
+    {
+      "name": "Шпонка",
+      "material": "main",
+      "solid": {
+        "type": "loft",
+        "sections": [
+          { "z": 0, "shape": { "type": "slot", "l": "l-2*c", "w": "b-2*c", "ends": "ends" } },
+          { "z": "c", "shape": { "type": "slot", "l": "l", "w": "b", "ends": "ends" } },
+          { "z": "h-c", "shape": { "type": "slot", "l": "l", "w": "b", "ends": "ends" } },
+          { "z": "h", "shape": { "type": "slot", "l": "l-2*c", "w": "b-2*c", "ends": "ends" } }
+        ]
+      }
+    }
+  ]
+}

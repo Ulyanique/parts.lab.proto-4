@@ -1,0 +1,44 @@
+{
+  "id": "bearing_dgbb",
+  "kind": "assembly",
+  "category": "bearing_assy",
+  "name": { "ru": "Подшипник шариковый радиальный однорядный", "en": "Deep groove ball bearing" },
+  "designations": ["ISO 15", "ГОСТ 8338-75", "6000 / 6200 / 6300"],
+  "description": "Составная деталь: внутреннее и наружное кольца, комплект шариков, сепаратор и (опционально) защитные шайбы или уплотнения. Габариты по ISO 15; внутренняя геометрия (Dw, Z) — типовая: Dw ≈ 0,6·(D−d)/2 из ряда ISO 3290, Z по условию расстановки.",
+  "table": { "ref": "dgbb", "key": "size" },
+  "params": {
+    "size": { "label": "Обозначение", "default": "6204" },
+    "closure": { "label": "Исполнение", "type": "select", "default": "open", "options": [ { "v": "open", "l": "Открытый" }, { "v": "Z", "l": "ZZ — стальные шайбы" }, { "v": "RS", "l": "2RS — резиновые уплотнения" } ] }
+  },
+  "slots": {
+    "ring": { "label": "Кольца", "options": ["bearing_steel", "steel_hardened", "stainless_a2"], "default": "bearing_steel" },
+    "ball": { "label": "Шарики", "options": ["bearing_steel", "bearing_ceramic", "stainless_a2"], "default": "bearing_steel" },
+    "cage": { "label": "Сепаратор", "options": ["cage_steel", "brass", "nylon_white", "nylon_black"], "default": "cage_steel" }
+  },
+  "derive": {
+    "dpw": "(d+D)/2",
+    "Dw": "nearest(0.6*(D-d)/2, BALL_SIZES)",
+    "Zb": "floor(PI*dpw/(Dw*1.66)+0.3)",
+    "seal": "closure=='open' ? 0 : 1",
+    "suffix": "closure=='open' ? '' : (closure=='Z' ? '-2Z' : '-2RS')"
+  },
+  "designation": "Подшипник {size}{suffix} ISO 15 (ГОСТ {gost}{closure=='Z' ? '-2Z' : (closure=='RS' ? '-2RS' : '')})",
+  "show": [
+    { "k": "d", "label": "d — диаметр отверстия", "unit": "мм" },
+    { "k": "D", "label": "D — наружный диаметр", "unit": "мм" },
+    { "k": "B", "label": "B — ширина", "unit": "мм" },
+    { "k": "rs", "label": "rₛ min — монтажная фаска", "unit": "мм" },
+    { "k": "dpw", "label": "Dpw — диаметр центров шариков", "unit": "мм", "prec": 2 },
+    { "k": "Dw", "label": "Dw — диаметр шарика (типовой)", "unit": "мм", "prec": 3 },
+    { "k": "Zb", "label": "Z — число шариков" },
+    { "k": "gost", "label": "ГОСТ 3189 / 8338 — обозначение" }
+  ],
+  "components": [
+    { "id": "inner", "name": "Внутреннее кольцо", "ref": "dgbb_inner", "params": { "d": "d", "B": "B", "dpw": "dpw", "Dw": "Dw", "rs": "rs" }, "material": "ring", "explode": [0, 0, -1] },
+    { "id": "outer", "name": "Наружное кольцо", "ref": "dgbb_outer", "params": { "D": "D", "B": "B", "dpw": "dpw", "Dw": "Dw", "rs": "rs", "seal": "seal" }, "material": "ring", "explode": [0, 0, 1] },
+    { "id": "ball", "name": "Шарик", "ref": "ball", "params": { "Dw": "Dw" }, "material": "ball", "at": ["dpw/2", 0, "B/2"], "pattern": { "polar": { "count": "Zb" } }, "explode": [0, 0, 0], "explode_radial": 0 },
+    { "id": "cage", "name": "Сепаратор", "ref": "dgbb_cage", "params": { "dpw": "dpw", "Dw": "Dw", "Zb": "Zb" }, "material": "cage", "at": [0, 0, "B/2"], "explode": [0, 0, 0.5] },
+    { "id": "shield_top", "name": "Шайба верхняя", "ref": "dgbb_shield", "if": "seal>0", "params": { "d": "d", "D": "D", "B": "B", "dpw": "dpw", "Dw": "Dw", "kind": "closure" }, "explode": [0, 0, 1.7] },
+    { "id": "shield_bot", "name": "Шайба нижняя", "ref": "dgbb_shield", "if": "seal>0", "params": { "d": "d", "D": "D", "B": "B", "dpw": "dpw", "Dw": "Dw", "kind": "closure" }, "at": [0, 0, "B"], "rot": [180, 0, 0], "explode": [0, 0, -1.7] }
+  ]
+}

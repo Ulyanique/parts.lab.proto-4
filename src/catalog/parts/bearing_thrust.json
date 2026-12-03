@@ -1,0 +1,41 @@
+{
+  "id": "bearing_thrust",
+  "kind": "assembly",
+  "category": "bearing_assy",
+  "name": { "ru": "Подшипник шариковый упорный одинарный", "en": "Single direction thrust ball bearing" },
+  "designations": ["ISO 104", "ГОСТ 6874-75", "511xx / 512xx"],
+  "description": "Составная деталь: кольцо тугое (на вал), кольцо свободное (в корпус), шарики и сепаратор. Габариты по ISO 104; Dw ≈ 0,36·(D−d) из ряда ISO 3290, Z по условию расстановки.",
+  "table": { "ref": "thrust_ball", "key": "size" },
+  "params": {
+    "size": { "label": "Обозначение", "default": "51205" }
+  },
+  "slots": {
+    "ring": { "label": "Кольца", "options": ["bearing_steel", "steel_hardened", "stainless_a2"], "default": "bearing_steel" },
+    "ball": { "label": "Шарики", "options": ["bearing_steel", "bearing_ceramic", "stainless_a2"], "default": "bearing_steel" },
+    "cage": { "label": "Сепаратор", "options": ["cage_steel", "brass", "nylon_white", "nylon_black"], "default": "cage_steel" }
+  },
+  "derive": {
+    "dpw": "(d+D)/2",
+    "Dw": "nearest(0.36*(D-d), BALL_SIZES)",
+    "Zb": "floor(PI*dpw/(Dw*1.55))",
+    "w": "(T-0.5*Dw)/2",
+    "zc": "w-0.25*Dw+Dw/2",
+    "D1": "d+2"
+  },
+  "designation": "Подшипник {size} ISO 104 (ГОСТ {gost})",
+  "show": [
+    { "k": "d", "label": "d — диаметр вала", "unit": "мм" },
+    { "k": "D", "label": "D — наружный диаметр", "unit": "мм" },
+    { "k": "T", "label": "T — высота", "unit": "мм" },
+    { "k": "D1", "label": "D₁ — отверстие свободного кольца", "unit": "мм" },
+    { "k": "dpw", "label": "Dpw — диаметр центров шариков", "unit": "мм", "prec": 2 },
+    { "k": "Dw", "label": "Dw — диаметр шарика (типовой)", "unit": "мм", "prec": 3 },
+    { "k": "Zb", "label": "Z — число шариков" }
+  ],
+  "components": [
+    { "id": "shaft", "name": "Кольцо тугое (вал)", "ref": "thrust_washer", "params": { "bore": "d", "od": "D-1", "w": "w", "dpw": "dpw", "Dw": "Dw", "rs": "rs" }, "material": "ring", "explode": [0, 0, -1] },
+    { "id": "housing", "name": "Кольцо свободное (корпус)", "ref": "thrust_washer", "params": { "bore": "D1", "od": "D", "w": "w", "dpw": "dpw", "Dw": "Dw", "rs": "rs" }, "material": "ring", "at": [0, 0, "T"], "rot": [180, 0, 0], "explode": [0, 0, 1] },
+    { "id": "ball", "name": "Шарик", "ref": "ball", "params": { "Dw": "Dw" }, "material": "ball", "at": ["dpw/2", 0, "zc"], "pattern": { "polar": { "count": "Zb" } } },
+    { "id": "cage", "name": "Сепаратор", "ref": "thrust_cage", "params": { "dpw": "dpw", "Dw": "Dw", "Zb": "Zb" }, "material": "cage", "at": [0, 0, "zc"], "explode": [0, 0, 0.35] }
+  ]
+}
