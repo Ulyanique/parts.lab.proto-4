@@ -138,3 +138,9 @@ P1 — ближайший полезный эксперимент, P2 — пос
   видимы в отчёте; full UI/graph conversion и peer adoption не заявлены.
   [Карта сведения и findings](docs/labs/MATERIAL-CONFORMANCE.md). Следующий шаг —
   независимый replay у соседа и согласование API/schema gaps, затем URL/tokens.
+
+- **2026-12-03 · LABS-002/014, URL:** добавлен bounded hash/query reader с
+  form validation, явным precedence и без material-ID guessing; 38 data cases,
+  budget/dependent-form tests и production Back/Forward/copy/reload checks.
+  [URL contract](docs/labs/URL-STATE.md). Writer пока query; hash writer/default-diff
+  и независимый peer replay отложены, UI tokens не менялись.

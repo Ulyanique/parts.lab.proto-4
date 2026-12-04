@@ -94,6 +94,19 @@
           "scripts/browser/material-bridge.mjs",
           "docs/MATERIAL_BRIDGE.md"
         ]
+      },
+      {
+        "id": "parts.link",
+        "version": "1",
+        "status": "partial",
+        "evidence": [
+          "src/utils/urlState.ts",
+          "src/interop/partLink.ts",
+          "standards/conformance/part-link-v1/suite.json",
+          "src/interop/__tests__/partLink.test.ts",
+          "scripts/browser/part-links.mjs",
+          "docs/labs/URL-STATE.md"
+        ]
       }
     ]
   }

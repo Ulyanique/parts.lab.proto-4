@@ -143,3 +143,13 @@ pinned proto-3 parser (CPU, здесь, не запуск соседнего п�
 [docs/labs/MATERIAL-CONFORMANCE.md](../docs/labs/MATERIAL-CONFORMANCE.md).
 Это шаг LABS-011/002/014, не принятие всего нормативного пакета 0.3.0 и не миграция
 других репозиториев. Токены, Y/Z-up, keymap и legacy URLs требуют отдельного решения.
+
+## Совместимое чтение URL · 2026-12-03
+
+Тот же pinned proto-3 `f9537fa61b17c107b2efb9100ec9921b524256ed`, ST-01…08
+и source URL reader сверены (не исполнены здесь). Proto-4 теперь читает hash и
+query через bounded catalog-aware reader, обрабатывает hashchange/popstate; writer
+остаётся query-based и удаляет stale hash. `parts.link/1` — **partial**, не ST-02/07
+и не миграция parameter/material IDs. 38 data-only migration cases + budget/form/
+round-trip tests; production browser lifecycle: [URL-STATE](../docs/labs/URL-STATE.md).
+Независимый replay у соседа не заявлен. Старый query остаётся поддержанным.

@@ -91,7 +91,10 @@ UI-подходы и правила обмена учтены как источ�
   универсального JSON AST: сначала версии/адаптеры и dimension fixtures, затем миграция.
 - URLs/storage MUST быть namespaced и versioned; старые глубокие ссылки не ломать.
   Не переносить localStorage одного приложения в другое по совпавшему имени ключа.
-  Общие view/selection URL и project bundles — planned, не объявлены поддержанными.
+  Для деталей есть **partial parts.link/1**: bounded hash/query reader, form validation,
+  live hashchange/popstate и прежний query writer.
+  [URL contract/fixtures](docs/labs/URL-STATE.md); ID материалов не угадываются.
+  Общие camera/view URL и project bundles — planned, не объявлены поддержанными.
 
 ## 4. Материалы и графы — lab.material.exchange/1
 

@@ -259,3 +259,13 @@ native-3 не означает unpack/применение: native4 adapter и g
 его. Изменяя parser/schema/suite, актуализировать связанное recorded evidence;
 `standards:material` в verify не исполняет peer без явного `--peer-dir`.
 Не скрывать API gaps под общим schema PASS и не менять native dialect ради приёма.
+
+### URL migration без разрыва глубоких ссылок
+
+[parts.link/1 partial](docs/labs/URL-STATE.md): `readPartLink` проверяет bounded
+hash/query через catalog/form resolver. Непустой hash приоритетнее query целиком;
+invalid hash не разрешает query fallback. Writer остаётся query и удаляет stale hash.
+Не угадывать foreign parameter/alloy IDs и не заменять поля одновременно из двух
+ссылок. Меняя parser/writer/events, прогонять fixtures `part-link-v1/`, unit и
+production `scripts/browser/part-links.mjs` (в test:browser). Независимое внедрение
+у соседа и переход writer на ST-01/ST-02 требуют отдельного evidence.

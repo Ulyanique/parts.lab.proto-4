@@ -4,12 +4,13 @@
   "implementationRevision": "40338ce",
   "driveFolderId": "1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz",
   "scope": "Drive ↔ parts.lab.proto-4 only; snapshot equality, not live sync or profile adoption",
-  "verification": "Incremental receipt: 17 documents retain their prior observed snapshots; MATERIAL-CONFORMANCE.md was newly uploaded and its Drive MD5 re-read. Eighteen local documents match their recorded snapshots, not a claim that all Drive files are current.",
+  "verification": "Incremental receipt: prior 18 document bases preserved; URL-STATE.md uploaded and Drive MD5 re-read. Nineteen local documents match recorded snapshots, not live Drive equality. IDEAS.md and PARTICIPANTS.md are known newer remotely and require reviewed pull/merge.",
   "syncDebt": [
     "Other project repositories have not been updated by this exchange; reconcile there during their active tasks.",
     "Original proto-1 package links to AGENTS/project paths retain proto-1 context; use its pinned source links, not proto-4 AGENTS as evidence.",
     "Remote standards/ subfolder mentioned by proto-3 is outside this flat document receipt; only the pinned material schema is now reconciled; the whole normative package is not adopted here.",
-    "Imported mat.proto-2/proto-3 reports remain source observations, not independently rerun full suites. The pinned material API replay is separately documented in MATERIAL-CONFORMANCE.md. Source labels dated 2026-12-04 retained."
+    "Imported mat.proto-2/proto-3 reports remain source observations, not independently rerun full suites. The pinned material API replay is separately documented in MATERIAL-CONFORMANCE.md. Source labels dated 2026-12-04 retained.",
+    "Observed newer remote documents during URL task: IDEAS.md MD5 1e9378f59c0af1f18b5e68ca13dd4e40; PARTICIPANTS.md MD5 b5b3a81f0a168d530b99ef07f2b1741b. Existing receipt bases/local copies preserved; no remote overwrite or unreviewed import. Connector text response truncated, so full reconciliation is deferred."
   ],
   "files": [
     {
@@ -184,6 +185,13 @@
       "driveId": "1EGA_-Op9p2YNfWFOJu3oaK3oxxvji5gh",
       "driveMd5": "f18aa9a131606c773245a2d975907cf0",
       "sha256": "08f4261786d8f56ae0df0104ccf3e11c8d34cddf8e981bd5bb51f1cecde505cf",
+      "action": "created"
+    },
+    {
+      "path": "docs/labs/URL-STATE.md",
+      "driveId": "1BdMoliQ1sxQR10YHM8lxh5FJGvQkDnkX",
+      "driveMd5": "88af6cf7826017b9ce40e996d78a7077",
+      "sha256": "776f81469d5cca64d34183bb454742944c68298d4937640a91f488c7a0024235",
       "action": "created"
     }
   ]

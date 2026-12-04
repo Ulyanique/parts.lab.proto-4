@@ -28,4 +28,10 @@ describe("utils/urlState", () => {
     expect(parsed.values["iso4017"]).toEqual({ size: "M10", l: 40 });
     expect(parsed.slots["iso4017"]).toEqual({ main: "zinc_clear" });
   });
+  it("does not serialize non-finite or structured values as apparently valid form state", () => {
+    const url = new URL(buildShareUrl("https://example.com/#old", "iso4017",
+      { nil: null, missing: undefined, invalid: Infinity, nested: { bad: true }, flag: false, zero: 0 }, {}));
+    expect([...url.searchParams.keys()]).toEqual(["part", "p.flag", "p.zero"]);
+    expect(url.hash).toBe("");
+  });
 });

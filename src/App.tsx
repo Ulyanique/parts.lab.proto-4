@@ -14,14 +14,16 @@ import Inspector from "./ui/Inspector";
 import { cn } from "./utils/cn";
 import Drawer from "./ui/layout/Drawer";
 import { COMPACT_LAYOUT, useMediaQuery } from "./ui/layout/useMediaQuery";
-import { buildShareUrl, readUrlState } from "./utils/urlState";
+import { buildShareUrl } from "./utils/urlState";
+import { readPartLink } from "./interop/partLink";
 import { Lang, loadPrefs, savePrefs } from "./utils/storage";
 
 const EMPTY: Record<string, any> = {};
 const EMPTY_S: Record<string, string> = {};
 
 export default function App() {
-  const initial = useMemo(() => readUrlState(location.search), []);
+  const initial = useMemo(() => readPartLink(location, catalog)
+    ?? { partId: "iso4017", values: {}, slots: {} }, []);
   const initialPrefs = useMemo(() => loadPrefs(), []);
   const [selected, setSelected] = useState(initial.partId);
   const [values, setValues] = useState<Record<string, Record<string, any>>>(initial.values);
@@ -138,7 +140,29 @@ export default function App() {
     setHidden(new Set());
     setHover(null);
     setOpts((o) => ({ ...o, explode: 0 }));
-    history.replaceState(null, "", `?part=${id}`);
+    history.replaceState(null, "", buildShareUrl(location.href, id, {}, {}));
+  }, []);
+
+  // Live links replace only their target part's form state; other parts remain in memory.
+  // No automatic URL rewrite: reading a neighbor/legacy link is not a writer migration.
+  useEffect(() => {
+    const openLink = () => {
+      const link = readPartLink(location, catalog);
+      if (!link) return;
+      setSelected(link.partId);
+      setValues(prev => ({ ...prev, [link.partId]: link.values[link.partId] ?? {} }));
+      setSlots(prev => ({ ...prev, [link.partId]: link.slots[link.partId] ?? {} }));
+      setLooks(prev => { const next = { ...prev }; delete next[link.partId]; return next; });
+      setHidden(new Set());
+      setHover(null);
+      setOpts(prev => ({ ...prev, explode: 0 }));
+    };
+    window.addEventListener("hashchange", openLink);
+    window.addEventListener("popstate", openLink);
+    return () => {
+      window.removeEventListener("hashchange", openLink);
+      window.removeEventListener("popstate", openLink);
+    };
   }, []);
 
   const onValue = useCallback(
@@ -161,7 +185,7 @@ export default function App() {
       delete next[def.id];
       return next;
     });
-    history.replaceState(null, "", `?part=${def.id}`);
+    history.replaceState(null, "", buildShareUrl(location.href, def.id, {}, {}));
   }, [def.id]);
 
   const onApplyJson = useCallback(

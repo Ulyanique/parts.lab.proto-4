@@ -1,3 +1,4 @@
+import { runPartLinkChecks } from "./browser/part-links.mjs";
 import { runMaterialBridgeChecks } from "./browser/material-bridge.mjs";
 import { runProcessChecks } from "./browser/processes.mjs";
 import assert from "node:assert/strict";
@@ -207,6 +208,7 @@ try {
   }
   await mkdir("out", { recursive: true });
   await page.screenshot({ path: "out/browser-geometry.png" });
+  await runPartLinkChecks(browser, "http://localhost:4174");
   await runResponsiveChecks(browser, "http://localhost:4174");
   await runShadingChecks(browser, "http://localhost:4174");
   await runMaterialBridgeChecks(browser, "http://localhost:4174");
