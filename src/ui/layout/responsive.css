@@ -26,7 +26,7 @@ dialog:not([open]) { display: none; }
   margin: 0;
   display: flex;
   flex-direction: column;
-  width: min(calc(100vw - 24px), 380px);
+  width: min(calc(100vw - 24px), var(--lab-drawer-max));
   max-width: none;
   height: 100%;
   height: 100dvh;
@@ -54,20 +54,20 @@ dialog:not([open]) { display: none; }
   color: var(--ink);
   box-shadow: 0 0 32px rgb(0 0 0 / 20%);
 }
-:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+:focus-visible { outline: var(--lab-focus-width) solid var(--lab-color-focus); outline-offset: var(--lab-focus-offset); }
 
 @media (width < 1024px), (pointer: coarse) {
-  button, select, summary, input:not([type="checkbox"]):not([type="range"]), textarea { min-height: 44px; }
+  button, select, summary, input:not([type="checkbox"]):not([type="range"]), textarea { min-height: var(--lab-touch-min); }
   summary { display: flex; align-items: center; }
-  button, select, summary { min-width: 44px; }
-  input, select, textarea { font-size: 16px; }
-  input[type="range"] { min-height: 44px; }
-  label:has(> input[type="checkbox"]) { min-height: 44px; min-width: 44px; }
+  button, select, summary { min-width: var(--lab-touch-min); }
+  input, select, textarea { font-size: var(--lab-input-touch-font); }
+  input[type="range"] { min-height: var(--lab-touch-min); }
+  label:has(> input[type="checkbox"]) { min-height: var(--lab-touch-min); min-width: var(--lab-touch-min); }
   input[type="range"]::-webkit-slider-thumb { width: 22px; height: 28px; margin-top: -13px; }
   input[type="range"]::-moz-range-thumb { width: 22px; height: 28px; }
   .favorite-toggle { opacity: 1; }
   .search-clear { right: 0; }
-  .catalog-panel input[type="text"] { padding-right: 44px; }
+  .catalog-panel input[type="text"] { padding-right: var(--lab-touch-min); }
   .quality-select { width: 112px; }
   .viewport-axes { display: none; }
 }

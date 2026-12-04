@@ -82,6 +82,20 @@ ui / entry         (компоненты, связывание состояни�
 
 ## 7. Привязка стандарта к проекту PARTGEN
 
+### Общие стандарты экосистемы
+
+При межпроектных изменениях читать [STANDARD.md](STANDARD.md),
+[standards/ADOPTION.md](standards/ADOPTION.md) и [standards/UI_UX.md](standards/UI_UX.md).
+Это candidate для parts-1…4 + mat-1…2 на основе сверки существующего стандарта proto-3;
+не создавать несогласованный fork контракта и не считать соседние проекты уже migrated.
+Обновлять profile status/evidence в `standards/ecosystem.json` только по фактическим
+тестам. Перед завершением — `npm run standards:check` (также входит в verify).
+Общие UI метрики/палитры менять в `standards/ui.tokens.json`, затем
+`npm run standards:tokens`; generated CSS вручную не редактировать.
+Материалы переносить с явным dialect/version и единицами; одинаковое `procmat/1`
+у двух лабораторий не означает одинаковый DSL. Не выдавать opaque archive за graph import.
+
+
 ### Карта слоёв репозитория
 - `src/catalog/` — **Data layer:** JSON-описания деталей/сборок (`parts/*.json`), таблиц стандартов (`tables/*.json`), материалов (`materials.json`), категорий (`categories.json`) и списков (`lists.json`). Расширение каталога не требует правки кода.
 - `src/engine/` — **Core / Domain layer:** чистый параметрический движок (`expr.ts`, `path2d.ts`, `mesh.ts`, `solids.ts`, `thread.ts`, `build.ts`, `recolor.ts`). Не зависит от React и DOM; обязан выполняться как в браузере, так и в Node.js (для `scripts/test-all.ts`).

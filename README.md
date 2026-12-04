@@ -26,7 +26,9 @@ npm run dev
 ## Проверка и сборка
 
 ```bash
-npm run verify         # типы + тесты + аудит паспортов + сборка
+npm run verify         # стандарты + типы + тесты + аудит паспортов + сборка
+npm run standards:check # офлайн: schemas/manifest, UI tokens, material round-trip
+npm run standards:tokens # перегенерировать portable CSS после изменения tokens
 npm run audit          # схема/семантика паспортов, не аудит размеров
 npm run typecheck      # проверка типов TypeScript
 npm test               # unit- и интеграционные тесты (Vitest)
@@ -49,7 +51,21 @@ npm run test:catalog:report # диагностика без падения на 
 Межрепозиторная сверка, контракты и рекомендации переноса: [UNIFICATION.md](docs/UNIFICATION.md).
 CI-шаблон требует ручного переноса из `.github/workflows-updates/` в `.github/workflows/`.
 
+## Общие стандарты parts.lab + mat.lab
+
+[STANDARD.md](STANDARD.md) — общая основа **candidate 0.1.0** для шести проектов:
+архитектура, версии/единицы, данные, материалы, UI/UX и проверяемые уровни совместимости.
+[Матрица принятия и план миграции](standards/ADOPTION.md) отделяет реализованное
+в proto-4 от будущего переноса в другие репозитории. Учитывается существующий
+STANDARD 1.3 из proto-3; это не заявление, что все проекты уже совместимы.
+
+В proto-4 подключены [semantic UI tokens](standards/ui.tokens.json) и
+[офлайн gate](scripts/check-standards.ts); новый [material exchange API](standards/MATERIAL_EXCHANGE.md)
+сохраняет native материалы без потерь. Импорт графов/новые UI import-кнопки и
+универсальная конвертация каталогов пока не реализованы.
+
 ## Документация
+- [standards/UI_UX.md](standards/UI_UX.md) — общие UI/UX контракты и границы внедрения.
 - [docs/MATERIAL_SOURCES.md](docs/MATERIAL_SOURCES.md) — развивающиеся mat.lab.proto-1/2, журнал сверки и границы переноса.
 - [docs/PROCESSES.md](docs/PROCESSES.md) — явная разметка обработки, анизотропия, совместимые коды proto-3 и ограничения направлений.
 - [docs/MATERIALS.md](docs/MATERIALS.md) — покрытия и мягкая студия по proto-3, границы переноса, GLB и проверки.

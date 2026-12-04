@@ -5,6 +5,10 @@
 ## [Unreleased]
 
 ### Added
+- Candidate LAB Ecosystem Standard 0.1.0 для parts-1…4 + mat-1…2 на основе сверки STANDARD 1.3 proto-3: единицы/версии, data/material/UI/UX контракты, manifest профилей с evidence и план миграции без ложной общей совместимости.
+- `lab.material/1` JSON Schema и offline API: точный round-trip 21 native материала, явные matgen/procmat dialect IDs, opaque graph archive без исполнения или конвертации.
+- Portable light/dark semantic tokens, детерминированный CSS, подключение в текущий light UI; общие compact/touch/focus метрики и CSS reduced-motion (не полноценная dark theme/WCAG сертификация).
+- `standards:check` в verify, 47 новых contract/token tests и production browser computed-token/reduced-motion checks. Всего 301 тест / 35 suites; реальный импорт графов и перенос в соседние репозитории остаются planned.
 - Явные surface process rules для десяти деталей с учётом extends; общие с proto-3 коды 0…12, per-triangle metadata через Worker/merge/CSG и независимый процессный shader поверх покрытия.
 - 24 surface-регрессии и 3 shader process checks; production GPU-проверка 12 процессов, cover attenuation и семи изделий (`docs/PROCESSES.md`).
 - Процедурный слой покрытий и мягкая Z-up студия по proto-3 `76e188d`: зерно в мм, фильтрация по масштабу, тонкая плёнка жёлтого цинка. Без имитации технологических процессов на всех гранях.

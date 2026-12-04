@@ -1,3 +1,4 @@
+import tokens from "../../standards/ui.tokens.json" with { type: "json" };
 import assert from "node:assert/strict";
 
 const ready = (page) => page.waitForFunction(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "STL")?.disabled === false);
@@ -42,6 +43,16 @@ export async function runResponsiveChecks(browser, baseUrl) {
   try {
     await page.goto(`${baseUrl}/?part=iso7089`);
     await ready(page);
+    const shared = await page.evaluate(() => {
+      const root = getComputedStyle(document.documentElement);
+      return { touch: root.getPropertyValue("--lab-touch-min").trim(), text: root.getPropertyValue("--lab-color-text").trim(), ink: root.getPropertyValue("--ink").trim() };
+    });
+    assert.equal(shared.touch, `${tokens.layout.touchMinPx}px`);
+    assert.equal(shared.text, tokens.themes.light.text);
+    assert.equal(shared.ink, shared.text, "legacy aliases consume shared semantic tokens");
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    assert.equal(await page.locator(".btn").first().evaluate((button) => getComputedStyle(button).transitionDuration), "0s");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.evaluate(() => { window.__initialStage = window.__stage; });
     for (const [width, height] of [[320, 568], [390, 844], [768, 1024], [1024, 768], [1440, 1000], [2560, 1080]]) {
       await page.setViewportSize({ width, height });

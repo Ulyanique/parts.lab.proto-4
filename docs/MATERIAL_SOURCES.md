@@ -67,3 +67,17 @@ bake/disposal в `baker.ts`, `presets/metal.ts`; в рабочей ветке pr
 
 **В этой итерации runtime-код, материалы, зависимости и экспорт не менялись.**
 Зафиксированы источники, первичные наблюдения и порядок будущей сверки.
+
+
+## Общий стандарт и повторная сверка
+
+В рамках общей стандартизации повторно просмотрены выбранные branches/SHA:
+[standards/ADOPTION.md](../standards/ADOPTION.md). У mat-1 main SHA не изменился;
+у mat-2 прочитана рабочая ветка `arena/0a4cc008-mat-lab-proto-2`,
+`f0af19729038151b6dfca0b6d11345f8a4bb33b2`. Это source review, не прогон лабораторий.
+
+Добавлены [lab.material/1](../standards/MATERIAL_EXCHANGE.md), явные dialect IDs,
+opaque graph fixtures и локальный native material adapter. Прямая конвертация
+matgen/procmat графов, UI import и bake остаются planned, не «уже поддерживаются».
+Общие UI/UX tokens/контракты — [STANDARD.md](../STANDARD.md), принятие у соседей
+требует отдельных изменений и тестов в их репозиториях.

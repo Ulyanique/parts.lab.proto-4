@@ -1,0 +1,53 @@
+{
+  "schema": "lab.material/1",
+  "id": "zinc_yellow",
+  "name": "Сталь, цинк жёлтый (хромат)",
+  "source": {
+    "project": "parts-4"
+  },
+  "appearance": {
+    "baseColor": "#cdb56e",
+    "metalness": 1.0,
+    "roughness": 0.27,
+    "clearcoat": 0.2,
+    "clearcoatRoughness": 0.3,
+    "iridescence": 0.5,
+    "iridescenceIOR": 1.5,
+    "iridescenceThicknessNm": [
+      300,
+      420
+    ]
+  },
+  "engineering": {
+    "densityKgM3": 7850
+  },
+  "native": {
+    "dialect": "parts-lab.proto-4/material",
+    "version": 1,
+    "document": {
+      "name": "Сталь, цинк жёлтый (хромат)",
+      "family": "Сталь с покрытием",
+      "color": "#cdb56e",
+      "metalness": 1.0,
+      "roughness": 0.27,
+      "density": 7850,
+      "micro": {
+        "scale": 22,
+        "bump": 0.004,
+        "rough": 0.08,
+        "mottle": 2.42,
+        "mottleAmp": 0.054,
+        "tint": 0.05
+      },
+      "clearcoat": 0.2,
+      "clearcoatRoughness": 0.3,
+      "iridescence": 0.5,
+      "iridescenceIOR": 1.5,
+      "iridescenceThickness": [
+        300,
+        420
+      ],
+      "cover": 0.6
+    }
+  }
+}

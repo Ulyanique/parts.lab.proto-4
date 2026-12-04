@@ -1,0 +1,57 @@
+{
+  "schema": "lab.ui-tokens/1",
+  "version": "0.1.0",
+  "layout": {
+    "compactBelowPx": 1024,
+    "touchMinPx": 44,
+    "drawerMaxPx": 380
+  },
+  "size": {
+    "controlPx": 26,
+    "radiusPx": 0,
+    "focusWidthPx": 2,
+    "focusOffsetPx": 2,
+    "bodyFontPx": 12,
+    "inputTouchFontPx": 16
+  },
+  "spacePx": [
+    4,
+    8,
+    12,
+    16,
+    24,
+    32
+  ],
+  "font": {
+    "sans": "\"Inter\", ui-sans-serif, system-ui, -apple-system, \"Segoe UI\", Roboto, \"Helvetica Neue\", Arial, sans-serif",
+    "mono": "ui-monospace, \"SF Mono\", \"JetBrains Mono\", Menlo, Consolas, \"Liberation Mono\", monospace"
+  },
+  "themes": {
+    "light": {
+      "background": "#f6f6f7",
+      "surface": "#ffffff",
+      "text": "#16181d",
+      "muted": "#6b6f78",
+      "border": "#d3d5da",
+      "focus": "#2563eb",
+      "accent": "#16181d",
+      "on-accent": "#ffffff",
+      "error": "#b91c1c",
+      "warning": "#92400e",
+      "success": "#166534"
+    },
+    "dark": {
+      "background": "#0c0d0e",
+      "surface": "#111214",
+      "text": "#d8dbde",
+      "muted": "#a4a9af",
+      "border": "#555b62",
+      "focus": "#8bb8ff",
+      "accent": "#ff7a1a",
+      "on-accent": "#0c0d0e",
+      "error": "#ff9c9c",
+      "warning": "#f3c16b",
+      "success": "#86dba3"
+    }
+  }
+}

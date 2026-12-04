@@ -8,13 +8,15 @@
     "build": "vite build",
     "preview": "vite preview",
     "audit": "tsx scripts/audit-passports.ts",
-    "verify": "npm run typecheck && npm test && npm run audit && npm run build",
+    "verify": "npm run standards:check && npm run typecheck && npm test && npm run audit && npm run build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:catalog": "tsx scripts/test-all.ts",
     "test:catalog:report": "npm run test:catalog -- --report-only",
-    "test:browser": "npm run build && node scripts/test-browser.mjs"
+    "test:browser": "npm run build && node scripts/test-browser.mjs",
+    "standards:check": "tsx scripts/check-standards.ts",
+    "standards:tokens": "tsx scripts/check-standards.ts --write-tokens"
   },
   "dependencies": {
     "ajv": "8.20.0",
