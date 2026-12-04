@@ -1,4 +1,9 @@
-# Принятие стандарта и матрица совместимости
+# Принятие стандарта LABS и матрица совместимости
+
+Это снимок первых шести участников **LABS**, не закрытый список будущих проектов.
+Широкое назначение и постоянное развитие: [LABS.md](../LABS.md).
+Текущий manifest/schema ещё ориентирован на parts/materials; новые домены
+добавляются явной миграцией, а не объявляются уже поддержанными.
 
 Сверка **2026-12-03**, перед изменениями текущей итерации. Просмотрены default и
 доступные рабочие branch pointers всех шести проектов; выбранные исходники ниже.
@@ -82,7 +87,7 @@
 
 ## Комплект для переноса
 
-- STANDARD.md, UI_UX.md, MATERIAL_EXCHANGE.md и этот migration/RFC document;
+- LABS.md (назначение/идеи), STANDARD.md, UI_UX.md, MATERIAL_EXCHANGE.md и этот migration/RFC document;
 - `ecosystem.json` **как шаблон**, schemas, examples, ui.tokens.json/css;
 - `src/interop/material.ts` (Ajv + domain type адаптировать явно), contract tests;
 - token generator и offline checker как образец; не переносить пути evidence вслепую.

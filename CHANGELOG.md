@@ -5,7 +5,8 @@
 ## [Unreleased]
 
 ### Added
-- Candidate LAB Ecosystem Standard 0.1.0 для parts-1…4 + mat-1…2 на основе сверки STANDARD 1.3 proto-3: единицы/версии, data/material/UI/UX контракты, manifest профилей с evidence и план миграции без ложной общей совместимости.
+- Закреплено название **LABS**, назначение для широкого круга будущих проектов и постоянное правило развития в AGENTS.md. Добавлен LABS.md с циклом обратной связи, подключаемыми domain-профилями и шестью начальными идеями/экспериментами; schema IDs, форматы и runtime не меняются.
+- Candidate LABS Ecosystem Standard 0.1.0 для parts-1…4 + mat-1…2 на основе сверки STANDARD 1.3 proto-3: единицы/версии, data/material/UI/UX контракты, manifest профилей с evidence и план миграции без ложной общей совместимости.
 - `lab.material/1` JSON Schema и offline API: точный round-trip 21 native материала, явные matgen/procmat dialect IDs, opaque graph archive без исполнения или конвертации.
 - Portable light/dark semantic tokens, детерминированный CSS, подключение в текущий light UI; общие compact/touch/focus метрики и CSS reduced-motion (не полноценная dark theme/WCAG сертификация).
 - `standards:check` в verify, 47 новых contract/token tests и production browser computed-token/reduced-motion checks. Всего 301 тест / 35 suites; реальный импорт графов и перенос в соседние репозитории остаются planned.
