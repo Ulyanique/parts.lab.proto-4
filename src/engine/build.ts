@@ -1,3 +1,4 @@
+import type { StandardRef, Checked } from "./passport";
 import type { BooleanKernel } from "./boolean/types";
 import { boundedInteger } from "./limits";
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
@@ -52,6 +53,9 @@ export interface PartDef {
   category: string;
   name: { ru: string; en: string };
   designations: string[];
+  standards?: StandardRef[];
+  checked?: Checked;
+  notes?: string[];
   description?: string;
   hidden?: boolean;
   tags?: string[];
@@ -107,6 +111,11 @@ export function buildCatalog(raw: {
       const { extends: _e, ...rest } = r;
       out = merge(base, rest);
       out.id = r.id;
+      // A base part's normative passport/verification does not certify its derivative.
+      for (const key of ["standards", "checked", "notes"]) {
+        if (Object.prototype.hasOwnProperty.call(r, key)) out[key] = r[key];
+        else delete out[key];
+      }
     }
     resolved[id] = out as PartDef;
     return resolved[id];

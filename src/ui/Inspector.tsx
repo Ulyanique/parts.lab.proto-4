@@ -2,6 +2,7 @@ import { useState } from "react";
 import { BuildResult, Catalog, PartDef, Resolved } from "../engine/build";
 import { cn } from "../utils/cn";
 import { fmtDimensions, fmtMass, fmtVolume } from "../utils/format";
+import PassportSummary from "./inspector/PassportSummary";
 import ParamRow from "./inspector/ParamRow";
 import BomTab from "./inspector/BomTab";
 import DimsTab from "./inspector/DimsTab";
@@ -107,13 +108,7 @@ export default function Inspector({
             {copiedDesig ? "✓" : "⧉"}
           </span>
         </button>
-        <div className="mt-1 flex flex-wrap gap-1">
-          {def.designations.map((d) => (
-            <span key={d} className="mono border border-zinc-300 px-1.5 text-[10px] leading-[16px] text-zinc-600">
-              {d}
-            </span>
-          ))}
-        </div>
+        <PassportSummary def={def} />
         <div className="mt-3 grid grid-cols-2 gap-px border border-[var(--line)] bg-[var(--line)]">
           {[
             ["Масса", result ? fmtMass(result.mass) : "—"],

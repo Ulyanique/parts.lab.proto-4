@@ -26,7 +26,7 @@ async function checkBounds(page, label) {
 }
 
 async function checkTargets(page, label) {
-  const small = await page.evaluate(() => [...document.querySelectorAll("button, select, input:not([type=checkbox]), textarea")]
+  const small = await page.evaluate(() => [...document.querySelectorAll("button, select, summary, input:not([type=checkbox]), textarea")]
     .filter((e) => e.checkVisibility())
     .filter((e) => !document.querySelector("dialog[open]") || e.closest("dialog[open]"))
     .map((e) => ({ text: e.getAttribute("aria-label") ?? e.textContent?.trim().slice(0, 40), rect: e.getBoundingClientRect().toJSON() }))
@@ -81,6 +81,11 @@ export async function runResponsiveChecks(browser, baseUrl) {
     await inspectorButton.tap();
     const inspector = page.getByRole("dialog", { name: "Инспектор", exact: true });
     await inspector.waitFor();
+    await inspector.getByText("Не сверено с изданием стандарта", { exact: true }).waitFor();
+    await inspector.getByText("≈ DIN 125 A", { exact: true }).waitFor();
+    await inspector.getByText("Источники и ограничения", { exact: true }).tap();
+    await checkBounds(page, "expanded passport 320");
+    await inspector.getByText("Источники и ограничения", { exact: true }).tap();
     await checkBounds(page, "inspector 320");
     await checkTargets(page, "inspector 320");
     const size = inspector.getByRole("combobox", { name: "Под винт", exact: true });

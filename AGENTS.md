@@ -161,3 +161,11 @@ npm run test:catalog   # прогон всех деталей и таблиц к
 - `ui/layout/Modal` использует native dialog + явный Tab-wrap, Escape/backdrop и возврат фокуса. Рекомендуется перенести focus handling в Drawer proto-3; не смешивать mobile open state с desktop preferences.
 - Touch-цели >=44 px, wrapping toolbar, safe-area/dvh, aspect-aware camera framing; viewport не remount при resize.
 - 157 tests / 29 suites + production responsive Chromium: 320/390/768/1024/1440/2560 px, 844×390 landscape, dialog/keyboard, touch rotation/pinch, JSON, mobile STL. Снимки `out/browser-mobile*.png` просмотрены; физические устройства/Safari не проверены.
+
+
+### Паспорта и обмен (2026-12-03, продолжение PR #2)
+- По proto-3 `b14984c6…` перенесён byte-identical `schemas/part-passport.schema.json`; 26/26 записей valid, 0 checked, 26 честных warnings. Числа и геометрия не изменены.
+- `catalog/passport.ts` добавляет semantic rules сверх схемы: один primary, нет дублей, реальная дата. Паспорт/checked/notes не наследуются автоматически через extends и не deep-merge с базой.
+- `designations` и export `standards: string[]` сохранены; новый `passport` аддитивен. Legacy JSON editor labels мигрируют консервативно, без автоматического `=`/checked.
+- `npm run verify`: typecheck/tests/audit/build; `audit --require-checked` — отдельный строгий gate (сейчас ожидаемо exit 1). Это не нормативная сверка размеров.
+- 176 tests / 30 suites, production browser и 551 draft пройдены. Источники/ограничения: `docs/PASSPORT.md`, журнал `docs/UNIFICATION.md`.

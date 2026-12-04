@@ -4,6 +4,7 @@
   "category": "washers",
   "name": { "ru": "Шайба плоская, нормальный ряд", "en": "Plain washer, normal series, product grade A" },
   "designations": ["ISO 7089", "DIN 125 A", "ГОСТ 11371-78"],
+  "standards": [{"code": "ISO 7089", "rel": "осн."}, {"code": "DIN 125 A", "rel": "≈"}, {"code": "ГОСТ 11371-78", "rel": "≈"}],
   "description": "Плоская шайба без фаски. Размеры d₁×d₂×h по ISO 7089; для DIN 125 A отличается наружный диаметр у M10 (21 мм). ГОСТ 11371-78 — ближайший аналог.",
   "table": { "ref": "washers", "key": "size" },
   "params": {

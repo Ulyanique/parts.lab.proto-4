@@ -1,4 +1,5 @@
 import Ajv from "ajv";
+import { migrateLegacyPassport, passportErrors } from "./passport";
 import type { Catalog, PartDef } from "../engine/build";
 
 const hasOwn = (value: object, key: PropertyKey) => Object.prototype.hasOwnProperty.call(value, key);
@@ -120,7 +121,9 @@ export function parsePartJson(text: string, cat: Catalog, expectedId: string): P
     const error = validate.errors![0];
     throw new Error(`${error.instancePath || "$"}: ${error.message}`);
   }
-  const def = value as PartDef;
+  const def = migrateLegacyPassport(value as PartDef);
+  const errors = passportErrors(def);
+  if (errors.length) throw new Error(errors[0]);
   if (def.id !== expectedId) throw new Error("/id: изменение идентификатора в песочнице не поддерживается");
   if (def.table && !hasOwn(cat.tables, def.table.ref)) throw new Error("/table/ref: неизвестная таблица");
   for (const [key, slot] of Object.entries(def.slots ?? {})) {

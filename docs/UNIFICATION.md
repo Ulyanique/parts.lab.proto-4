@@ -160,3 +160,46 @@ Tab/Shift+Tab (это рекомендация обратного перенос
 один палец вращает камеру, pinch двумя масштабирует, mobile STL скачивается.
 Это не сертификация всех реальных touch-устройств/браузеров, см. RELIABILITY.md.
 Другие репозитории не изменялись.
+
+
+## Обмен: паспорт стандартов (2026-12-03)
+
+Снимки открытых PR #2 и рабочих веток:
+- proto-1 `arena/4249e1fa-parts-lab-proto-1`: `b277da417f033c04e212e6cda390fd9d0d29ff2d`;
+- proto-2 `arena/95313f0c-parts-lab-proto-2`: `6bb3fab62682a5db04989398415fdb9c9b8498ca`;
+- proto-3 `arena/cbe7fd77-parts-lab-proto-3`: `b14984c65607fb1261f8f4837fab74f4a9f092d2`.
+
+В PR proto-3 уже описан обратный перенос fixes proto-4 `076786f` (PMREM/teardown),
+`01e0a92` (topology fixtures и cleanup WASM при ошибке). Это сведения автора PR;
+проверки соседнего проекта в этой сессии не запускались.
+
+Из proto-3 прочитаны `schemas/part-passport.schema.json`, `catalog/schema/passport.ts`,
+`passportJsonSchema.ts`, `catalog/standards.ts`, `catalog/audit.ts`,
+`scripts/crosscheck/passport.ts`, раздел 4 STANDARD.md.
+Из proto-2 прочитан `core/standard-code.ts` и описание PR с итогами предыдущих итераций.
+STANDARD.md целиком не объявлен реализованным: многие требования ещё не проверены.
+
+Применён один совместимый контракт — **точная копия** passport schema proto-3, тот же
+`$id`, и data-only `standards[{code,rel,note}], checked, notes` на всех 26 записях.
+Сохранены legacy `designations` (поиск/варианты/импорт) и export `standards: string[]`;
+общий паспорт экспортируется отдельно как `passport` и остаётся в `definition`.
+Ни одной новой отметки checked, никакого автоматического `=`; некодовые названия
+серий перенесены в notes. Числовые таблицы, формулы и геометрические определения не менялись.
+Ссылки ISO 15/104 внутренних компонентов явно ограничены габаритной серией,
+а не объявлены подтверждением внутренней геометрии.
+
+Дополнительные рекомендации обратно соседям:
+1. Schema pass сам по себе не проверяет ровно один основной стандарт, дубликаты
+   и реальность календарной даты. В proto-4 это отдельные semantic rules + tests.
+2. `checked`/паспорт не должны автоматически наследоваться через extends или частично
+   сливаться с отметкой базы: отсутствующий source ребёнка не должен браться у родителя.
+3. Не превращать предупреждение «нет checked» в ложную сертификацию для зелёного CI.
+   Обычный audit и release-oriented `--require-checked` имеют разные exit semantics.
+4. Не менять старый JSON `standards: string[]` на объекты без версии/адаптера:
+   в proto-4 новый `passport` добавлен аддитивно.
+
+Результаты: `verify` — 176 tests / 30 suites, 26/26 valid passports, 0 checked,
+26 warnings; production browser включая invalid passport rejection и mobile details;
+551/551 draft, 0 geometry errors. Общий schema digest и ограничения — PASSPORT.md.
+Данные соседних каталогов автоматически не исправлялись; остальные репозитории
+из этой рабочей ветки не менялись. Обмен ведётся через комментарии к их открытым PR #2.

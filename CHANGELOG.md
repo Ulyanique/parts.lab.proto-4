@@ -5,6 +5,9 @@
 ## [Unreleased]
 
 ### Added
+- Общий с proto-3 JSON Schema паспорта, стандарты с отношениями, notes и явный статус отсутствующей сверки для 26 записей.
+- Offline `npm run audit`, строгий `--require-checked`, JSON metadata report и общий вход `npm run verify`.
+- Аддитивный `passport` в JSON-экспорте; legacy string `standards` сохранён.
 - Адаптивные Drawer-панели по подходу proto-3, общий native Modal с focus/Tab/Escape/backdrop.
 - Production Chromium responsive-сценарий 320–2560 px, landscape, touch rotation/pinch и mobile STL.
 - Регрессии изоляции каталогов и владения ресурсами; браузерные GPU plateau / Stage teardown/remount.
@@ -16,6 +19,8 @@
 - Документированные ограничения и текущий долг геометрии в `docs/RELIABILITY.md`.
 
 ### Fixed
+- Паспорт и checked не наследуются между разными деталями и не сливаются с базовой отметкой при extends.
+- JSON-редактор проверяет паспорт, один основной стандарт, дубликаты и календарную дату; legacy labels мигрируют без ложной эквивалентности.
 - Узкие экраны больше не сжимаются фиксированными колонками; toolbar переносится, touch-цели от 44 px.
 - Портретное кадрирование и resize учитывают меньшую сторону viewport, без пересоздания renderer.
 - Favorites доступны без hover; desktop preferences не сбрасываются мобильными панелями.

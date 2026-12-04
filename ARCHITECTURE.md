@@ -72,3 +72,17 @@ src/viewer/       src/export/        (Adapters: Three.js сцена и эксп�
   применяется perspective/ortho и resize без пересоздания сцены.
 - `scripts/browser/responsive.mjs`: production Chromium, несколько ширин, focus,
   touch-события, mobile export и проверка framing. Это не физические устройства/Safari.
+
+
+## Паспорт стандартов
+- `engine/passport.ts`: data-only типы `StandardRef`, `Checked`, `PartPassport`.
+- `schemas/part-passport.schema.json`: точная копия общего контракта proto-3,
+  draft 2020-12. Геометрический формат не унифицирован этим файлом.
+- `catalog/passport.ts`: Ajv2020, семантические проверки, консервативная миграция legacy
+  `designations` и чистый metadata audit. `catalog/validate.ts` использует его в sandbox.
+- `buildCatalog` не наследует паспорт, checked и notes между разными id; явные
+  значения ребёнка заменяют их целиком, без слияния полей checked с базой.
+- `ui/inspector/PassportSummary.tsx`: ссылки, область применимости, заявленная сверка.
+  `exporters.toJSON` добавляет `passport`, сохраняя прежний массив строк `standards`.
+- `scripts/audit-passports.ts`: offline CLI, сырой каталог + filename/id, JSON-отчёт;
+  `verify` объединяет типы/тесты/audit/build. Browser и geometry sweep остаются отдельными.

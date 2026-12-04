@@ -4,6 +4,7 @@
   "category": "bolts",
   "name": { "ru": "Винт с полукруглой головкой и внутренним шестигранником", "en": "Hexagon socket button head screw" },
   "designations": ["ISO 7380-1", "DIN 7380"],
+  "standards": [{"code": "ISO 7380-1", "rel": "осн."}, {"code": "DIN 7380", "rel": "≈"}],
   "description": "Низкая сферическая головка, резьба до головки. Радиус купола вычисляется из dk и k.",
   "table": { "ref": "button_csk", "key": "size" },
   "params": {

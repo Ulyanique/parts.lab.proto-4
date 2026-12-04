@@ -175,6 +175,13 @@ try {
   await page.getByText(/required property/).waitFor();
   assert.equal(await stl.isDisabled(), false, "invalid JSON must not replace the current definition");
 
+  const badPassport = JSON.parse(original);
+  badPassport.standards = badPassport.standards.map((ref) => ({ ...ref, rel: "≈" }));
+  await editor.fill(JSON.stringify(badPassport));
+  await page.getByRole("button", { name: "Применить", exact: true }).click();
+  await page.getByText(/требуется ровно один основной стандарт/).waitFor();
+  assert.equal(await stl.isDisabled(), false, "invalid passport must not replace the current definition");
+
   const badGeometry = JSON.parse(original);
   badGeometry.bodies[0].solid = { type: "thread", major: 10, pitch: 0, z0: 0, z1: 10 };
   await editor.fill(JSON.stringify(badGeometry));

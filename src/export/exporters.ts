@@ -243,7 +243,8 @@ export function toJSON(res: BuildResult, def: PartDef, cat: Catalog): Blob {
     id: def.id,
     kind: def.kind,
     designation: res.resolved.designation,
-    standards: def.designations,
+    standards: def.designations, // Legacy field retained for existing consumers.
+    passport: def.standards ? { id: def.id, standards: def.standards, checked: def.checked, notes: def.notes } : undefined,
     parameters: res.resolved.values,
     materials: Object.fromEntries(Object.entries(res.resolved.slotVals).map(([k, v]) => [k, { id: v, name: cat.materials[v]?.name, density_kg_m3: cat.materials[v]?.density }])),
     dimensions: res.resolved.show,

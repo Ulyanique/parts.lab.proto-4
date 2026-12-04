@@ -24,6 +24,8 @@ jobs:
         run: npm run typecheck
       - name: Unit & Integration Tests
         run: npm test
+      - name: Passport Metadata Audit
+        run: npm run audit -- --json=out/passport-audit.json
       - name: Production Build & Browser Regression Tests
         run: npm run test:browser
       - name: Browser Screenshots
@@ -31,7 +33,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: browser-screenshots
-          path: out/browser-*.png
+          path: |
+            out/browser-*.png
+            out/passport-audit.json
           if-no-files-found: ignore
 
   geometry:
