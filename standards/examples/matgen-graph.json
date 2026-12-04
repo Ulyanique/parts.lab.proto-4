@@ -1,0 +1,31 @@
+{
+  "schema": "lab.material/1",
+  "id": "matgen.example",
+  "name": "Opaque dialect example (not a validated executable graph)",
+  "source": {
+    "project": "mat-1"
+  },
+  "native": {
+    "dialect": "matgen/graph",
+    "version": 1,
+    "document": {
+      "schema": "procmat/1",
+      "id": "demo",
+      "name": "Demo",
+      "category": "test",
+      "phys": {},
+      "nodes": [
+        {
+          "id": "out",
+          "type": "output",
+          "params": {},
+          "inputs": {
+            "color": "#aaaaaa",
+            "roughness": 0.3,
+            "metalness": 1
+          }
+        }
+      ]
+    }
+  }
+}

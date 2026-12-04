@@ -1,9 +1,12 @@
+import { auditMesh } from "./topology/audit";
 import { Matrix4 } from "three";
 
 /** Индексированная треугольная сетка. Единицы — миллиметры, ось Z — вверх. */
 export interface MeshData {
   pos: Float64Array;
   idx: Uint32Array;
+  /** Optional process code per indexed TRIANGLE, not per vertex (codes shared with proto-3). */
+  surface?: Uint8Array;
 }
 
 export class MeshBuilder {
@@ -67,7 +70,7 @@ export function flipMesh(m: MeshData): MeshData {
     idx[i + 1] = m.idx[i + 2];
     idx[i + 2] = m.idx[i + 1];
   }
-  return { pos: m.pos, idx };
+  return { ...m, idx };
 }
 
 /** Гарантирует внешние нормали (положительный объём) */
@@ -84,16 +87,21 @@ export function mergeMeshes(list: MeshData[]): MeshData {
   }
   const pos = new Float64Array(np);
   const idx = new Uint32Array(ni);
+  const surface = list.some((m) => m.surface) ? new Uint8Array(ni / 3) : undefined;
   let po = 0,
     io = 0;
   for (const m of list) {
     const base = po / 3;
+    if (m.surface) {
+      if (m.surface.length !== m.idx.length / 3) throw new Error("surface: triangle count mismatch");
+      surface!.set(m.surface, io / 3);
+    }
     pos.set(m.pos, po);
     for (let i = 0; i < m.idx.length; i++) idx[io + i] = m.idx[i] + base;
     po += m.pos.length;
     io += m.idx.length;
   }
-  return { pos, idx };
+  return { pos, idx, ...(surface ? { surface } : {}) };
 }
 
 export function transformMesh(m: MeshData, mat: Matrix4): MeshData {
@@ -107,7 +115,7 @@ export function transformMesh(m: MeshData, mat: Matrix4): MeshData {
     pos[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
     pos[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
   }
-  const out = { pos, idx: m.idx };
+  const out = { ...m, pos };
   return mat.determinant() < 0 ? flipMesh(out) : out;
 }
 
@@ -168,9 +176,15 @@ export interface RenderData {
   position: Float32Array;
   normal: Float32Array;
   uv: Float32Array;
+  /** Non-indexed render codes; identical at all three corners. */
+  surface: Float32Array;
 }
 
-export function toRenderData(m: MeshData, creaseDeg = 32, uvScale = 0.12): RenderData {
+/** Keep 30° machined chamfers separate from planar caps (same default as proto-3). */
+export const DEFAULT_CREASE_DEG = 28;
+
+export function toRenderData(m: MeshData, creaseDeg = DEFAULT_CREASE_DEG, uvScale = 0.12): RenderData {
+  if (m.surface && m.surface.length !== m.idx.length / 3) throw new Error("surface: triangle count mismatch");
   const P = m.pos;
   const I = m.idx;
   const nv = P.length / 3;
@@ -234,6 +248,7 @@ export function toRenderData(m: MeshData, creaseDeg = 32, uvScale = 0.12): Rende
   const position = new Float32Array(nOut * 9);
   const normal = new Float32Array(nOut * 9);
   const uv = new Float32Array(nOut * 6);
+  const surface = new Float32Array(nOut * 3);
 
   let o = 0;
   for (const t of valid) {
@@ -246,6 +261,7 @@ export function toRenderData(m: MeshData, creaseDeg = 32, uvScale = 0.12): Rende
       az = Math.abs(fz);
     const mode = az >= ax && az >= ay ? 0 : ay >= ax ? 1 : 2;
     for (let k = 0; k < 3; k++) {
+      surface[o * 3 + k] = m.surface?.[t] ?? 0;
       const vi = I[3 * t + k];
       const w = weld[vi];
       let sx = 0,
@@ -287,167 +303,11 @@ export function toRenderData(m: MeshData, creaseDeg = 32, uvScale = 0.12): Rende
     }
     o++;
   }
-  return { position, normal, uv };
+  return { position, normal, uv, surface };
 }
 
-/** Проверка герметичности: число «открытых» и неманифолдных рёбер (для тестов) */
+/** @deprecated Use topology/audit.ts; counts are unique undirected edges. */
 export function edgeReport(m: MeshData): { open: number; nonManifold: number; edges: number } {
-  const P = m.pos;
-  const Q = 1e4;
-  const nv = P.length / 3;
-  const weld = new Int32Array(nv);
-  const map = new Map<string, number>();
-  let wc = 0;
-  for (let i = 0; i < nv; i++) {
-    const k = Math.round(P[3 * i] * Q) + "," + Math.round(P[3 * i + 1] * Q) + "," + Math.round(P[3 * i + 2] * Q);
-    let w = map.get(k);
-    if (w === undefined) {
-      w = wc++;
-      map.set(k, w);
-    }
-    weld[i] = w;
-  }
-  const edges = new Map<number, number>();
-  const key = (a: number, b: number) => a * 4294967 + b; // направленное ребро
-  for (let t = 0; t < m.idx.length; t += 3) {
-    const a = weld[m.idx[t]],
-      b = weld[m.idx[t + 1]],
-      c = weld[m.idx[t + 2]];
-    if (a === b || b === c || a === c) continue;
-    for (const [u, v] of [
-      [a, b],
-      [b, c],
-      [c, a],
-    ]) {
-      const k = key(u, v);
-      edges.set(k, (edges.get(k) || 0) + 1);
-    }
-  }
-  let open = 0,
-    nonManifold = 0;
-  for (const [k, c] of edges) {
-    const u = Math.floor(k / 4294967);
-    const v = k - u * 4294967;
-    const rev = edges.get(key(v, u)) || 0;
-    if (c > 1) nonManifold++;
-    if (rev === 0) open++;
-  }
-  return { open, nonManifold, edges: edges.size };
-}
-
-/**
- * Залечивание T-стыков после булевых операций: вершины, лежащие на «открытых» рёбрах,
- * вставляются в соседние треугольники. Возвращает сварную сетку.
- */
-export function healTJunctions(m: MeshData, tol = 3e-4): MeshData {
-  const P = m.pos;
-  const Q = 1e4;
-  const nv = P.length / 3;
-  const weld = new Int32Array(nv);
-  const map = new Map<string, number>();
-  const wp: number[] = [];
-  for (let i = 0; i < nv; i++) {
-    const k = Math.round(P[3 * i] * Q) + "," + Math.round(P[3 * i + 1] * Q) + "," + Math.round(P[3 * i + 2] * Q);
-    let w = map.get(k);
-    if (w === undefined) {
-      w = wp.length / 3;
-      map.set(k, w);
-      wp.push(P[3 * i], P[3 * i + 1], P[3 * i + 2]);
-    }
-    weld[i] = w;
-  }
-  const N = wp.length / 3 + 1;
-  let tris: number[] = [];
-  for (let t = 0; t < m.idx.length; t += 3) {
-    const a = weld[m.idx[t]],
-      b = weld[m.idx[t + 1]],
-      c = weld[m.idx[t + 2]];
-    if (a !== b && b !== c && a !== c) tris.push(a, b, c);
-  }
-  for (let pass = 0; pass < 6; pass++) {
-    const nt = tris.length / 3;
-    const ed = new Map<number, number>();
-    for (let t = 0; t < nt; t++) {
-      for (let e = 0; e < 3; e++) ed.set(tris[3 * t + e] * N + tris[3 * t + ((e + 1) % 3)], t * 3 + e);
-    }
-    const openE: number[] = []; // t*3+e
-    const ov = new Set<number>();
-    for (const [k, te] of ed) {
-      const a = Math.floor(k / N),
-        b = k - a * N;
-      if (!ed.has(b * N + a)) {
-        openE.push(te);
-        ov.add(a);
-        ov.add(b);
-      }
-    }
-    if (!openE.length || ov.size > 60000) break;
-    const ovl = Array.from(ov).sort((a, b) => wp[3 * a] - wp[3 * b]);
-    const ox = ovl.map((v) => wp[3 * v]);
-    const splits = new Map<number, number[]>(); // te → вершины
-    for (const te of openE) {
-      const t = Math.floor(te / 3),
-        e = te % 3;
-      const a = tris[3 * t + e],
-        b = tris[3 * t + ((e + 1) % 3)];
-      const ax = wp[3 * a],
-        ay = wp[3 * a + 1],
-        az = wp[3 * a + 2];
-      const dx = wp[3 * b] - ax,
-        dy = wp[3 * b + 1] - ay,
-        dz = wp[3 * b + 2] - az;
-      const L2 = dx * dx + dy * dy + dz * dz;
-      const xlo = Math.min(ax, wp[3 * b]) - tol,
-        xhi = Math.max(ax, wp[3 * b]) + tol;
-      let lo = 0,
-        hi = ox.length;
-      while (lo < hi) {
-        const mid = (lo + hi) >> 1;
-        if (ox[mid] < xlo) lo = mid + 1;
-        else hi = mid;
-      }
-      const hits: [number, number][] = [];
-      for (let q = lo; q < ovl.length && ox[q] <= xhi; q++) {
-        const v = ovl[q];
-        if (v === a || v === b) continue;
-        const px = wp[3 * v] - ax,
-          py = wp[3 * v + 1] - ay,
-          pz = wp[3 * v + 2] - az;
-        const s = (px * dx + py * dy + pz * dz) / L2;
-        if (s <= 1e-6 || s >= 1 - 1e-6) continue;
-        const qx = px - dx * s,
-          qy = py - dy * s,
-          qz = pz - dz * s;
-        if (qx * qx + qy * qy + qz * qz < tol * tol) hits.push([s, v]);
-      }
-      if (hits.length) {
-        hits.sort((u, v) => u[0] - v[0]);
-        splits.set(te, hits.map((h) => h[1]));
-      }
-    }
-    if (!splits.size) break;
-    const out: number[] = [];
-    const done = new Set<number>();
-    for (const [te] of splits) done.add(Math.floor(te / 3));
-    for (let t = 0; t < nt; t++) {
-      if (!done.has(t)) {
-        out.push(tris[3 * t], tris[3 * t + 1], tris[3 * t + 2]);
-        continue;
-      }
-      // расщепляем по первому ребру с вершинами; остальные — на следующем проходе
-      let te = -1;
-      for (let e = 0; e < 3; e++) if (splits.has(t * 3 + e)) {
-        te = t * 3 + e;
-        break;
-      }
-      const e = te % 3;
-      const a = tris[3 * t + e],
-        b = tris[3 * t + ((e + 1) % 3)],
-        c = tris[3 * t + ((e + 2) % 3)];
-      const chain = [a, ...splits.get(te)!, b];
-      for (let i = 0; i < chain.length - 1; i++) out.push(chain[i], chain[i + 1], c);
-    }
-    tris = out;
-  }
-  return { pos: Float64Array.from(wp), idx: Uint32Array.from(tris) };
+  const audit = auditMesh(m.pos, m.idx);
+  return { open: audit.openEdges, nonManifold: audit.nonManifoldEdges, edges: audit.edges };
 }

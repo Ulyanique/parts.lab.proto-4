@@ -82,6 +82,41 @@ ui / entry         (компоненты, связывание состояни�
 
 ## 7. Привязка стандарта к проекту PARTGEN
 
+### Общие стандарты экосистемы LABS
+
+**Название экосистемы — LABS.** По замыслу пользователя почти все будущие проекты
+будут использовать её; parts.lab и mat.lab — первые участники, не граница области.
+Постоянно развивать LABS во время существенных задач: искать переиспользование,
+предлагать содержательные идеи и возвращать полезные решения другим участникам.
+Рабочий цикл, реестр идей и подключение новых доменов — [LABS.md](LABS.md).
+Канонические LABS docs хранятся распределённо в репозиториях и Google Drive
+`arena.ai/LABS` (папка обмена экосистемы). При существенной задаче прочитать
+[протокол](docs/labs/SYNC.md), сверить доступные версии перед записью и вернуть
+полезные практики/решения/ограничения в docs. Сохранять независимые правки; без
+доступа/при конфликте фиксировать sync debt. Фоновой синхронизации нет.
+[Sparticuz и browser tests](docs/labs/PROTO4-PRACTICES.md),
+[участники/adoption](docs/labs/PARTICIPANTS.md) и внешние used/candidate repositories
+учитываются отдельно; зависимость проекта сама по себе не использует LABS.
+При завершении существенной задачи коротко отмечать вклад в LABS/следующий шаг;
+не создавать идеи для количества и не обещать фоновую работу. Общие контракты
+развивать с fixtures, миграцией и evidence, не массовым несовместимым переименованием.
+
+При межпроектных изменениях читать [STANDARD.md](STANDARD.md),
+[standards/ADOPTION.md](standards/ADOPTION.md) и [standards/UI_UX.md](standards/UI_UX.md).
+Это candidate LABS с первыми участниками parts-1…4 + mat-1…2 на основе сверки стандарта proto-3;
+не создавать несогласованный fork контракта и не считать соседние проекты уже migrated.
+Обновлять profile status/evidence в `standards/ecosystem.json` только по фактическим
+тестам. Перед завершением — `npm run standards:check` (также входит в verify).
+Общие UI метрики/палитры менять в `standards/ui.tokens.json`, затем
+`npm run standards:tokens`; generated CSS вручную не редактировать.
+Первый partial appearance bridge, реальные fixtures и правила UI/GLB —
+[docs/MATERIAL_BRIDGE.md](docs/MATERIAL_BRIDGE.md). Не превращать constant-channel
+preview в «полную конвертацию графов», не переносить density из appearance в массу.
+Reference snapshots в ignored out/ не являются локальными тестами: Vitest scope — src/.
+Материалы переносить с явным dialect/version и единицами; одинаковое `procmat/1`
+у двух лабораторий не означает одинаковый DSL. Не выдавать opaque archive за graph import.
+
+
 ### Карта слоёв репозитория
 - `src/catalog/` — **Data layer:** JSON-описания деталей/сборок (`parts/*.json`), таблиц стандартов (`tables/*.json`), материалов (`materials.json`), категорий (`categories.json`) и списков (`lists.json`). Расширение каталога не требует правки кода.
 - `src/engine/` — **Core / Domain layer:** чистый параметрический движок (`expr.ts`, `path2d.ts`, `mesh.ts`, `solids.ts`, `thread.ts`, `build.ts`, `recolor.ts`). Не зависит от React и DOM; обязан выполняться как в браузере, так и в Node.js (для `scripts/test-all.ts`).
@@ -105,13 +140,28 @@ npm run test:catalog   # прогон всех деталей и таблиц к
 
 ---
 
-## 8. Единая экосистема `parts.lab` (межрепозиторный стандарт)
+## 8. LABS — единая экосистема (межрепозиторный стандарт)
 
-Все репозитории серии развиваются параллельно как **единая инженерная экосистема**:
+LABS развивается для широкого круга будущих проектов. Перечисленные ниже
+инженерные репозитории — текущие участники; геометрические требования этого раздела
+относятся к ним, а не ко всем возможным продуктам LABS:
+
 - https://github.com/Ulyanique/parts.lab.proto-1
 - https://github.com/Ulyanique/parts.lab.proto-2
 - https://github.com/Ulyanique/parts.lab.proto-3
 - https://github.com/Ulyanique/parts.lab.proto-4
+
+### Развивающиеся лаборатории материалов
+По указанию пользователя постоянно учитывать также:
+- https://github.com/Ulyanique/mat.lab.proto-1
+- https://github.com/Ulyanique/mat.lab.proto-2
+
+Перед существенными изменениями PBR/процедурных материалов, process shader или bake/export
+периодически сверять их default и рабочие ветки, брать полезные решения с фиксацией source SHA
+и проверкой совместимости. Это дополняет унификацию parts.lab.proto-1…4, не заменяет её.
+Не переносить визуальные пресеты в плотности/массу/марки/паспорта; не считать два диалекта
+`procmat/1` совместимыми без адаптера. Первичная сверка, кандидаты и ограничения:
+[docs/MATERIAL_SOURCES.md](docs/MATERIAL_SOURCES.md). Фоновая синхронизация не настроена.
 
 ### Обязательные правила экосистемы
 1. **Унификация и синхронизация:** периодически проверять обновления и последние ветки всех репозиториев `proto-1…proto-4`, забирать лучшие архитектурные, геометрические и UI-решения и приводить все проекты к единому стандарту (интерфейс, формат JSON-каталога, таблицы стандартов, экспортеры, тесты, документация).
@@ -138,3 +188,93 @@ npm run test:catalog   # прогон всех деталей и таблиц к
 - **Инженерный 3D-вьюпорт:** ортографическая проекция (`O`), габаритный бокс (`B`), интерактивный SVG-индикатор осей X/Y/Z (клик выравнивает камеру), справка по горячим клавишам (`?`), быстрый поиск (`/` + `Enter`), избранное (`★`) и `RU / EN` с сохранением в `localStorage`.
 - **Тестовое покрытие (Vitest):** 20 тестовых наборов (47 тестов), включая `catalog.test.ts` (автовалидация ссылок, таблиц, материалов и сборок за миллисекунды) + полный прогон `npm run test:catalog`.
 
+
+### Сверка и геометрия (2026-12-03, продолжение PR #2)
+- Проверены default/рабочие ветки всех proto-1…4; SHA и отличия схем/единиц зафиксированы в `docs/UNIFICATION.md`.
+- Булевы операции proto-4 переведены на `manifold-3d@3.5.5` с явным `BooleanKernel` по подходу proto-3. Ошибка операции не должна возвращать исходное тело. Все WASM-объекты освобождаются в `finally`, включая частично созданные операнды.
+- Для обратного переноса в proto-3: перед Float32-выгрузкой нужны ограниченная очистка и независимый аудит; один лишь `status() === NoError` не исключает коллинеарные грани после преобразования координат.
+- `topology/fixtures.json` и data-only `auditMesh` — переносимый тестовый контракт. Отдельно считаются отверстия, >2 граней на ребре, несогласованная ориентация, дубликаты и вырожденные треугольники. Основная проверка — по индексам; сварка только отдельный sensitivity sweep.
+- Исправлены индексный шов резьбы и нулевые торцевые кольца. 551/551 конфигураций `draft`, 39/39 целевых регрессий в трёх качествах; 142 unit/integration-тест. Это не проверка всех сочетаний, посадок или нормативная сертификация.
+- Другие репозитории здесь не изменялись; общий JSON-каталог/UI ещё не унифицированы. Особенно важно конвертировать плотности: proto-1/2 используют 7.85, proto-3/4 — 7850 для стали.
+
+
+### Контексты и GPU lifecycle (2026-12-03, продолжение PR #2)
+- Повторная сверка обновившихся веток proto-1/2/3 и точные SHA: `docs/UNIFICATION.md`.
+- Применены per-viewer `MaterialLib` (принцип proto-3), сохранение геометрий следующей модели (proto-2), явный teardown (также proto-1). CPU WeakMap не освобождает GPU: `geometryOf` теперь создаёт caller-owned геометрию; `GeometryStore` владеет ей на Stage.
+- Таблицы выражений передавайте явно через `ExpressionContext` / `createEvaluator`; не возвращать module-global resolver и не захватывать каталог в общем compile-кэше. Scope результата остаётся data-only для Worker.
+- Обратная рекомендация proto-3: `PMREMGenerator.fromScene` возвращает render target, нужно сохранить/освободить весь target, а временные studio geometry/materials и генератор — очистить в `finally`.
+- 154 теста / 28 наборов; 551 draft без ошибок; production Chromium: plateau девяти перестроений (3 geometry / 6 texture), два viewer, dispose/remount и однократное освобождение. Это не байтовый VRAM-аудит всех GPU.
+
+
+### Responsive UI (2026-12-03, продолжение PR #2)
+- Breakpoint 1024 px и контракт Drawer согласованы с proto-3 (`fd2e7d61…`); SHA/файлы сверки — в `docs/UNIFICATION.md`.
+- `ui/layout/Modal` использует native dialog + явный Tab-wrap, Escape/backdrop и возврат фокуса. Рекомендуется перенести focus handling в Drawer proto-3; не смешивать mobile open state с desktop preferences.
+- Touch-цели >=44 px, wrapping toolbar, safe-area/dvh, aspect-aware camera framing; viewport не remount при resize.
+- 157 tests / 29 suites + production responsive Chromium: 320/390/768/1024/1440/2560 px, 844×390 landscape, dialog/keyboard, touch rotation/pinch, JSON, mobile STL. Снимки `out/browser-mobile*.png` просмотрены; физические устройства/Safari не проверены.
+
+
+### Паспорта и обмен (2026-12-03, продолжение PR #2)
+- По proto-3 `b14984c6…` перенесён byte-identical `schemas/part-passport.schema.json`; 26/26 записей valid, 0 checked, 26 честных warnings. Числа и геометрия не изменены.
+- `catalog/passport.ts` добавляет semantic rules сверх схемы: один primary, нет дублей, реальная дата. Паспорт/checked/notes не наследуются автоматически через extends и не deep-merge с базой.
+- `designations` и export `standards: string[]` сохранены; новый `passport` аддитивен. Legacy JSON editor labels мигрируют консервативно, без автоматического `=`/checked.
+- `npm run verify`: typecheck/tests/audit/build; `audit --require-checked` — отдельный строгий gate (сейчас ожидаемо exit 1). Это не нормативная сверка размеров.
+- 176 tests / 30 suites, production browser и 551 draft пройдены. Источники/ограничения: `docs/PASSPORT.md`, журнал `docs/UNIFICATION.md`.
+
+- Обмен в соседних PR #2: комментарии не опубликованы — GitHub integration вернула 403 (GraphQL/REST). Адресные тексты для ручной отправки сохранены в `docs/EXCHANGE.md`; не заявлять, что соседи уведомлены.
+
+
+### Нормали торца/фаски (2026-12-03)
+- По скриншотам пользователя воспроизведён «веер»: crease 32° смешивал нормали торца с фаской 30°. У M10 верхние normal отклонялись до 29,91°; default 28° даёт 0° (как политика proto-3).
+- Прочитаны актуальные primitive normals proto-1/2 и finalize proto-3; точные SHA/файлы — `docs/SHADING.md`. Код соседей не менялся.
+- Не лечить этот дефект roughness/светом/global flat shading и не менять позиции/индексы. 20 shading tests + production GPU checks; 196 tests / 31 suites, verify/browser pass. Порог остаётся эвристикой, не универсальной заменой surface tags.
+
+
+### Материалы по proto-3 (2026-12-03)
+- Coating subset `76e188d`: material micro object в local mm, fwidth fade, soft studio с Y-up→Z-up. Источники и точная граница: `docs/MATERIALS.md`.
+- Геометрия/плотности/ID сохранены; process tags/trace-точение/анизотропия не имитируются. Марки сплавов не заменять по сходству цветов.
+- `viewer/finish/physicalMaterial.ts` общий для viewport/GLB; зерно/custom GLSL в GLB не входит. `MaterialLib` прикрепляет shader hook к highlight clone повторно.
+- 227 tests / 32 suites, verify/production browser и 551 draft pass. Browser ловит shader console errors и компилирует 21×base/highlight×clipping. Не объявлять это физической калибровкой или полным parity.
+
+
+### Процессный слой поверхностей (2026-12-03)
+- Коды 1…12 byte-for-byte по порядку proto-3 `796b386c…`; MeshData.surface у нас per-triangle, render surface per-corner. Layout соседнего final mesh не копировать напрямую.
+- surface rules задаются явно; никаких автоматических «revolve → turned». Десять целевых деталей, с extends; геометрия/числа прежние, назначения — визуальные предположения.
+- В tagged CSG используются faceID без asOriginal. Vertex-property адаптация со считыванием первого угла скрывала mixed codes на копланарном union. Регрессия и границы: `docs/PROCESSES.md`.
+- 254 tests / 33 suites, 551 draft и production browser pass. Точная геометрическая идентичность 10×3; 12 GPU process codes/cover attenuation. Нет полного каталожного parity, feature-local frames и запекания process shader в GLB.
+
+### Проверка обмена LABS docs
+
+Перед записью использовать read-only `npm run labs:plan -- --remote <snapshot>`
+по [инструкции](docs/labs/SYNC-TOOL.md). Exit 2 означает review, не успешный sync.
+Если обмен отложен, сохранить base hashes receipt и указать pending SHA256/reason;
+не выдавать локальную новую версию за уже записанную в Drive. `labs:test` проверяет
+сценарии отдельно от Vitest приложения и включён в standards:check.
+
+### Material conformance и общая схема
+
+`standards/schemas/material.schema.json` byte-identical pinned proto-3 schema;
+source/hash/лицензия и 40 stage cases — `standards/conformance/material-v1/`.
+[Границы и воспроизведение](docs/labs/MATERIAL-CONFORMANCE.md). Envelope archive
+native-3 не означает unpack/применение: native4 adapter и graph bridge не принимают
+его. Изменяя parser/schema/suite, актуализировать связанное recorded evidence;
+`standards:material` в verify не исполняет peer без явного `--peer-dir`.
+Не скрывать API gaps под общим schema PASS и не менять native dialect ради приёма.
+
+### URL migration без разрыва глубоких ссылок
+
+[parts.link/1 partial](docs/labs/URL-STATE.md): `readPartLink` проверяет bounded
+hash/query через catalog/form resolver. Непустой hash приоритетнее query целиком;
+invalid hash не разрешает query fallback. Writer остаётся query и удаляет stale hash.
+Не угадывать foreign parameter/alloy IDs и не заменять поля одновременно из двух
+ссылок. Меняя parser/writer/events, прогонять fixtures `part-link-v1/`, unit и
+production `scripts/browser/part-links.mjs` (в test:browser). Независимое внедрение
+у соседа и переход writer на ST-01/ST-02 требуют отдельного evidence.
+
+### Один проверяемый bolt pair
+
+[parts.bolt-pair/1](docs/labs/BOLT-PAIR.md) — только ISO 4017 M10×40 zinc/zinc_clear.
+Не встраивать alias в общий readPartLink: две native-проекции и dedicated inspector
+намеренно отдельны. При catalog/profile/parser изменениях перепроверять input-bound
+recorded report; `standards:bolt-pair` локален, foreign source только по --peer-dir
+после hash/dependency guards. UI JSON/appearance блокировки и consent не обходить.
+Совпадение пяти размеров/PBR/плотности не доказывает mesh/mass/прочность/parity.

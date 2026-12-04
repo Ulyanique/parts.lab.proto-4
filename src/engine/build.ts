@@ -1,5 +1,9 @@
+import { assignSurface } from "./surface/assign";
+import type { StandardRef, Checked } from "./passport";
+import type { BooleanKernel } from "./boolean/types";
+import { boundedInteger } from "./limits";
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
-import { ev, evNum, evaluate, template, Scope, setTableResolver } from "./expr";
+import { createEvaluator, type Evaluator, type Scope } from "./expr";
 import {
   BBox,
   MeshData,
@@ -13,7 +17,7 @@ import {
   unionBox,
 } from "./mesh";
 import { buildLoops, buildPath } from "./path2d";
-import { csg, csgWarnings, extrude, loft, revolve } from "./solids";
+import { csg, extrude, loft, revolve } from "./solids";
 import { buildThread, ThreadSpec } from "./thread";
 
 /* ------------------------------------------------------------------ */
@@ -27,13 +31,28 @@ export interface Table {
   cols: string[];
   rows: Record<string, any[]>;
 }
+/** Shared material-layer microtexture fields from proto-3; scales are in inverse mm. */
+export interface MaterialMicro {
+  scale: number;
+  bump: number;
+  rough: number;
+  mottle: number;
+  mottleAmp: number;
+  tint?: number;
+}
 export interface MaterialDef {
   name: string;
   color: string;
   metalness: number;
   roughness: number;
   density: number; // кг/м³
-  micro?: "turned" | "fine" | "none";
+  micro?: "turned" | "fine" | "none" | MaterialMicro;
+  /** Process visibility attenuation, 0 = bare, 1 = fully hidden by coating. */
+  cover?: number;
+  iridescence?: number;
+  iridescenceIOR?: number;
+  /** [minimum, maximum] thin-film thickness in nm; missing entries use Three defaults. */
+  iridescenceThickness?: readonly number[];
   clearcoat?: number;
   clearcoatRoughness?: number;
   sheen?: number;
@@ -50,6 +69,9 @@ export interface PartDef {
   category: string;
   name: { ru: string; en: string };
   designations: string[];
+  standards?: StandardRef[];
+  checked?: Checked;
+  notes?: string[];
   description?: string;
   hidden?: boolean;
   tags?: string[];
@@ -105,6 +127,11 @@ export function buildCatalog(raw: {
       const { extends: _e, ...rest } = r;
       out = merge(base, rest);
       out.id = r.id;
+      // A base part's normative passport/verification does not certify its derivative.
+      for (const key of ["standards", "checked", "notes"]) {
+        if (Object.prototype.hasOwnProperty.call(r, key)) out[key] = r[key];
+        else delete out[key];
+      }
     }
     resolved[id] = out as PartDef;
     return resolved[id];
@@ -113,7 +140,6 @@ export function buildCatalog(raw: {
   const tables: Record<string, Table> = {};
   for (const t of raw.tables) tables[t.id] = t;
   const cat: Catalog = { parts: resolved, tables, materials: raw.materials, lists: raw.lists, categories: raw.categories };
-  setTableResolver((n) => tables[n]);
   return cat;
 }
 
@@ -159,6 +185,7 @@ export interface Resolved {
 const fmtNum = (v: number, prec = 3) => String(parseFloat(v.toFixed(prec)));
 
 export function resolve(def: PartDef, cat: Catalog, userValues: Record<string, any>, userSlots: Record<string, string>): Resolved {
+  const { ev, evNum, evaluate, template } = createEvaluator({ tables: cat.tables });
   const scope: Scope = { ...cat.lists };
   const params: ParamInfo[] = [];
   const values: Record<string, any> = {};
@@ -255,11 +282,14 @@ interface Ctx {
   scope: Scope;
   seg: number;
   thread: number;
+  kernel?: BooleanKernel;
+  expr: Evaluator;
 }
 
 const D2R = Math.PI / 180;
 
-function matrixFrom(at: any, rot: any, scale: any, scope: Scope): Matrix4 | null {
+function matrixFrom(at: any, rot: any, scale: any, scope: Scope, expr: Evaluator): Matrix4 | null {
+  const { ev } = expr;
   if (at == null && rot == null && scale == null) return null;
   const t = at != null ? (ev(at, scope) as number[]) : [0, 0, 0];
   const r = rot != null ? (ev(rot, scope) as number[]) : [0, 0, 0];
@@ -274,32 +304,35 @@ function matrixFrom(at: any, rot: any, scale: any, scope: Scope): Matrix4 | null
 }
 
 function evalNode(node: any, c: Ctx): MeshData {
+  const { ev, evNum } = c.expr;
   if (node.if !== undefined && !ev(node.if, c.scope)) return emptyMesh();
   const sc = c.scope;
-  const seg = node.seg ? Math.round(evNum(node.seg, sc)) : c.seg;
+  const seg = node.seg != null ? boundedInteger(evNum(node.seg, sc), "seg", 2048, 3) : c.seg;
   let m: MeshData;
   switch (node.type) {
     case "revolve": {
       const items = typeof node.profile === "string" ? (ev(node.profile, sc) as any[]) : node.profile;
-      m = revolve(buildPath(items, sc, seg, true), seg);
+      m = revolve(buildPath(items, sc, seg, true, c.expr), seg);
       break;
     }
     case "extrude": {
-      const loops = buildLoops(node.shape, sc, seg);
+      const loops = buildLoops(node.shape, sc, seg, c.expr);
       m = extrude(loops, evNum(node.z0, sc, 0), evNum(node.z1, sc), evNum(node.twist, sc, 0));
       break;
     }
     case "loft": {
-      const secs = (node.sections as any[]).map((sec) => ({ z: evNum(sec.z, sc), loops: buildLoops(sec.shape, sc, seg) }));
+      const secs = (node.sections as any[]).map((sec) => ({ z: evNum(sec.z, sc), loops: buildLoops(sec.shape, sc, seg, c.expr) }));
       m = loft(secs);
       break;
     }
     case "thread": {
       const pitch = evNum(node.pitch, sc);
+      if (pitch <= 0) throw new Error("thread.pitch: требуется положительный шаг");
       const z0 = evNum(node.z0, sc),
         z1 = evNum(node.z1, sc);
-      let steps = node.steps ? Math.round(evNum(node.steps, sc)) : c.thread;
+      let steps = node.steps != null ? boundedInteger(evNum(node.steps, sc), "thread.steps", 2048, 3) : c.thread;
       const turns = Math.abs(z1 - z0) / pitch;
+      if (!Number.isFinite(turns) || turns > 1000) throw new Error("thread: лимит 1000 витков");
       if (turns * steps > 5200) steps = Math.max(24, Math.floor(5200 / turns));
       const spec: ThreadSpec = {
         major: evNum(node.major, sc),
@@ -320,7 +353,7 @@ function evalNode(node: any, c: Ctx): MeshData {
     case "intersect": {
       const kids = (node.children as any[]).map((k) => evalNode(k, c));
       let acc = kids[0] ?? emptyMesh();
-      for (let i = 1; i < kids.length; i++) acc = csg(node.type, acc, kids[i]);
+      for (let i = 1; i < kids.length; i++) acc = csg(node.type, acc, kids[i], c.kernel);
       m = acc;
       break;
     }
@@ -331,8 +364,12 @@ function evalNode(node: any, c: Ctx): MeshData {
     case "pattern": {
       const child = evalNode(node.child, c);
       const pieces: MeshData[] = [];
+      const checkSize = (count: number) => {
+        if (count * triCount(child) > 2000000) throw new Error("pattern: лимит 2000000 треугольников");
+      };
       if (node.polar) {
-        const count = Math.round(evNum(node.polar.count, sc));
+        const count = boundedInteger(evNum(node.polar.count, sc), "pattern.polar.count", 512);
+        checkSize(count);
         const total = evNum(node.polar.angle, sc, 360);
         const phase = evNum(node.polar.phase, sc, 0);
         const step = Math.abs(total) >= 360 ? total / count : count > 1 ? total / (count - 1) : 0;
@@ -341,7 +378,8 @@ function evalNode(node: any, c: Ctx): MeshData {
           pieces.push(transformMesh(child, q));
         }
       } else if (node.linear) {
-        const count = Math.round(evNum(node.linear.count, sc));
+        const count = boundedInteger(evNum(node.linear.count, sc), "pattern.linear.count", 512);
+        checkSize(count);
         const st = ev(node.linear.step, sc) as number[];
         for (let i = 0; i < count; i++) pieces.push(transformMesh(child, new Matrix4().makeTranslation(st[0] * i, st[1] * i, st[2] * i)));
       } else throw new Error("pattern: нужен polar или linear");
@@ -351,7 +389,8 @@ function evalNode(node: any, c: Ctx): MeshData {
     default:
       throw new Error("Неизвестный тип узла: " + node.type);
   }
-  const mat = matrixFrom(node.at, node.rot, node.scale, sc);
+  if (node.surface) m = assignSurface(m, node.surface, node.surfaceClip != null ? evNum(node.surfaceClip, sc) : undefined);
+  const mat = matrixFrom(node.at, node.rot, node.scale, sc, c.expr);
   return mat ? transformMesh(m, mat) : m;
 }
 
@@ -371,13 +410,13 @@ export interface BuiltPart {
   bbox: BBox | null;
 }
 
-function buildPartGeometry(def: PartDef, cat: Catalog, r: Resolved, quality: Quality, matOverride?: string): BuiltPart {
+function buildPartGeometry(def: PartDef, cat: Catalog, r: Resolved, { quality, matOverride, kernel }: { quality: Quality; matOverride?: string; kernel?: BooleanKernel }): BuiltPart {
   const q = QUALITY[quality];
-  const ctx: Ctx = { scope: r.scope, seg: q.seg, thread: q.thread };
+  const ctx: Ctx = { scope: r.scope, seg: q.seg, thread: q.thread, kernel, expr: createEvaluator({ tables: cat.tables }) };
   const bodies: BuiltBody[] = [];
   let bbox: BBox | null = null;
   for (const body of def.bodies || []) {
-    if (body.if !== undefined && !ev(body.if, r.scope)) continue;
+    if (body.if !== undefined && !ctx.expr.ev(body.if, r.scope)) continue;
     let mesh: MeshData;
     try {
       mesh = evalNode(body.solid, ctx);
@@ -426,9 +465,11 @@ export function buildEntry(
   values: Record<string, any>,
   slots: Record<string, string>,
   quality: Quality,
+  kernel?: BooleanKernel,
 ): BuildResult {
   const t0 = performance.now();
-  csgWarnings.length = 0;
+  const expr = createEvaluator({ tables: cat.tables });
+  const { ev, evNum } = expr;
   const resolved = resolve(def, cat, values, slots);
   if (resolved.error) throw new Error(resolved.error);
   const instances: Instance[] = [];
@@ -446,15 +487,15 @@ export function buildEntry(
       const ck = comp.ref + "|" + JSON.stringify(pv) + "|" + (matOverride || "");
       let built = cache.get(ck);
       if (!built) {
-        built = buildPartGeometry(pd, cat, cr, quality, matOverride);
+        built = buildPartGeometry(pd, cat, cr, { quality, matOverride, kernel });
         cache.set(ck, built);
       }
-      const base = matrixFrom(comp.at, comp.rot, null, resolved.scope) ?? new Matrix4();
+      const base = matrixFrom(comp.at, comp.rot, null, resolved.scope, expr) ?? new Matrix4();
       const ex = (comp.explode ? ev(comp.explode, resolved.scope) : [0, 0, 0]) as [number, number, number];
       const radial = comp.explode_radial ? evNum(comp.explode_radial, resolved.scope) : 0;
       const gid = comp.id || comp.name;
       if (comp.pattern?.polar) {
-        const count = Math.round(evNum(comp.pattern.polar.count, resolved.scope));
+        const count = boundedInteger(evNum(comp.pattern.polar.count, resolved.scope), "component.pattern.count", 512);
         const phase = evNum(comp.pattern.polar.phase, resolved.scope, 0);
         for (let i = 0; i < count; i++) {
           const rz = new Matrix4().makeRotationZ((phase + (360 * i) / count) * D2R);
@@ -475,7 +516,7 @@ export function buildEntry(
       }
     }
   } else {
-    const built = buildPartGeometry(def, cat, resolved, quality);
+    const built = buildPartGeometry(def, cat, resolved, { quality, kernel });
     instances.push({ key: def.id, group: def.id, name: def.name.ru, partId: def.id, part: built, matrix: new Matrix4(), explode: [0, 0, 0], radial: 0 });
   }
   let bbox: BBox | null = null;
@@ -499,7 +540,7 @@ export function buildEntry(
     mass,
     volume,
     bbox,
-    warnings: [...csgWarnings],
+    warnings: [],
     ms: performance.now() - t0,
     triangles,
   };

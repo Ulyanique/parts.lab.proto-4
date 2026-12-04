@@ -4,6 +4,8 @@
   "category": "bolts",
   "name": { "ru": "Болт с шестигранной головкой, резьба до головки", "en": "Hexagon head screw, full thread" },
   "designations": ["ISO 4017", "DIN 933", "ГОСТ 7805-70"],
+  "standards": [{"code": "ISO 4017", "rel": "осн."}, {"code": "DIN 933", "rel": "≈"}, {"code": "ГОСТ 7805-70", "rel": "≈"}],
+  "notes": ["dw в общей таблице округлён до 0,1 мм; единый класс точности A/B для всех строк не подтверждён. Требуется сверка конкретного издания перед инженерным применением."],
   "description": "Класс точности A. Резьба по ISO 68-1 (профиль 60°, поле допуска 6g), фаска торца 45° до d3, шестигранная головка с фасками 30° и опорной шайбой dw.",
   "table": { "ref": "hex_bolt", "key": "size" },
   "params": {
@@ -46,7 +48,7 @@
       "name": "Головка",
       "material": "main",
       "solid": {
-        "type": "intersect",
+        "type": "intersect", "surface": {"all": "forged", "clip": "trimmed"}, "surfaceClip": "s/2",
         "children": [
           { "type": "extrude", "shape": { "type": "polygon", "n": 6, "af": "s" }, "z0": -1, "z1": "k+1" },
           { "type": "revolve", "profile": [[0, 0], ["dw/2", 0], ["dw/2", "c"], ["Rc", "zb"], ["Rc", "zt"], ["dw/2", "k"], [0, "k"]] }
@@ -57,12 +59,12 @@
       "name": "Стержень (гладкая часть)",
       "material": "main",
       "if": "ls>0.01",
-      "solid": { "type": "revolve", "profile": [[0, 0], ["d/2+rf", 0], { "arc": ["d/2+rf", "-rf", "rf", 90, 180] }, ["d/2", "-ls"], [0, "-ls"]] }
+      "solid": { "type": "revolve", "surface": {"all": "drawn"}, "profile": [[0, 0], ["d/2+rf", 0], { "arc": ["d/2+rf", "-rf", "rf", 90, 180] }, ["d/2", "-ls"], [0, "-ls"]] }
     },
     {
       "name": "Резьба",
       "material": "main",
-      "solid": { "type": "thread", "major": "2*R", "pitch": "P", "z0": "-l", "z1": "-ls", "hand": "hand", "clip": "tclip" }
+      "solid": { "type": "thread", "surface": {"all": "rolled"}, "major": "2*R", "pitch": "P", "z0": "-l", "z1": "-ls", "hand": "hand", "clip": "tclip" }
     }
   ]
 }

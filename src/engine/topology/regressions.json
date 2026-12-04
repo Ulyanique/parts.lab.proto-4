@@ -1,0 +1,15 @@
+[
+  { "id": "iso4017", "values": { "size": "M4" }, "tag": "hex-head-slivers" },
+  { "id": "iso4014", "values": { "size": "M10" }, "tag": "hex-head-slivers" },
+  { "id": "iso4032", "values": { "size": "M3" }, "tag": "collapsed-internal-cap" },
+  { "id": "iso4035", "values": { "size": "M36" }, "tag": "collapsed-internal-cap" },
+  { "id": "iso10511", "values": { "size": "M3" }, "tag": "collapsed-internal-cap" },
+  { "id": "iso4762", "values": { "size": "M2.5" }, "tag": "thread-seam" },
+  { "id": "iso4762", "values": { "size": "M36" }, "tag": "socket-head-slivers" },
+  { "id": "iso7380", "values": { "size": "M5" }, "tag": "button-head-slivers" },
+  { "id": "bearing_dgbb", "values": { "size": "6002" }, "tag": "cage-csg" },
+  { "id": "bearing_dgbb", "values": { "size": "6008" }, "tag": "cage-csg" },
+  { "id": "bearing_thrust", "values": { "size": "51210" }, "tag": "cage-csg" },
+  { "id": "dgbb_cage", "values": {}, "tag": "cage-csg" },
+  { "id": "thrust_cage", "values": {}, "tag": "cage-csg" }
+]
