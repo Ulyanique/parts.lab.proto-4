@@ -18,6 +18,6 @@
     { "expr": "Dw/25.4*32", "label": "Dw в 1/32 дюйма", "unit": "", "prec": 2 }
   ],
   "bodies": [
-    { "name": "Шарик", "material": "main", "solid": { "type": "revolve", "profile": [{ "arc": [0, 0, "Dw/2", -90, 90] }] } }
+    { "name": "Шарик", "material": "main", "solid": { "type": "revolve", "surface": {"all": "polished"}, "profile": [{ "arc": [0, 0, "Dw/2", -90, 90] }] } }
   ]
 }

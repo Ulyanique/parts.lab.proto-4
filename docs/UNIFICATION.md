@@ -244,3 +244,37 @@ local-mm grain и soft studio; Y-up повёрнут в Z-up. Сохранены
 проверяет отсутствие shader console errors, UI recolor без перестройки сетки
 и фактические clearcoat/iridescence extensions скачанного GLB. Нормали торцов
 по-прежнему 0° в трёх качествах. Тесты соседей не запускались; их код не менялся.
+
+
+## Следы обработки и discrete provenance (2026-12-03)
+
+Повторно просмотрены branch pointers proto-1…4. Актуальные первые рабочие ветки:
+proto-1 `arena/2fdef039-parts-lab-proto-1` — `21cf31f914ca9e4fafaa39680e086831cd20f2de`,
+proto-2 `arena/c5ca9585-parts-lab-proto-2` — `13f77ba76997603d0f943855937695646ca08b5a`,
+proto-3 `arena/cbe7fd77-parts-lab-proto-3` — **`796b386c09dda365a45e8f352ba556efccad854e`**,
+proto-4 перед итерацией — `918130e21ba978b36122357489394739ff480657`.
+Default main SHA: proto-1 `5fcae618ef1f795b3e6f10e87a0fa7de20435861`,
+proto-2 `a416590f106155243102c2e1a3381e76b9d3c6b7`,
+proto-3 `b02eabdf5c37716630a0680c7b6679aac9770d2d`,
+proto-4 `240260ac1cbe803cae8fd6c16ab5e479f1b1a370`.
+Это сверка указателей, не полный повторный аудит кода proto-1/2.
+
+На source SHA proto-3 прочитаны process/tags/assign, processLooks/surfaceShader,
+Manifold adapter, materials и surface tests. Перенесены точные process codes 1…12,
+явная разметка классов, visual table, cover и безопасный anisotropy frame.
+Наш MeshData хранит код на треугольник, proto-3 final mesh — на вершину: layout
+различается, прямое копирование массивов недопустимо. JSON surfaceClip — наш явный
+параметр апофемы для существующего CSG-каталога. Материалы/единицы/марки не заменяются.
+
+Практически важное отличие: попытка встроить constant vertex property подход
+proto-3 в наш asOriginal/setTolerance pipeline дала смешанные коды углов на
+копланарном union. Не берём только первый угол: используем faceID, сохраняем
+границы разных процессов, без asOriginal на tagged path. Plain path прежний.
+Это регрессия нашей адаптации, не объявление всех соседних результатов ошибочными.
+
+254 tests / 33 suites, verify, 551 draft и production browser pass; 10 деталей × 3
+качества сохраняют pos/idx/mass/volume/normals при удалении только правил.
+Честные границы: десять целевых деталей (с extends), canonical body-Z mapping,
+нет per-feature frames/точной меридиональной длины/экспортного запекания.
+Источники и формат: [PROCESSES.md](PROCESSES.md). Соседние проекты не менялись;
+новые сообщения в их PR не публиковались (предыдущая публикация запрещена правами).

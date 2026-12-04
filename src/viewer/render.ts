@@ -20,6 +20,7 @@ export function geometryOf(m: MeshData): BufferGeometry {
   geometry.setAttribute("position", new Float32BufferAttribute(r.position, 3));
   geometry.setAttribute("normal", new Float32BufferAttribute(r.normal, 3));
   geometry.setAttribute("uv", new Float32BufferAttribute(r.uv, 2));
+  geometry.setAttribute("surface", new Float32BufferAttribute(r.surface, 1));
   geometry.computeBoundingSphere();
   return geometry;
 }

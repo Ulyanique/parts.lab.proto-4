@@ -36,7 +36,7 @@
       "name": "Внутреннее кольцо",
       "material": "main",
       "solid": {
-        "type": "revolve",
+        "type": "revolve", "surface": {"all": "ground"},
         "profile": [["d/2", 0, "rs"], ["rsh", 0, "rs"], ["rsh", "zc-gw"], { "arc": ["rcg", "zc", "ri", "180+phi", "180-phi"] }, ["rsh", "B", "rs"], ["d/2", "B", "rs"]]
       }
     }

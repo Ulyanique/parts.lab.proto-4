@@ -50,6 +50,7 @@ npm run test:catalog:report # диагностика без падения на 
 CI-шаблон требует ручного переноса из `.github/workflows-updates/` в `.github/workflows/`.
 
 ## Документация
+- [docs/PROCESSES.md](docs/PROCESSES.md) — явная разметка обработки, анизотропия, совместимые коды proto-3 и ограничения направлений.
 - [docs/MATERIALS.md](docs/MATERIALS.md) — покрытия и мягкая студия по proto-3, границы переноса, GLB и проверки.
 - [docs/SHADING.md](docs/SHADING.md) — исправление «веера» бликов на плоских торцах, метрики и регрессии.
 - [docs/PASSPORT.md](docs/PASSPORT.md) — общий паспорт стандартов, миграция, аудит и ограничения.

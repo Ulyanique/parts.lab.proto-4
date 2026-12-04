@@ -41,7 +41,7 @@
       "name": "Наружное кольцо",
       "material": "main",
       "solid": {
-        "type": "revolve",
+        "type": "revolve", "surface": {"all": "ground"},
         "profile": [
           ["D/2", 0, "rs"], ["D/2", "B", "rs"], ["rsh", "B", "rs"],
           ["rsh", "B-gz"], ["rsh+gd", "B-gz"], ["rsh+gd", "B-gz-ts"], ["rsh", "B-gz-ts"],

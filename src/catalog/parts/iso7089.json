@@ -31,7 +31,7 @@
     {
       "name": "Шайба",
       "material": "main",
-      "solid": { "type": "revolve", "profile": [["d1/2", 0, "e"], ["D2/2", 0, "e"], ["D2/2", "th", "e", "ch"], ["d1/2", "th", "e"]] }
+      "solid": { "type": "revolve", "surface": {"all": "sheared", "end": "stamped"}, "profile": [["d1/2", 0, "e"], ["D2/2", 0, "e"], ["D2/2", "th", "e", "ch"], ["d1/2", "th", "e"]] }
     }
   ]
 }

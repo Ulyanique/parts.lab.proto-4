@@ -44,7 +44,7 @@
       "name": "Корпус",
       "material": "main",
       "solid": {
-        "type": "subtract",
+        "type": "subtract", "surface": {"all": "forged", "clip": "trimmed"}, "surfaceClip": "s/2",
         "children": [
           {
             "type": "intersect",
@@ -60,7 +60,7 @@
     {
       "name": "Резьба",
       "material": "main",
-      "solid": { "type": "thread", "internal": true, "major": "d", "pitch": "P", "z0": 0, "z1": "m", "outer": "R", "hand": "hand", "clip": "clip" }
+      "solid": { "type": "thread", "surface": {"all": "tapped"}, "internal": true, "major": "d", "pitch": "P", "z0": 0, "z1": "m", "outer": "R", "hand": "hand", "clip": "clip" }
     }
   ]
 }

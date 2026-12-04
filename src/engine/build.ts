@@ -1,3 +1,4 @@
+import { assignSurface } from "./surface/assign";
 import type { StandardRef, Checked } from "./passport";
 import type { BooleanKernel } from "./boolean/types";
 import { boundedInteger } from "./limits";
@@ -46,6 +47,8 @@ export interface MaterialDef {
   roughness: number;
   density: number; // кг/м³
   micro?: "turned" | "fine" | "none" | MaterialMicro;
+  /** Process visibility attenuation, 0 = bare, 1 = fully hidden by coating. */
+  cover?: number;
   iridescence?: number;
   iridescenceIOR?: number;
   /** [minimum, maximum] thin-film thickness in nm; missing entries use Three defaults. */
@@ -386,6 +389,7 @@ function evalNode(node: any, c: Ctx): MeshData {
     default:
       throw new Error("Неизвестный тип узла: " + node.type);
   }
+  if (node.surface) m = assignSurface(m, node.surface, node.surfaceClip != null ? evNum(node.surfaceClip, sc) : undefined);
   const mat = matrixFrom(node.at, node.rot, node.scale, sc, c.expr);
   return mat ? transformMesh(m, mat) : m;
 }

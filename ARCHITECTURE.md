@@ -107,3 +107,11 @@ src/viewer/       src/export/        (Adapters: Three.js сцена и эксп�
 - `studio.ts` — soft additive PMREM scene в Z-up, per-viewer target ownership сохранено.
 - Процедурное зерно не входит в GLB; унификация — PBR+coating subset, не весь process renderer.
   Источники, ограничения, тесты: [docs/MATERIALS.md](docs/MATERIALS.md).
+
+
+## Процессы поверхностей (следующий этап)
+- `engine/surface/process.ts` — стабильные коды proto-3; `assign.ts` — явные local-normal rules без догадок «revolve = turned».
+- `MeshData.surface` — optional Uint8 на треугольник; render `surface` — Float32 на угол. Compact/filter/merge/transform/Worker переносят метки явно.
+- `boolean/surfaceMesh.ts` — discrete faceID provenance; tagged path не вызывает asOriginal, plain path прежний. Отличие от vertex-property подхода proto-3 объяснено регрессией копланарного union.
+- `finish/processLooks.ts` — visual table, cover ослабляет process layer. Viewport anisotropy branch не экспортируется как глобальная anisotropy=1.
+- Поддерживаемый mapping направлений — каноническая ось Z тела, не feature-local frames произвольных вложенных инструментов. Источник, layout и ограничения: [docs/PROCESSES.md](docs/PROCESSES.md).

@@ -6,6 +6,7 @@ import { makeMaterial } from "../materials";
 import { physicalMaterial } from "../finish/physicalMaterial";
 import { applyFinishShader, FINISH_SHADER_KEY, finishUniforms, patchFinishShader } from "../finish/surfaceShader";
 import { MaterialLib } from "../resources/MaterialLib";
+import { PROCESS_LOOKS, PROCESS_SLOTS, processTable } from "../finish/processLooks";
 import { buildStudio, STUDIO_DOME } from "../studio";
 import { disposeObjectResources } from "../resources/dispose";
 
@@ -62,11 +63,12 @@ describe("portable coating layer", () => {
     released.forEach((f) => expect(f).toHaveBeenCalledTimes(1));
   });
 
-  it.each(["fine", "turned", "none", undefined] as const)("does not patch legacy %s", (micro) => {
+  it.each(["fine", "turned", "none", undefined] as const)("supports process shader with legacy %s", (micro) => {
     const material = physicalMaterial({ ...zinc, micro });
-    const callback = material.onBeforeCompile;
     applyFinishShader(material, { ...zinc, micro });
-    expect(material.onBeforeCompile).toBe(callback);
+    expect(material.customProgramCacheKey()).toBe(FINISH_SHADER_KEY);
+    expect(finishUniforms({ ...zinc, micro }).uMicro.value.toArray()).toEqual([0, 0, 0, 0]);
+    expect(compile(material).vertexShader).toContain("vSurf = surface;");
     material.dispose();
   });
 
@@ -89,6 +91,44 @@ describe("portable coating layer", () => {
     const defaults = physicalMaterial({ ...zinc, iridescenceThickness: [] });
     expect([defaults.iridescenceThicknessMinimum, defaults.iridescenceThicknessMaximum]).toEqual([100, 400]);
     m.dispose(); defaults.dispose();
+  });
+});
+
+describe("explicit process shading", () => {
+  it("uses stable face attributes and a UV-independent anisotropy frame", () => {
+    const out = patchFinishShader(shader().vertexShader, shader().fragmentShader);
+    expect(out.vertex).toContain("attribute float surface;");
+    expect(out.vertex).toContain("vSurf = surface;");
+    expect(out.fragment).toContain("vec2 anisotropyV = vec2(sAniso, 0.0)");
+    expect(out.fragment).toContain("dot(sC, sC) < 1e-8");
+    expect(out.fragment).not.toContain("tbn[ 0 ] * anisotropyV.x");
+    expect(out.fragment).not.toContain("vUv.y"); // legacy UV is box-projected here
+    expect(out.fragment).toContain("1.0 - 0.8 * sEnd");
+  });
+
+  it("keeps code zero neutral and all twelve look slots finite", () => {
+    const table = processTable();
+    expect(table.a).toHaveLength(PROCESS_SLOTS);
+    expect(table.b).toHaveLength(PROCESS_SLOTS);
+    expect(table.a[0]).toEqual([0, 0, 0, 0]);
+    expect(table.b[0]).toEqual([0, 1, 0, 0]);
+    for (const row of [...table.a, ...table.b]) expect(row.every(Number.isFinite)).toBe(true);
+    for (const look of Object.values(PROCESS_LOOKS)) {
+      if (look.across === "circumference") expect(look.aniso).toBeLessThanOrEqual(0.12);
+    }
+  });
+
+  it("attenuates processes without changing the independent coating layer", () => {
+    const bare = finishUniforms({ ...zinc, cover: 0 }), hidden = finishUniforms({ ...zinc, cover: 1 });
+    expect(bare.uMicro.value).toEqual(hidden.uMicro.value);
+    expect(bare.uMicro2.value.z).toBe(0);
+    expect(hidden.uMicro2.value.z).toBe(1);
+    expect(bare.uProcA.value).not.toBe(hidden.uProcA.value);
+    expect(bare.uProcA.value).toEqual(hidden.uProcA.value);
+    const view = makeMaterial("test", zinc), portable = physicalMaterial(zinc);
+    expect(view.anisotropy).toBe(1); // shader branch enable, not actual per-face strength
+    expect(portable.anisotropy).toBe(0); // must never export fake global anisotropy=1
+    view.dispose(); portable.dispose();
   });
 });
 

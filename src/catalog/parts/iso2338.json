@@ -21,6 +21,6 @@
     { "k": "l", "label": "l — длина", "unit": "мм" }
   ],
   "bodies": [
-    { "name": "Штифт", "material": "main", "solid": { "type": "revolve", "profile": [[0, 0], ["d/2", 0, 0, "c"], ["d/2", "l", 0, "c"], [0, "l"]] } }
+    { "name": "Штифт", "material": "main", "solid": { "type": "revolve", "surface": {"all": "turned", "side": "ground"}, "profile": [[0, 0], ["d/2", 0, 0, "c"], ["d/2", "l", 0, "c"], [0, "l"]] } }
   ]
 }

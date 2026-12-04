@@ -9,6 +9,7 @@ import type { MeshData } from "../mesh";
 export function compactMesh(mesh: MeshData, tolerance: number): MeshData {
   if (!(tolerance > 0) || !Number.isFinite(tolerance)) throw new Error("compactMesh: invalid tolerance");
   if (mesh.pos.length % 3 || mesh.idx.length % 3 || mesh.idx.some((i) => i >= mesh.pos.length / 3)) throw new Error("compactMesh: invalid buffers");
+  if (mesh.surface && mesh.surface.length !== mesh.idx.length / 3) throw new Error("surface: triangle count mismatch");
   const positions: number[] = [];
   const remap = new Uint32Array(mesh.pos.length / 3);
   const buckets = new Map<string, number[]>();
@@ -37,9 +38,13 @@ export function compactMesh(mesh: MeshData, tolerance: number): MeshData {
     remap[i] = found;
   }
   const triangles: number[] = [];
+  const surface: number[] = [];
   for (let i = 0; i < mesh.idx.length; i += 3) {
     const [a, b, c] = [remap[mesh.idx[i]], remap[mesh.idx[i + 1]], remap[mesh.idx[i + 2]]];
-    if (a !== b && b !== c && a !== c) triangles.push(a, b, c);
+    if (a !== b && b !== c && a !== c) {
+      triangles.push(a, b, c);
+      if (mesh.surface) surface.push(mesh.surface[i / 3]);
+    }
   }
-  return { pos: Float64Array.from(positions), idx: Uint32Array.from(triangles) };
+  return { pos: Float64Array.from(positions), idx: Uint32Array.from(triangles), ...(mesh.surface ? { surface: Uint8Array.from(surface) } : {}) };
 }

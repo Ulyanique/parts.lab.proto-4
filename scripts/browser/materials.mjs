@@ -28,7 +28,7 @@ export async function runMaterialChecks(browser, baseUrl) {
         }, { id, material });
         assert.equal(report.uuid, uuid, "recolor must reuse geometry");
         assert.equal(report.applied, material);
-        assert.equal(report.shader, "parts-material-finish-v1");
+        assert.equal(report.shader, "parts-material-process-v2");
         reports.push(report);
         await page.locator(".viewport").screenshot({ path: `out/browser-material-${id}-${material}.png` });
       }

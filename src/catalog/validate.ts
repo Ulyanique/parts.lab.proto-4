@@ -1,3 +1,4 @@
+import { SURFACE_PROCESSES } from "../engine/surface/process";
 import Ajv from "ajv";
 import { migrateLegacyPassport, passportErrors } from "./passport";
 import type { Catalog, PartDef } from "../engine/build";
@@ -80,6 +81,8 @@ const schema = {
       type: "object", required: ["type"],
       properties: {
         type: { enum: ["revolve", "extrude", "loft", "thread", "union", "subtract", "intersect", "merge", "pattern"] },
+        surface: { type: "object", additionalProperties: false, properties: Object.fromEntries(["all", "end", "side", "chamfer", "clip"].map((key) => [key, { enum: [...SURFACE_PROCESSES] }])) },
+        surfaceClip: { type: ["number", "string"] },
         children: { type: "array", minItems: 1, items: { $ref: "#/$defs/solid" } },
         child: { $ref: "#/$defs/solid" },
         profile: { type: ["string", "array"] }, shape: { type: ["object", "array", "string"] },

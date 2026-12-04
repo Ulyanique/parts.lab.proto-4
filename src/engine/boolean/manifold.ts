@@ -1,3 +1,4 @@
+import { taggedInput, untagOutput } from "./surfaceMesh";
 import Module, { type Manifold, type ManifoldToplevel } from "manifold-3d";
 import { auditMesh } from "../topology/audit";
 import { compactMesh } from "../topology/compact";
@@ -30,9 +31,10 @@ class ManifoldKernel implements BooleanKernel {
     const owned: Manifold[] = [];
     try {
       // Convert inside try: conversion of operand N may fail after previous allocations.
+      const withTags = [a, ...bs].some((mesh) => mesh.surface !== undefined);
       const operands = [a, ...bs].map((mesh, i) => {
         try {
-          const input = new this.wasm.Mesh({
+          const input = withTags ? taggedInput(this.wasm, mesh) : new this.wasm.Mesh({
             numProp: 3, vertProperties: Float32Array.from(mesh.pos), triVerts: Uint32Array.from(mesh.idx),
           });
           const solid = new this.wasm.Manifold(input);
@@ -56,12 +58,12 @@ class ManifoldKernel implements BooleanKernel {
       const scale = Math.max(1, ...bounds.min.map(Math.abs), ...bounds.max.map(Math.abs));
       const tolerance = scale * FLOAT32_RELATIVE_TOLERANCE;
       if (tolerance > MAX_BOOLEAN_TOLERANCE_MM) throw new Error("CSG: Float32 precision budget exceeded; recenter or reduce the model scale");
-      result = result.asOriginal();
-      owned.push(result);
+      // asOriginal() resets face provenance; use it only for the legacy plain path.
+      if (!withTags) { result = result.asOriginal(); owned.push(result); }
       result = result.setTolerance(tolerance);
       owned.push(result);
       const mesh = result.getMesh();
-      const output = compactMesh({ pos: Float64Array.from(mesh.vertProperties), idx: Uint32Array.from(mesh.triVerts) }, tolerance);
+      const output = compactMesh(untagOutput(mesh, withTags), tolerance);
       const audit = auditMesh(output.pos, output.idx);
       if (!audit.triangles || audit.invalid || audit.openEdges || audit.nonManifoldEdges || audit.inconsistentWindingEdges || audit.degenerate || audit.duplicateTriangles) {
         throw new Error(`CSG ${op}: invalid result ${JSON.stringify(audit)}`);

@@ -5,6 +5,8 @@ import { Matrix4 } from "three";
 export interface MeshData {
   pos: Float64Array;
   idx: Uint32Array;
+  /** Optional process code per indexed TRIANGLE, not per vertex (codes shared with proto-3). */
+  surface?: Uint8Array;
 }
 
 export class MeshBuilder {
@@ -68,7 +70,7 @@ export function flipMesh(m: MeshData): MeshData {
     idx[i + 1] = m.idx[i + 2];
     idx[i + 2] = m.idx[i + 1];
   }
-  return { pos: m.pos, idx };
+  return { ...m, idx };
 }
 
 /** Гарантирует внешние нормали (положительный объём) */
@@ -85,16 +87,21 @@ export function mergeMeshes(list: MeshData[]): MeshData {
   }
   const pos = new Float64Array(np);
   const idx = new Uint32Array(ni);
+  const surface = list.some((m) => m.surface) ? new Uint8Array(ni / 3) : undefined;
   let po = 0,
     io = 0;
   for (const m of list) {
     const base = po / 3;
+    if (m.surface) {
+      if (m.surface.length !== m.idx.length / 3) throw new Error("surface: triangle count mismatch");
+      surface!.set(m.surface, io / 3);
+    }
     pos.set(m.pos, po);
     for (let i = 0; i < m.idx.length; i++) idx[io + i] = m.idx[i] + base;
     po += m.pos.length;
     io += m.idx.length;
   }
-  return { pos, idx };
+  return { pos, idx, ...(surface ? { surface } : {}) };
 }
 
 export function transformMesh(m: MeshData, mat: Matrix4): MeshData {
@@ -108,7 +115,7 @@ export function transformMesh(m: MeshData, mat: Matrix4): MeshData {
     pos[i + 1] = e[1] * x + e[5] * y + e[9] * z + e[13];
     pos[i + 2] = e[2] * x + e[6] * y + e[10] * z + e[14];
   }
-  const out = { pos, idx: m.idx };
+  const out = { ...m, pos };
   return mat.determinant() < 0 ? flipMesh(out) : out;
 }
 
@@ -169,12 +176,15 @@ export interface RenderData {
   position: Float32Array;
   normal: Float32Array;
   uv: Float32Array;
+  /** Non-indexed render codes; identical at all three corners. */
+  surface: Float32Array;
 }
 
 /** Keep 30° machined chamfers separate from planar caps (same default as proto-3). */
 export const DEFAULT_CREASE_DEG = 28;
 
 export function toRenderData(m: MeshData, creaseDeg = DEFAULT_CREASE_DEG, uvScale = 0.12): RenderData {
+  if (m.surface && m.surface.length !== m.idx.length / 3) throw new Error("surface: triangle count mismatch");
   const P = m.pos;
   const I = m.idx;
   const nv = P.length / 3;
@@ -238,6 +248,7 @@ export function toRenderData(m: MeshData, creaseDeg = DEFAULT_CREASE_DEG, uvScal
   const position = new Float32Array(nOut * 9);
   const normal = new Float32Array(nOut * 9);
   const uv = new Float32Array(nOut * 6);
+  const surface = new Float32Array(nOut * 3);
 
   let o = 0;
   for (const t of valid) {
@@ -250,6 +261,7 @@ export function toRenderData(m: MeshData, creaseDeg = DEFAULT_CREASE_DEG, uvScal
       az = Math.abs(fz);
     const mode = az >= ax && az >= ay ? 0 : ay >= ax ? 1 : 2;
     for (let k = 0; k < 3; k++) {
+      surface[o * 3 + k] = m.surface?.[t] ?? 0;
       const vi = I[3 * t + k];
       const w = weld[vi];
       let sx = 0,
@@ -291,7 +303,7 @@ export function toRenderData(m: MeshData, creaseDeg = DEFAULT_CREASE_DEG, uvScal
     }
     o++;
   }
-  return { position, normal, uv };
+  return { position, normal, uv, surface };
 }
 
 /** @deprecated Use topology/audit.ts; counts are unique undirected edges. */

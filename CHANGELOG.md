@@ -5,6 +5,8 @@
 ## [Unreleased]
 
 ### Added
+- Явные surface process rules для десяти деталей с учётом extends; общие с proto-3 коды 0…12, per-triangle metadata через Worker/merge/CSG и независимый процессный shader поверх покрытия.
+- 24 surface-регрессии и 3 shader process checks; production GPU-проверка 12 процессов, cover attenuation и семи изделий (`docs/PROCESSES.md`).
 - Процедурный слой покрытий и мягкая Z-up студия по proto-3 `76e188d`: зерно в мм, фильтрация по масштабу, тонкая плёнка жёлтого цинка. Без имитации технологических процессов на всех гранях.
 - 31 material/studio regression, GPU-проверки всех 21 материалов (highlight/clipping), UI recolor и реального GLB. Область переноса: `docs/MATERIALS.md`.
 - 20 регрессий shading (M3/M10/M30, три качества), production GPU normal checks и close-up скриншоты болта/гайки.

@@ -95,3 +95,24 @@ console errors компиляции WebGL, а не только pageerror. Об�
 В Three r187 используйте ThicknessMinimum/Maximum вместо deprecated ThicknessRange.
 31 новая регрессия + GPU compile 21×base/highlight×clipping и реальный GLB download;
 полная область/ограничения: [MATERIALS.md](MATERIALS.md). Соседние проекты не менялись.
+
+
+## Дополнение: дискретные process tags после CSG (не опубликовано)
+
+При переносе process layer proto-3 `796b386c…` проверили не только код первого
+угла результата, но и равенство всех трёх. В комбинации constant vertex property
+с нашим asOriginal/setTolerance на union двух перекрывающихся копланарных кубов
+с разными процессами получили mixed codes. Не утверждаем, что это ошибка всех
+путей proto-3: соседние тесты здесь не запускались. Но такой перенос в proto-4
+нельзя принимать по одному первому углу.
+
+Наш вариант: discrete faceID = process code, сохранение границ кодов и отказ от
+asOriginal на tagged path; plain path прежний. Цена — возможные дополнительные
+рёбра на границе разных процессов. Регрессии subtract/intersect/union, nested bore,
+mixed tagged/plain и независимая topology проверка: `engine/__tests__/surface.test.ts`.
+
+Коды 1…12 совпадают с proto-3; наш indexed массив per-triangle, не per-vertex.
+Рекомендуем переносить **контракт кодов + инвариант трёх углов**, а не слепо layout.
+Направления shader пока body-Z; для повёрнутых вложенных инструментов нужны явные
+локальные frames. Полный scope и источник: [PROCESSES.md](PROCESSES.md).
+Готово для ручного обмена; комментарий соседям не опубликован.

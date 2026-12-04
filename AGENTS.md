@@ -184,3 +184,10 @@ npm run test:catalog   # прогон всех деталей и таблиц к
 - Геометрия/плотности/ID сохранены; process tags/trace-точение/анизотропия не имитируются. Марки сплавов не заменять по сходству цветов.
 - `viewer/finish/physicalMaterial.ts` общий для viewport/GLB; зерно/custom GLSL в GLB не входит. `MaterialLib` прикрепляет shader hook к highlight clone повторно.
 - 227 tests / 32 suites, verify/production browser и 551 draft pass. Browser ловит shader console errors и компилирует 21×base/highlight×clipping. Не объявлять это физической калибровкой или полным parity.
+
+
+### Процессный слой поверхностей (2026-12-03)
+- Коды 1…12 byte-for-byte по порядку proto-3 `796b386c…`; MeshData.surface у нас per-triangle, render surface per-corner. Layout соседнего final mesh не копировать напрямую.
+- surface rules задаются явно; никаких автоматических «revolve → turned». Десять целевых деталей, с extends; геометрия/числа прежние, назначения — визуальные предположения.
+- В tagged CSG используются faceID без asOriginal. Vertex-property адаптация со считыванием первого угла скрывала mixed codes на копланарном union. Регрессия и границы: `docs/PROCESSES.md`.
+- 254 tests / 33 suites, 551 draft и production browser pass. Точная геометрическая идентичность 10×3; 12 GPU process codes/cover attenuation. Нет полного каталожного parity, feature-local frames и запекания process shader в GLB.
