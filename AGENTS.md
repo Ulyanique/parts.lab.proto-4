@@ -154,3 +154,10 @@ npm run test:catalog   # прогон всех деталей и таблиц к
 - Таблицы выражений передавайте явно через `ExpressionContext` / `createEvaluator`; не возвращать module-global resolver и не захватывать каталог в общем compile-кэше. Scope результата остаётся data-only для Worker.
 - Обратная рекомендация proto-3: `PMREMGenerator.fromScene` возвращает render target, нужно сохранить/освободить весь target, а временные studio geometry/materials и генератор — очистить в `finally`.
 - 154 теста / 28 наборов; 551 draft без ошибок; production Chromium: plateau девяти перестроений (3 geometry / 6 texture), два viewer, dispose/remount и однократное освобождение. Это не байтовый VRAM-аудит всех GPU.
+
+
+### Responsive UI (2026-12-03, продолжение PR #2)
+- Breakpoint 1024 px и контракт Drawer согласованы с proto-3 (`fd2e7d61…`); SHA/файлы сверки — в `docs/UNIFICATION.md`.
+- `ui/layout/Modal` использует native dialog + явный Tab-wrap, Escape/backdrop и возврат фокуса. Рекомендуется перенести focus handling в Drawer proto-3; не смешивать mobile open state с desktop preferences.
+- Touch-цели >=44 px, wrapping toolbar, safe-area/dvh, aspect-aware camera framing; viewport не remount при resize.
+- 157 tests / 29 suites + production responsive Chromium: 320/390/768/1024/1440/2560 px, 844×390 landscape, dialog/keyboard, touch rotation/pinch, JSON, mobile STL. Снимки `out/browser-mobile*.png` просмотрены; физические устройства/Safari не проверены.

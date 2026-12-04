@@ -58,6 +58,7 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
+      if (e.defaultPrevented || (e.target instanceof Element && e.target.closest("dialog[open]"))) return;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
       const k = e.key.toLowerCase();
       if (k === "1" || k === "r") stage.current?.setView("iso");
@@ -77,15 +78,15 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
   const set = (p: Partial<StageOptions>) => onOpts({ ...opts, ...p });
 
   return (
-    <div className="relative h-full min-h-0 min-w-0 overflow-hidden" style={{ background: "radial-gradient(ellipse at 50% 38%, #f4f5f7 0%, #dcdee2 52%, #c2c5cb 100%)" }}>
+    <div className="viewport relative h-full min-h-0 min-w-0 overflow-hidden" style={{ background: "radial-gradient(ellipse at 50% 38%, #f4f5f7 0%, #dcdee2 52%, #c2c5cb 100%)" }}>
       <div ref={host} className="absolute inset-0" />
 
-      <div className="pointer-events-none absolute left-4 top-3 max-w-[70%]">
+      <div className="viewport-heading pointer-events-none absolute left-4 top-3 max-w-[70%]">
         <div className="mono text-[13px] font-semibold text-zinc-900">{designation}</div>
         <div className="text-[11px] text-zinc-600">{title}</div>
       </div>
 
-      <div className="pointer-events-none absolute right-4 top-3 text-right text-[10px] leading-4 text-zinc-500">
+      <div className="viewport-stats pointer-events-none absolute right-4 top-3 text-right text-[10px] leading-4 text-zinc-500">
         {busy ? (
           <div className="flex items-center justify-end gap-2 uppercase tracking-[0.16em] text-zinc-800">
             <span className="inline-block h-1.5 w-1.5 animate-pulse bg-zinc-900" /> генерация
@@ -103,10 +104,11 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
             {result.warnings.length > 1 ? ` (+${result.warnings.length - 1})` : ""}
           </div>
         )}
-        <div>ЛКМ — вращение · ПКМ — сдвиг · колесо — масштаб · 1–4 / O / B / W / X</div>
+        <div className="pointer-fine-hint">ЛКМ — вращение · ПКМ — сдвиг · колесо — масштаб · 1–4 / O / B / W / X</div>
+        <div className="pointer-coarse-hint">Один палец — вращение · два — масштаб и сдвиг</div>
       </div>
       {stale && (
-        <div role="status" className="pointer-events-none absolute bottom-14 left-3 border border-amber-600 bg-amber-50 px-2 py-1 text-[11px] text-amber-900">
+        <div role="status" className="viewport-status pointer-events-none absolute bottom-14 left-3 border border-amber-600 bg-amber-50 px-2 py-1 text-[11px] text-amber-900">
           Показана предыдущая модель. Экспорт недоступен до успешного построения.
         </div>
       )}

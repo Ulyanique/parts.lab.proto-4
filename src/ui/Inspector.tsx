@@ -80,7 +80,7 @@ export default function Inspector({
   ];
 
   return (
-    <aside className="flex h-full min-h-0 flex-col border-l border-[var(--line)] bg-white">
+    <aside aria-label="Параметры и экспорт" className="inspector-panel flex h-full min-h-0 flex-col border-l border-[var(--line)] bg-white">
       {/* паспорт */}
       <div className="border-b border-[var(--line)] p-3">
         <div className="mb-1 flex items-center justify-between gap-2">
@@ -160,7 +160,7 @@ export default function Inspector({
                 {resolved.slots.map((s) => (
                   <div key={s.key} className="grid grid-cols-[104px_1fr] items-center gap-2 py-1.5">
                     <label className="text-[11px] leading-[14px] text-zinc-600">{s.label}</label>
-                    <select className="h-7 w-full border border-[var(--line)] bg-white px-1.5 text-[12px]" value={s.value} onChange={(e) => onSlot(s.key, e.target.value)}>
+                    <select aria-label={s.label} className="h-7 w-full border border-[var(--line)] bg-white px-1.5 text-[12px]" value={s.value} onChange={(e) => onSlot(s.key, e.target.value)}>
                       {s.options.map((o) => (
                         <option key={o} value={o}>
                           {cat.materials[o]?.name ?? o}

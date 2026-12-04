@@ -5,6 +5,8 @@
 ## [Unreleased]
 
 ### Added
+- Адаптивные Drawer-панели по подходу proto-3, общий native Modal с focus/Tab/Escape/backdrop.
+- Production Chromium responsive-сценарий 320–2560 px, landscape, touch rotation/pinch и mobile STL.
 - Регрессии изоляции каталогов и владения ресурсами; браузерные GPU plateau / Stage teardown/remount.
 - Сверка proto-1…4 с зафиксированными SHA и планом совместимости (`docs/UNIFICATION.md`).
 - Переносимые fixtures топологии, межкачественные регрессии и отчёт `parts.lab.geometry-report/v1`.
@@ -14,6 +16,9 @@
 - Документированные ограничения и текущий долг геометрии в `docs/RELIABILITY.md`.
 
 ### Fixed
+- Узкие экраны больше не сжимаются фиксированными колонками; toolbar переносится, touch-цели от 44 px.
+- Портретное кадрирование и resize учитывают меньшую сторону viewport, без пересоздания renderer.
+- Favorites доступны без hover; desktop preferences не сбрасываются мобильными панелями.
 - Удалён глобальный tableResolver: явный ExpressionContext не даёт каталогам влиять друг на друга.
 - GPU-геометрия освобождается при смене модели; recolor сохраняет общие сетки, разные viewer изолированы.
 - Явный lifecycle материалов/текстур, PMREM target/студии, теней и статической сцены; идемпотентный teardown.

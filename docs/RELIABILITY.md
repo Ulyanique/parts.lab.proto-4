@@ -105,7 +105,37 @@ npm run test:catalog -- --quality=all --regressions --tolerance-sweep --json=out
 Дополнительно проверяются CSG крепежа/подшипников в настоящем Worker и построение
 без Worker, GPU plateau и teardown/remount Stage. Используется `@sparticuz/chromium`; на Linux также распаковываются его комплектные
 библиотеки. Для браузера нужны место в `/tmp` и среда, совместимая с бинарником Chromium.
-Тест не является проверкой мобильной адаптивности или отсутствия z-fighting.
+Добавлен отдельный responsive-сценарий (см. ниже). Это не проверка отсутствия z-fighting.
+
+## Адаптивность и touch: границы проверки
+
+- От **1024 CSS px** — прежние desktop-колонки; ниже — только viewport и модальные
+  выдвижные панели. Mobile open state не перезаписывает desktop preferences.
+- Общий `ui/layout/Modal` использует native `dialog.showModal()` (inert-фон и возврат
+  фокуса), циклический Tab/Shift+Tab, Escape и закрытие по фону. Справка использует
+  тот же модуль. Глобальные 3D-shortcuts не срабатывают внутри открытого dialog.
+- На узких экранах и при coarse pointer интерактивные цели имеют размер от **44 px**;
+  избранное видно без hover. Поля имеют доступные имена. Инструменты переносятся,
+  в коротком landscape inspector прокручивается целиком, включая экспорт.
+- `cameraFit.ts` вписывает модель по меньшей стороне viewport; resize масштабирует
+  framing с сохранением относительного пользовательского zoom и без пересоздания Stage.
+- `100dvh` и safe-area padding применяются к каркасу/панелям. На compact/coarse SVG-оси
+  скрыты; доступные виды остаются в toolbar, крупные range/thumb — для срезов/разнесения.
+
+`npm run test:browser` теперь включает `scripts/browser/responsive.mjs`:
+**320×568, 390×844, 768×1024, 1024×768, 1440×1000, 2560×1080**, дополнительно
+**844×390** landscape. Проверяются границы page/header/dialog/toolbar, touch-цели,
+фокус и возврат к opener, Escape/backdrop, `/` + Enter, JSON editor, изменение размера
+шайбы и скачивание STL, сохранение desktop preferences, смена breakpoint без
+пересоздания renderer, реальное dispatch touch-событий OrbitControls (rotation/pinch),
+и проекция bounding box целиком внутри portrait ISO. Скриншоты production Chromium:
+`out/browser-mobile.png`, `out/browser-mobile-inspector.png` — визуально просмотрены.
+
+Это **эмуляция Chromium**, не испытание физических телефонов, Safari/Firefox,
+виртуальной клавиатуры, всех zoom/text-scale и всех размеров/каталожных деталей.
+Safe-area CSS добавлен, но реальные вырезы/динамические browser chrome не измерены.
+Не заявляется полный WCAG-аудит или абсолютная поддержка всех устройств.
+Полный geometry sweep в этой UI-итерации не повторялся; движок геометрии не менялся.
 
 ## Геометрия: результат и причины
 
@@ -115,8 +145,8 @@ npm run test:catalog -- --quality=all --regressions --tolerance-sweep --json=out
 - первичный аудит включает открытые/неманифолдные рёбра, несогласованную ориентацию,
   точные нулевые площади, дубликаты треугольников и некорректные буферы;
 - `npm run test:catalog` возвращает **0**, критерии не ослаблены;
-- 154 unit/integration-теста в 28 наборах, включая fixtures топологии, изоляцию
-  контекстов и владение ресурсами viewer.
+- 157 unit/integration-тестов в 29 наборах, включая fixtures топологии, изоляцию
+  контекстов, владение ресурсами viewer и aspect-aware кадрирование.
 
 Причины и исправления:
 1. `three-bvh-csg` + ограниченное залечивание T-стыков заменены явным Manifold-ядром

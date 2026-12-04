@@ -132,3 +132,31 @@ production Chromium — девять перестроений на одном re
 и однократный dispose геометрии, текстуры, PMREM target и shadow target.
 Счётчики — наблюдение Three.js в конкретном тесте, не измерение байтов VRAM и не
 доказательство отсутствия любых утечек на всех GPU/браузерах.
+
+
+## Дополнительная сверка: адаптивность (2026-12-03)
+
+Сверены списки веток proto-1…3. От предыдущего snapshot обновились
+`proto-1/arena/4249e1fa-parts-lab-proto-1` →
+`cceb9de8fd1668d0620d2497af676b2a96eccb3f` и
+`proto-3/arena/cbe7fd77-parts-lab-proto-3` →
+`fd2e7d61bcf4f04819a8d52d4704289e9959dd6c`.
+Proto-2 рабочая `arena/95313f0c-parts-lab-proto-2` осталась на `dc7eeb00…`.
+
+Прочитаны `proto-3/src/app/ui/layout/Drawer.tsx`, `src/app/App.tsx`, `src/index.css`:
+взяты общий breakpoint **1024 px**, семантика `side/open/title/onClose`, desktop columns /
+compact overlay, безопасные отступы, Escape и backdrop. Цветовая тема и store proto-3
+не переносились. В proto-4 состояние mobile panel отделено от сохранённых desktop flags,
+а overlay реализован native modal `dialog` с inert-фоном, возвратом фокуса и циклическим
+Tab/Shift+Tab (это рекомендация обратного переноса в проверенный Drawer proto-3).
+`proto-1/src/index.css` просмотрен на указанном SHA; готовое drawer-решение оттуда
+не переносилось. Просмотр списков веток не означает аудит всего кода каждого проекта.
+
+Дополнительно в proto-4: перенос toolbar, touch-цели >=44 px для compact/coarse,
+избранное без hover, общий Modal для справки/панелей, aspect-aware камера в portrait,
+сохранение renderer при resize. Реализация разделена на `ui/layout/*` и чистый
+`viewer/cameraFit.ts`; переносимые критерии находятся в `scripts/browser/responsive.mjs`.
+Варианты 320/390/768/1024/1440/2560 px и короткий landscape проверены production Chromium;
+один палец вращает камеру, pinch двумя масштабирует, mobile STL скачивается.
+Это не сертификация всех реальных touch-устройств/браузеров, см. RELIABILITY.md.
+Другие репозитории не изменялись.

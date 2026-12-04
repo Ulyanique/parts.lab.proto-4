@@ -18,7 +18,7 @@ const VIEWS: [ViewPreset, string][] = [
 
 export default function ViewportToolbar({ isAssembly, opts, onView, onOpts, onSnapshot, canSnapshot }: Props) {
   return (
-    <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-px border border-[var(--line)] bg-white/90 p-1 backdrop-blur">
+    <div role="toolbar" aria-label="Инструменты 3D" className="viewport-toolbar flex flex-wrap justify-center items-center gap-1 border border-[var(--line)] bg-white/90 p-1 backdrop-blur">
       {VIEWS.map(([v, label]) => (
         <button key={v} className="btn !h-6 !border-transparent" onClick={() => onView(v)}>
           {label}
@@ -60,6 +60,7 @@ export default function ViewportToolbar({ isAssembly, opts, onView, onOpts, onSn
           ))}
           <input
             type="range"
+            aria-label="Положение разреза"
             min={-1}
             max={1}
             step={0.01}
@@ -75,6 +76,7 @@ export default function ViewportToolbar({ isAssembly, opts, onView, onOpts, onSn
           <span className="label px-1">разнесение</span>
           <input
             type="range"
+            aria-label="Разнесение сборки"
             min={0}
             max={1}
             step={0.01}

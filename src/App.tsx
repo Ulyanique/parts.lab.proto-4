@@ -11,6 +11,8 @@ import Sidebar from "./ui/Sidebar";
 import Viewport from "./ui/Viewport";
 import Inspector from "./ui/Inspector";
 import { cn } from "./utils/cn";
+import Drawer from "./ui/layout/Drawer";
+import { COMPACT_LAYOUT, useMediaQuery } from "./ui/layout/useMediaQuery";
 import { buildShareUrl, readUrlState } from "./utils/urlState";
 import { Lang, loadPrefs, savePrefs } from "./utils/storage";
 
@@ -36,6 +38,11 @@ export default function App() {
   const [lang, setLang] = useState<Lang>(initialPrefs.lang);
   const [favorites, setFavorites] = useState<Set<string>>(() => new Set(initialPrefs.favorites));
   const [showHelp, setShowHelp] = useState(false);
+  const compact = useMediaQuery(COMPACT_LAYOUT);
+  const [mobilePanel, setMobilePanel] = useState<"catalog" | "inspector" | null>(null);
+  useEffect(() => setMobilePanel(null), [compact]);
+  const leftOpen = compact ? mobilePanel === "catalog" : showLeft;
+  const rightOpen = compact ? mobilePanel === "inspector" : showRight;
   const [customDefs, setCustomDefs] = useState<Record<string, PartDef>>({});
 
   useEffect(() => {
@@ -46,11 +53,17 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+      if (e.key === "?" && showHelp) { setShowHelp(false); return; }
+      if (e.target instanceof Element && e.target.closest("dialog[open]")) return;
+      if (compact && e.key === "/" && !e.metaKey && !e.ctrlKey && !e.altKey) {
+        e.preventDefault();
+        setMobilePanel("catalog");
+      }
       if (e.key === "?") setShowHelp((v) => !v);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [compact, showHelp]);
 
   const baseDef = catalog.parts[selected] ?? catalog.parts["iso4017"];
   const def = customDefs[baseDef.id] ?? baseDef;
@@ -190,38 +203,39 @@ export default function App() {
 
   const hasCustomParams = Object.keys(vals).length > 0 || Object.keys(sl).length > 0;
   const gridCols =
-    showLeft && showRight
+    !compact && showLeft && showRight
       ? "grid-cols-[264px_minmax(0,1fr)_328px]"
-      : showLeft
+      : !compact && showLeft
         ? "grid-cols-[264px_minmax(0,1fr)]"
-        : showRight
+        : !compact && showRight
           ? "grid-cols-[minmax(0,1fr)_328px]"
           : "grid-cols-[minmax(0,1fr)]";
 
   return (
-    <div className="grid h-full grid-rows-[40px_1fr]">
+    <div className="app-shell grid grid-rows-[auto_minmax(0,1fr)]">
       <Header
         quality={quality}
         lang={lang}
-        showLeft={showLeft}
-        showRight={showRight}
+        showLeft={leftOpen}
+        showRight={rightOpen}
         onQuality={setQuality}
         onLang={setLang}
-        onToggleLeft={() => setShowLeft((v) => !v)}
-        onToggleRight={() => setShowRight((v) => !v)}
+        onToggleLeft={() => compact ? setMobilePanel((v) => v === "catalog" ? null : "catalog") : setShowLeft((v) => !v)}
+        onToggleRight={() => compact ? setMobilePanel((v) => v === "inspector" ? null : "inspector") : setShowRight((v) => !v)}
         onHelp={() => setShowHelp(true)}
       />
       <main className={cn("grid min-h-0", gridCols)}>
-        {showLeft && (
+        <Drawer side="left" compact={compact} open={leftOpen} title={lang === "en" ? "Catalog" : "Каталог"}
+          closeLabel={lang === "en" ? "Close catalog" : "Закрыть каталог"} onClose={() => setMobilePanel(null)}>
           <Sidebar
             cat={catalog}
             selected={def.id}
             lang={lang}
             favorites={favorites}
-            onSelect={select}
+            onSelect={(id) => { select(id); setMobilePanel(null); }}
             onToggleFavorite={onToggleFavorite}
           />
-        )}
+        </Drawer>
         <Viewport
           cat={catalog}
           result={result}
@@ -236,7 +250,8 @@ export default function App() {
           error={error ?? resolved.error ?? null}
           onOpts={setOpts}
         />
-        {showRight && (
+        <Drawer side="right" compact={compact} open={rightOpen} title={lang === "en" ? "Inspector" : "Инспектор"}
+          closeLabel={lang === "en" ? "Close inspector" : "Закрыть инспектор"} onClose={() => setMobilePanel(null)}>
           <Inspector
             cat={catalog}
             def={def}
@@ -256,7 +271,7 @@ export default function App() {
             onShowAll={onShowAll}
             onHover={setHover}
           />
-        )}
+        </Drawer>
       </main>
       <HelpModal open={showHelp} onClose={() => setShowHelp(false)} />
     </div>

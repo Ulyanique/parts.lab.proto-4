@@ -23,26 +23,30 @@ const QUALITIES: [Quality, string, string][] = [
 export default function Header({ quality, lang, showLeft, showRight, onQuality, onLang, onToggleLeft, onToggleRight, onHelp }: Props) {
   const isEn = lang === "en";
   return (
-    <header className="flex items-center justify-between border-b border-[var(--line)] bg-white px-4">
-      <div className="flex items-center gap-3">
-        <button type="button" className="btn !h-6 !px-2" data-on={showLeft} onClick={onToggleLeft} title={isEn ? "Toggle catalog" : "Показать/скрыть каталог"}>
+    <header className="app-header flex flex-wrap items-center justify-between gap-2 border-b border-[var(--line)] bg-white px-3 py-2">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <button type="button" className="btn !h-6 !px-2" data-on={showLeft} aria-expanded={showLeft} onClick={onToggleLeft} title={isEn ? "Toggle catalog" : "Показать/скрыть каталог"}>
           {isEn ? "Catalog" : "Каталог"}
         </button>
         <span className="mono text-[12px] font-bold tracking-[0.28em]">PARTGEN</span>
-        <span className="label hidden md:inline">
+        <span className="label hidden min-[1440px]:inline">
           {isEn ? "Parametric 3D parts generator · ISO · DIN · GOST" : "Параметрический генератор деталей · ISO · DIN · ГОСТ"}
         </span>
       </div>
-      <div className="flex items-center gap-3">
-        <span className="label hidden sm:inline">{isEn ? "Mesh quality" : "Качество сетки"}</span>
-        <div className="flex">
+      <div className="header-controls flex min-w-0 flex-wrap items-center gap-2">
+        <span className="label hidden xl:inline">{isEn ? "Mesh quality" : "Качество сетки"}</span>
+        <select className="quality-select h-8 border border-[var(--line)] bg-white px-1 text-[12px] lg:hidden"
+          aria-label={isEn ? "Mesh quality" : "Качество сетки"} value={quality} onChange={(event) => onQuality(event.target.value as Quality)}>
+          {QUALITIES.map(([q, ru, en]) => <option key={q} value={q}>{isEn ? en : ru}</option>)}
+        </select>
+        <div className="hidden lg:flex">
           {QUALITIES.map(([q, ru, en]) => (
             <button key={q} data-on={quality === q} className={cn("btn !h-6", q !== "draft" && "-ml-px")} onClick={() => onQuality(q)}>
               {isEn ? en : ru}
             </button>
           ))}
         </div>
-        <button type="button" className="btn !h-6 !px-2" data-on={showRight} onClick={onToggleRight} title={isEn ? "Toggle inspector" : "Показать/скрыть инспектор"}>
+        <button type="button" className="btn !h-6 !px-2" data-on={showRight} aria-expanded={showRight} onClick={onToggleRight} title={isEn ? "Toggle inspector" : "Показать/скрыть инспектор"}>
           {isEn ? "Inspector" : "Инспектор"}
         </button>
         <button

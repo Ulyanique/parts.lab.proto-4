@@ -60,3 +60,15 @@ src/viewer/       src/export/        (Adapters: Three.js сцена и эксп�
   borrowed model resources сюда не передаются. `Stage.dispose()` завершает весь lifecycle.
 - Регрессии: `context.test.ts`, `resources.test.ts`, production `test-browser.mjs`.
   Проверенные SHA и отличия реализаций: [docs/UNIFICATION.md](docs/UNIFICATION.md).
+
+
+## Адаптивный UI
+- `ui/layout/useMediaQuery.ts`: общий с proto-3 breakpoint 1024 CSS px.
+- `ui/layout/Drawer.tsx`: desktop column или компактная overlay-панель; App хранит
+  mobile panel отдельно от persisted desktop preferences.
+- `ui/layout/Modal.tsx`: native dialog, focus/Tab, Escape/backdrop; используется также справкой.
+- `ui/layout/responsive.css`: `dvh`/safe areas, перенос toolbar и touch-цели; layout без фиксированной высоты header.
+- `viewer/cameraFit.ts`: чистый aspect-aware framing по меньшей стороне viewport,
+  применяется perspective/ortho и resize без пересоздания сцены.
+- `scripts/browser/responsive.mjs`: production Chromium, несколько ширин, focus,
+  touch-события, mobile export и проверка framing. Это не физические устройства/Safari.

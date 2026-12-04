@@ -34,8 +34,8 @@ export default function JsonTab({ def, isCustomJson, onApplyJson, onResetJson }:
 
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between gap-2">
-        <div className="label">catalog/parts/{def.id}.json</div>
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="label break-all">catalog/parts/{def.id}.json</div>
         <div className="flex items-center gap-1">
           {isCustomJson && (
             <button type="button" className="btn !h-5 !px-1.5 !text-[10px]" onClick={onResetJson}>

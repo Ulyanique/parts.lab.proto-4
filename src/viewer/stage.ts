@@ -32,6 +32,7 @@ import { MaterialLib } from "./resources/MaterialLib";
 import { disposeObjectResources } from "./resources/dispose";
 import { makeStudioEnvironment } from "./studio";
 import { projectAxes, ProjectedAxis } from "./axes";
+import { fitHalfHeight, framingScale } from "./cameraFit";
 
 Object3D.DEFAULT_UP.set(0, 0, 1);
 
@@ -187,6 +188,9 @@ export class Stage {
     this.renderer.setSize(w, h, false);
     this.renderer.domElement.style.width = "100%";
     this.renderer.domElement.style.height = "100%";
+    const scale = framingScale(aspect) / framingScale(this.perspCamera.aspect);
+    this.perspCamera.position.sub(this.controls.target).multiplyScalar(scale).add(this.controls.target);
+    this.orthoHalfH *= scale;
     this.perspCamera.aspect = aspect;
     this.perspCamera.updateProjectionMatrix();
     this.updateOrthoFrustum(aspect);
@@ -258,7 +262,7 @@ export class Stage {
       this.perspCamera.updateProjectionMatrix();
       this.orthoCamera.near = -this.radius * 80;
       this.orthoCamera.far = this.radius * 80;
-      this.orthoHalfH = this.radius * 1.32;
+      this.orthoHalfH = fitHalfHeight(this.radius, this.perspCamera.aspect);
       this.updateOrthoFrustum((this.host.clientWidth || 1) / (this.host.clientHeight || 1));
     }
     this.refreshHover();
@@ -268,7 +272,7 @@ export class Stage {
   }
 
   setView(v: ViewPreset) {
-    const dist = (this.radius / Math.tan((this.perspCamera.fov * Math.PI) / 360)) * 1.32;
+    const dist = fitHalfHeight(this.radius, this.perspCamera.aspect) / Math.tan((this.perspCamera.fov * Math.PI) / 360);
     const dir: Record<ViewPreset, [number, number, number]> = {
       iso: this.flat ? [0.5, -0.62, 0.9] : [0.62, -0.78, 0.55],
       front: [0, -1, 0.0001],
@@ -280,7 +284,7 @@ export class Stage {
     this.controls.target.copy(this.center);
     this.camera.up.set(0, 0, 1);
     if (this.camera instanceof OrthographicCamera) {
-      this.orthoHalfH = this.radius * 1.32;
+      this.orthoHalfH = fitHalfHeight(this.radius, this.perspCamera.aspect);
       this.orthoCamera.zoom = 1;
       this.updateOrthoFrustum((this.host.clientWidth || 1) / (this.host.clientHeight || 1));
     }
