@@ -84,3 +84,11 @@ visual override детали и GLB. В инспекторе: **Параметр
 - [AGENTS.md](AGENTS.md) — универсальный стандарт максимальной модульности кода (MMS) и карта слоёв проекта.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — руководство по контрибуции и добавлению деталей.
 - [src/catalog/README.md](src/catalog/README.md) — формат каталога деталей, выражений, узлов геометрии и сборок.
+
+### LABS: общее знание и обмен
+
+[Канонические документы и синхронизация](docs/labs/SYNC.md) ·
+[Участники LABS](docs/labs/PARTICIPANTS.md) ·
+[Практики proto-4 / установка Sparticuz](docs/labs/PROTO4-PRACTICES.md) ·
+[Кандидаты для изучения](docs/labs/REPOSITORIES-CANDIDATES.md).
+Папка обмена экосистемы: [arena.ai/LABS](https://drive.google.com/drive/folders/1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz).

@@ -73,3 +73,14 @@
 - Модульная декомпозиция UI: выделены `Header.tsx`, `ViewportToolbar.tsx`, `ParamRow.tsx`, `BomTab.tsx`, `DimsTab.tsx`, `ExportBar.tsx`, `JsonTab.tsx`.
 - Оптимизирована загрузка каталога в `src/catalog/index.ts` (убрано дублирование `?raw`-импортов в single-file бандле).
 - `vite.config.ts`: добавлена поддержка `server.host` и `server.allowedHosts` для dev preview.
+
+## LABS distributed documentation exchange · 2026-12-03
+
+- Reused existing `arena.ai/LABS`; imported eleven shared documents without discarding
+  proto-1 provenance. Added distributed-canon/conflict protocol, separate participant
+  adoption registry and proto-4 practice/tool evidence, including Sparticuz installation.
+- Published three additions and merged links into existing Drive EXCHANGE by ID;
+  all fourteen local/Drive byte snapshots matched remotely re-read checksums.
+- Added offline `labs:check` receipt guard to standards:check. It detects local snapshot
+  drift, not live Drive freshness. Other repositories/adoption remain separate work.
+- Documentation ESM browser smoke executed with packaged Chromium 158.0.8127.0.

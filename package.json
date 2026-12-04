@@ -15,8 +15,9 @@
     "test:catalog": "tsx scripts/test-all.ts",
     "test:catalog:report": "npm run test:catalog -- --report-only",
     "test:browser": "npm run build && node scripts/test-browser.mjs",
-    "standards:check": "tsx scripts/check-standards.ts",
-    "standards:tokens": "tsx scripts/check-standards.ts --write-tokens"
+    "standards:check": "tsx scripts/check-standards.ts && npm run labs:check",
+    "standards:tokens": "tsx scripts/check-standards.ts --write-tokens",
+    "labs:check": "node scripts/check-labs-docs.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0",

@@ -1,0 +1,112 @@
+{
+  "schema": "labs.docs-receipt/1",
+  "date": "2026-12-03",
+  "implementationRevision": "40338ce",
+  "driveFolderId": "1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz",
+  "scope": "Drive ↔ parts.lab.proto-4 only; snapshot equality, not live sync or profile adoption",
+  "verification": "Drive md5Checksum re-read after writes; local bytes match all 14 documents. MD5 is a transport equality check, not a security signature.",
+  "syncDebt": [
+    "Other project repositories have not been updated by this exchange; reconcile there during their active tasks.",
+    "Original proto-1 package links to AGENTS/project paths retain proto-1 context; use its pinned source links, not proto-4 AGENTS as evidence."
+  ],
+  "files": [
+    {
+      "path": "docs/labs/EXCHANGE.md",
+      "driveId": "1C_Kk9Is1qDAKBBjAmC9SQUpd4-_9XnAu",
+      "driveMd5": "7414c834a440df16f2a41466c2e09117",
+      "sha256": "81f5b3315af05670697e1cba6854bf7b6fabc2fae3d1641be5159f8bf70797ad",
+      "action": "merged"
+    },
+    {
+      "path": "docs/labs/SYNC.md",
+      "driveId": "1pJwm6_4XLZYBww9Td6QDLcB1v33Ov9f4",
+      "driveMd5": "b5017551f7e29ae2094a0ac81e4030ec",
+      "sha256": "8a7552a2d2e303cc32b468d79080067693ca89c1e888e02a79ea665bb02ea98b",
+      "action": "created"
+    },
+    {
+      "path": "docs/labs/PROTO4-PRACTICES.md",
+      "driveId": "1RyTEa8Wm4bWrdKAqZUJfDhS6QHvikCQR",
+      "driveMd5": "7c92ae2f1d998c35f5f7e750634ee8fc",
+      "sha256": "8e770b20ebeef8ca6044d36a8a744e986aac6b6b6dd79a48d76be6744499332b",
+      "action": "created"
+    },
+    {
+      "path": "docs/labs/PARTICIPANTS.md",
+      "driveId": "1SwnjS12KcHUK1FViwCoDjvAubSqCw80e",
+      "driveMd5": "a11cfd3429ee48ab94160013ba48b838",
+      "sha256": "eb8a5b0b3fa89c683c0efcb140fe611fe35a82fb39264ff23733249957e51ff1",
+      "action": "created"
+    },
+    {
+      "path": "docs/labs/REPOSITORIES-CANDIDATES.md",
+      "driveId": "16Pe4zEgCmR_aeIqAhlGUzpysSFpYsYYc",
+      "driveMd5": "b946ae3b9bd22b633017ab4e2cb27eaa",
+      "sha256": "c5454eb4b956ea363e52e82a07d9b3f53530a0280256311f569a871f8105d337",
+      "action": "imported-unchanged"
+    },
+    {
+      "path": "docs/labs/PRACTICES.md",
+      "driveId": "14qAYEMp-n_a9Kt0VQQfFxlfBMyXPyQWx",
+      "driveMd5": "ee4cc18de5d86f186a1f7c8ad2377e4f",
+      "sha256": "4e04f36e8b1cc0edd9e977286f1487142715c7cf8af215bcd332812290d5227b",
+      "action": "imported-unchanged"
+    },
+    {
+      "path": "docs/labs/REPOSITORIES-USED.md",
+      "driveId": "1rNQAB_MPD7_7XGYEYseNgpyuVSMMQBaW",
+      "driveMd5": "c352f68abc0630c57812b6d1e650e0e5",
+      "sha256": "323f8d720a4ed6b6c617a4e3f81b59a82fabc48882d7f7454e819e1bba021bab",
+      "action": "imported-unchanged"
+    },
+    {
+      "path": "docs/labs/BROWSER-TESTING.md",
+      "driveId": "1ybTQIYPwByHtu7f5oJ5W5Pck-20ZLblO",
+      "driveMd5": "921f608ea1f059cc3ec6031fb8892cb1",
+      "sha256": "0be0322f87a183ea28f0642c961588cbfd416a1dee86294f6e4f7fb1945acadf",
+      "action": "imported-unchanged"
+    },
+    {
+      "path": "docs/exchange/parts-proto-1-cage-worker-2026-12-03.md",
+      "driveId": "18UclGgLVNnkjRKF8ZSTvEuChMyaXrPxE",
+      "driveMd5": "2398a5d66dfb579cc669ab0a27b9140a",
+      "sha256": "0dd004effdeb87bda9183f2dfc5bab186235d52b463534b1a4db2182b69a4413",
+      "action": "imported-unchanged"
+    },
+    {
+      "path": "docs/labs/UI-UX.md",
+      "driveId": "15WhJdkiuNEQ4kFjgESkvLavMzKlTo88l",
+      "driveMd5": "d8168280257825a9becf835721a12e9d",
+      "sha256": "512b91ce684146e03aca32cd32f9695bd4fb53ab56449afa6363ab5b8ef0b576",
+      "action": "imported-unchanged"
+    },
+    {
+      "path": "docs/labs/ROADMAP.md",
+      "driveId": "1aXfrOPt5jN9xMJFaXFBj-iVgCXhbAu36",
+      "driveMd5": "ea5b0ea54d05ef93f3503891f672e6b9",
+      "sha256": "a500f7d4237e465b6d88458400dbc23353e7a1ceaea45d800cc9c1ece999a125",
+      "action": "imported-unchanged"
+    },
+    {
+      "path": "docs/labs/INTEROPERABILITY.md",
+      "driveId": "1gYt1_OWCCNqJKLQ9eAk5wqmCAHyvPDW_",
+      "driveMd5": "5c03e50057f6bab3167ee83028129592",
+      "sha256": "5b3055f7dbf9bd033e0217d3ec8a8d1acd3163854188f6ce692fcce581d2dacc",
+      "action": "imported-unchanged"
+    },
+    {
+      "path": "docs/labs/FOUNDATION.md",
+      "driveId": "1IWaStgflfI5Llm0hsvoFdy5h38OXLVWE",
+      "driveMd5": "f5038a7eeae45783ee54552f609e7398",
+      "sha256": "6d3936df5af9aaf96f7410767532591482ee303c4a7c9ffaa1b866d5f07ea5e4",
+      "action": "imported-unchanged"
+    },
+    {
+      "path": "docs/labs/README.md",
+      "driveId": "1oG-TaUR_KGlam1jGLdEh-H52--CkEKjd",
+      "driveMd5": "34c366668778e222909c09c5a3ee414e",
+      "sha256": "05a71349a2e3fad6f88c911be1e71c3e53f2718f0e86fb20456e848655334f35",
+      "action": "imported-unchanged"
+    }
+  ]
+}
