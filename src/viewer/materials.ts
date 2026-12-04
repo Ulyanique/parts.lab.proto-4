@@ -1,4 +1,6 @@
 import { CanvasTexture, Color, MeshPhysicalMaterial, RepeatWrapping, ShaderMaterial, BackSide, Plane, LinearMipmapLinearFilter, type Texture } from "three";
+import { physicalMaterial } from "./finish/physicalMaterial";
+import { applyFinishShader } from "./finish/surfaceShader";
 import type { MaterialDef } from "../engine/build";
 
 /** A caller-owned procedural texture; never shared across viewer lifetimes. */
@@ -52,18 +54,9 @@ export function makeNoiseTexture(kind: "fine" | "turned"): CanvasTexture {
 }
 
 export function makeMaterial(id: string, def: MaterialDef, roughnessMap?: Texture): MeshPhysicalMaterial {
-  const m = new MeshPhysicalMaterial({
-    color: new Color(def.color),
-    metalness: def.metalness,
-    roughness: Math.min(1, def.roughness * 1.12),
-    clearcoat: def.clearcoat ?? 0,
-    clearcoatRoughness: def.clearcoatRoughness ?? 0.2,
-    sheen: def.sheen ?? 0,
-    sheenRoughness: 0.55,
-    sheenColor: new Color(def.color).lerp(new Color("#ffffff"), 0.4),
-    envMapIntensity: 1,
-  });
+  const m = physicalMaterial(def);
   if (roughnessMap) m.roughnessMap = roughnessMap;
+  applyFinishShader(m, def);
   m.userData.id = id;
   return m;
 }

@@ -5,6 +5,7 @@ export async function runShadingChecks(browser, baseUrl) {
   const page = await browser.newPage({ viewport: { width: 1440, height: 1000 } });
   const errors = [], reports = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
   await page.addInitScript(() => localStorage.setItem("partgen:prefs:v1", JSON.stringify({ quality: "draft" })));
   const ready = () => page.waitForFunction(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "STL")?.disabled === false);
   try {

@@ -221,3 +221,17 @@ browser Worker/fallback проверяются regression-тестом.
 освещение, вершины и треугольники не менялись. Это не ремонт геометрии сваркой.
 Добавлены 18 реальных регрессий в трёх качествах и production GPU-buffer checks.
 Метрики до/после и ограничения default-порога: [SHADING.md](SHADING.md).
+
+
+## Покрытия и мягкая студия
+
+Следующая, отдельная от исправления нормалей итерация переносит coating subset
+proto-3 `76e188d` и отражающую soft studio. Геометрия, плотности и crease не меняются.
+31 новый тест (всего 227/32), production GPU compile всех 21 материалов, highlights,
+clipping, реальный GLB download и 551 draft без ошибок. GPU plateau теперь
+3 geometry / 5 textures: зерно новых материалов процедурное, без roughnessMap.
+Legacy texture ownership по-прежнему проверяется unit tests.
+
+Нет технологической разметки/анизотропии; custom зерно/неоднородность плёнки
+не экспортируются в GLB. Нет физической калибровки или пиксельного parity с proto-3.
+Точная область и источники: [MATERIALS.md](MATERIALS.md).

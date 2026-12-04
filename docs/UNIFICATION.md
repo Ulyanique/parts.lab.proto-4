@@ -223,3 +223,24 @@ proto-3 `a25180c4373b591192319c567351797fea434db1` (`geometry/finalize/finalize.
 Точные измерения, файлы, область переноса и ограничения: [SHADING.md](SHADING.md).
 Это унификация политики разделения обработанных кромок, не полная идентичность
 алгоритмов вычисления нормалей. Тесты соседей не запускались и их код не менялся.
+
+
+## Материалы по ориентиру пользователя: proto-3 (2026-12-03)
+
+Зафиксирован источник **76e188dd1edda84a50d60a6e70a6751931ad449a**. Прочитаны
+materials.json, materials/{surfaceShader,MaterialLib,processLooks}.ts, environment/studio.ts,
+core/createRenderer.ts и lighting/lights.ts. Перенесены параметры покрытий, procedural
+local-mm grain и soft studio; Y-up повёрнут в Z-up. Сохранены наш прямой свет,
+геометрия/crease 28°, все ID/названия/плотности материалов. Латунь Л63 из источника
+не подменяет CuZn39Pb3 в нашем каталоге.
+
+Это **coating-only** адаптация, без process tags, trace-точения и анизотропии proto-3.
+Общий portable PBR factory связывает viewport и GLB, custom GLSL в GLB не входит.
+Не создаём альтернативный каталог физических констант и не выдаём partial port за parity.
+Полная provenance/mapping/проверки: [MATERIALS.md](MATERIALS.md).
+
+227 tests / 32 suites, verify и production browser pass; 551 draft без ошибок.
+Новый browser module компилирует все 21 материала как base/highlight с clipping,
+проверяет отсутствие shader console errors, UI recolor без перестройки сетки
+и фактические clearcoat/iridescence extensions скачанного GLB. Нормали торцов
+по-прежнему 0° в трёх качествах. Тесты соседей не запускались; их код не менялся.

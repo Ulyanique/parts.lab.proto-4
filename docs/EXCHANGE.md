@@ -79,3 +79,19 @@
 20 регрессий: синтетическое воспроизведение старого 32° и цилиндр, плюс 18 реальных
 конфигураций болта/гайки; production GPU buffers во всех трёх качествах и близкие снимки.
 Измерения и источники: [SHADING.md](SHADING.md). 196 tests / 31 suites; verify/browser pass.
+
+
+## Дополнение: coating subset из proto-3
+
+Локальная заметка, **не опубликованный** комментарий. По пользовательскому ориентиру
+из proto-3 `76e188dd1edda84a50d60a6e70a6751931ad449a` перенесены material/coating
+uniforms и soft studio. Не переносить process-эффекты без geometry tags и не
+менять плотность при визуальном mapping сплавов. Студия Y-up требует поворота
+в Z-up, включая направление купола и up в lookAt.
+
+Рекомендации обратно: highlight clone требует нового onBeforeCompile; нужно ловить
+console errors компиляции WebGL, а не только pageerror. Общий portable PBR factory
+для viewer/GLB убирает расхождение roughness и сохраняет KHR iridescence/clearcoat.
+В Three r187 используйте ThicknessMinimum/Maximum вместо deprecated ThicknessRange.
+31 новая регрессия + GPU compile 21×base/highlight×clipping и реальный GLB download;
+полная область/ограничения: [MATERIALS.md](MATERIALS.md). Соседние проекты не менялись.

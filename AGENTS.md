@@ -177,3 +177,10 @@ npm run test:catalog   # прогон всех деталей и таблиц к
 - По скриншотам пользователя воспроизведён «веер»: crease 32° смешивал нормали торца с фаской 30°. У M10 верхние normal отклонялись до 29,91°; default 28° даёт 0° (как политика proto-3).
 - Прочитаны актуальные primitive normals proto-1/2 и finalize proto-3; точные SHA/файлы — `docs/SHADING.md`. Код соседей не менялся.
 - Не лечить этот дефект roughness/светом/global flat shading и не менять позиции/индексы. 20 shading tests + production GPU checks; 196 tests / 31 suites, verify/browser pass. Порог остаётся эвристикой, не универсальной заменой surface tags.
+
+
+### Материалы по proto-3 (2026-12-03)
+- Coating subset `76e188d`: material micro object в local mm, fwidth fade, soft studio с Y-up→Z-up. Источники и точная граница: `docs/MATERIALS.md`.
+- Геометрия/плотности/ID сохранены; process tags/trace-точение/анизотропия не имитируются. Марки сплавов не заменять по сходству цветов.
+- `viewer/finish/physicalMaterial.ts` общий для viewport/GLB; зерно/custom GLSL в GLB не входит. `MaterialLib` прикрепляет shader hook к highlight clone повторно.
+- 227 tests / 32 suites, verify/production browser и 551 draft pass. Browser ловит shader console errors и компилирует 21×base/highlight×clipping. Не объявлять это физической калибровкой или полным parity.

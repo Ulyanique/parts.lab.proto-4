@@ -95,3 +95,15 @@ src/viewer/       src/export/        (Adapters: Three.js сцена и эксп�
   не должно менять authoritative `MeshData.pos/idx`, позиции, UV, массу или объём.
 - Проверки: `engine/__tests__/renderNormals.test.ts`, `scripts/browser/shading.mjs`;
   измерения и пределы этого эвристического порога — `docs/SHADING.md`.
+
+
+## Слой покрытий и portable PBR
+- `viewer/finish/physicalMaterial.ts` — общий factory для viewer и GLB: цвет, roughness,
+  clearcoat, sheen, iridescence. Без DOM/текстур/custom shader; один источник базовых значений.
+- `viewer/finish/surfaceShader.ts` — отдельный viewport coating adapter на local-mm
+  координатах с fwidth fade. Не зависит от UV и не придумывает process tags.
+- `MaterialDef.micro` — legacy string или общий с proto-3 data-only набор параметров;
+  `MaterialLib` восстанавливает hook на highlight clone, владеет legacy textures.
+- `studio.ts` — soft additive PMREM scene в Z-up, per-viewer target ownership сохранено.
+- Процедурное зерно не входит в GLB; унификация — PBR+coating subset, не весь process renderer.
+  Источники, ограничения, тесты: [docs/MATERIALS.md](docs/MATERIALS.md).

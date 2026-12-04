@@ -30,13 +30,26 @@ export interface Table {
   cols: string[];
   rows: Record<string, any[]>;
 }
+/** Shared material-layer microtexture fields from proto-3; scales are in inverse mm. */
+export interface MaterialMicro {
+  scale: number;
+  bump: number;
+  rough: number;
+  mottle: number;
+  mottleAmp: number;
+  tint?: number;
+}
 export interface MaterialDef {
   name: string;
   color: string;
   metalness: number;
   roughness: number;
   density: number; // кг/м³
-  micro?: "turned" | "fine" | "none";
+  micro?: "turned" | "fine" | "none" | MaterialMicro;
+  iridescence?: number;
+  iridescenceIOR?: number;
+  /** [minimum, maximum] thin-film thickness in nm; missing entries use Three defaults. */
+  iridescenceThickness?: readonly number[];
   clearcoat?: number;
   clearcoatRoughness?: number;
   sheen?: number;

@@ -1,5 +1,6 @@
 import { Color, type Material, type MeshPhysicalMaterial, type Plane, type Texture } from "three";
 import type { MaterialDef } from "../../engine/build";
+import { applyFinishShader } from "../finish/surfaceShader";
 import { makeCapMaterial, makeMaterial, makeNoiseTexture } from "../materials";
 
 /** Per-viewer material/texture owner, following proto-3's MaterialLib lifetime. */
@@ -44,6 +45,7 @@ export class MaterialLib {
     let material = this.highlights.get(id);
     if (!material) {
       material = this.get(id).clone();
+      applyFinishShader(material, this.definition(id));
       material.emissive = new Color("#3d6bff");
       material.emissiveIntensity = 0.28;
       this.highlights.set(id, material);

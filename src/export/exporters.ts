@@ -2,6 +2,7 @@ import { BufferGeometry, Color, Float32BufferAttribute, Group, Matrix3, Mesh, Me
 import { GLTFExporter } from "three/addons/exporters/GLTFExporter.js";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import type { BuildResult, Catalog, PartDef } from "../engine/build";
+import { physicalMaterial } from "../viewer/finish/physicalMaterial";
 import { renderDataOf } from "../viewer/render";
 import { sanitizeFilename } from "../utils/format";
 
@@ -216,14 +217,7 @@ export async function toGLB(res: BuildResult, cat: Catalog): Promise<Blob> {
     let m = matCache.get(it.material);
     if (!m) {
       const d = cat.materials[it.material];
-      m = new MeshPhysicalMaterial({
-        name: d.name,
-        color: new Color(d.color),
-        metalness: d.metalness,
-        roughness: d.roughness,
-        clearcoat: d.clearcoat ?? 0,
-        clearcoatRoughness: d.clearcoatRoughness ?? 0,
-      });
+      m = physicalMaterial(d);
       matCache.set(it.material, m);
     }
     const mesh = new Mesh(g, m);
