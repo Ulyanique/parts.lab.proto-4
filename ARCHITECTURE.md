@@ -20,7 +20,7 @@ src/viewer/       src/export/        (Adapters: Three.js сцена и эксп�
 ```
 
 ## Поток данных
-1. **Загрузка каталога (`src/catalog/index.ts`):** `buildCatalog` собирает все JSON-файлы, разрешает наследование `extends` и регистрирует таблицы стандартов.
+1. **Загрузка каталога (`src/catalog/index.ts`):** `buildCatalog` собирает все JSON-файлы, разрешает наследование `extends` и собирает таблицы стандартов без изменения глобального контекста выражений.
 2. **Разрешение параметров (`resolve` в `src/engine/build.ts`):** подставляет значения из таблиц, вычисляет формулы `derive` через `src/engine/expr.ts`, формирует `designation` и таблицу `show`.
 3. **Построение геометрии (`buildEntry` в `src/engine/build.ts`):** вычисляет дерево узлов (`revolve`, `extrude`, `loft`, `thread`, `union`/`subtract`/`intersect`, `pattern`), возвращает `BuildResult` (меши, объём, массу, габарит, предупреждения).
 4. **Быстрое обновление материалов (`src/engine/recolor.ts`):** при смене только материала без зависимости геометрии от `mat_<slot>` обновляет материалы и массу без перестройки мешей.
@@ -43,3 +43,20 @@ src/viewer/       src/export/        (Adapters: Three.js сцена и эксп�
 - CSG не возвращает исходное тело при ошибке; каждый результат повторно проверяется.
 - `scripts/catalogCases.ts` — общий детерминированный набор конфигураций для качеств;
   `test-all.ts` сохраняет `parts.lab.geometry-report/v1` по `--json=...`.
+
+
+## Контексты выражений и владение ресурсами
+- `expr.ts`: data-only `ExpressionContext` + scoped `createEvaluator({ tables })`.
+  Один общий compile-кэш не захватывает каталоги. `Resolved.scope` остаётся сериализуемым.
+  Evaluator явно проходит через `build.ts` и `path2d.ts`, включая вложенные contours/transforms.
+- `viewer/render.ts`: слабый кэш **CPU** render data; `geometryOf()` возвращает новую
+  caller-owned геометрию, которую нужно освободить.
+- `viewer/resources/GeometryStore.ts`: владелец геометрии текущей модели одного Stage;
+  body/cap/instances заимствуют её, при recolor идентичные MeshData сохраняются.
+- `viewer/resources/MaterialLib.ts`: владелец материалов/клонов/срезов/процедурных текстур
+  одного Stage (подход proto-3). Текстуры не принадлежат отдельному материалу/клону.
+- `viewer/studio.ts`: возвращает caller-owned PMREM render target, очищает временную сцену.
+- `viewer/resources/dispose.ts`: очистка исключительно собственных статических scene assets;
+  borrowed model resources сюда не передаются. `Stage.dispose()` завершает весь lifecycle.
+- Регрессии: `context.test.ts`, `resources.test.ts`, production `test-browser.mjs`.
+  Проверенные SHA и отличия реализаций: [docs/UNIFICATION.md](docs/UNIFICATION.md).

@@ -38,6 +38,8 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
       s.onAxes(null);
       s.dispose();
       stage.current = null;
+      if ((window as any).__stage === s) delete (window as any).__stage;
+      lastId.current = "";
     };
   }, [cat]);
 
@@ -47,11 +49,11 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
     s.setModel(result, result.id !== lastId.current);
     lastId.current = result.id;
     s.setHidden(hidden);
-  }, [result]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [result, cat]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  useEffect(() => stage.current?.applyOptions(opts), [opts]);
-  useEffect(() => stage.current?.setHidden(hidden), [hidden]);
-  useEffect(() => stage.current?.setHover(hover), [hover]);
+  useEffect(() => stage.current?.applyOptions(opts), [opts, cat]);
+  useEffect(() => stage.current?.setHidden(hidden), [hidden, cat]);
+  useEffect(() => stage.current?.setHover(hover), [hover, cat]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

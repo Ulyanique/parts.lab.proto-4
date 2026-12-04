@@ -1,7 +1,7 @@
 import type { BooleanKernel } from "./boolean/types";
 import { boundedInteger } from "./limits";
 import { Euler, Matrix4, Quaternion, Vector3 } from "three";
-import { ev, evNum, evaluate, template, Scope, setTableResolver } from "./expr";
+import { createEvaluator, type Evaluator, type Scope } from "./expr";
 import {
   BBox,
   MeshData,
@@ -115,7 +115,6 @@ export function buildCatalog(raw: {
   const tables: Record<string, Table> = {};
   for (const t of raw.tables) tables[t.id] = t;
   const cat: Catalog = { parts: resolved, tables, materials: raw.materials, lists: raw.lists, categories: raw.categories };
-  setTableResolver((n) => tables[n]);
   return cat;
 }
 
@@ -161,6 +160,7 @@ export interface Resolved {
 const fmtNum = (v: number, prec = 3) => String(parseFloat(v.toFixed(prec)));
 
 export function resolve(def: PartDef, cat: Catalog, userValues: Record<string, any>, userSlots: Record<string, string>): Resolved {
+  const { ev, evNum, evaluate, template } = createEvaluator({ tables: cat.tables });
   const scope: Scope = { ...cat.lists };
   const params: ParamInfo[] = [];
   const values: Record<string, any> = {};
@@ -258,11 +258,13 @@ interface Ctx {
   seg: number;
   thread: number;
   kernel?: BooleanKernel;
+  expr: Evaluator;
 }
 
 const D2R = Math.PI / 180;
 
-function matrixFrom(at: any, rot: any, scale: any, scope: Scope): Matrix4 | null {
+function matrixFrom(at: any, rot: any, scale: any, scope: Scope, expr: Evaluator): Matrix4 | null {
+  const { ev } = expr;
   if (at == null && rot == null && scale == null) return null;
   const t = at != null ? (ev(at, scope) as number[]) : [0, 0, 0];
   const r = rot != null ? (ev(rot, scope) as number[]) : [0, 0, 0];
@@ -277,6 +279,7 @@ function matrixFrom(at: any, rot: any, scale: any, scope: Scope): Matrix4 | null
 }
 
 function evalNode(node: any, c: Ctx): MeshData {
+  const { ev, evNum } = c.expr;
   if (node.if !== undefined && !ev(node.if, c.scope)) return emptyMesh();
   const sc = c.scope;
   const seg = node.seg != null ? boundedInteger(evNum(node.seg, sc), "seg", 2048, 3) : c.seg;
@@ -284,16 +287,16 @@ function evalNode(node: any, c: Ctx): MeshData {
   switch (node.type) {
     case "revolve": {
       const items = typeof node.profile === "string" ? (ev(node.profile, sc) as any[]) : node.profile;
-      m = revolve(buildPath(items, sc, seg, true), seg);
+      m = revolve(buildPath(items, sc, seg, true, c.expr), seg);
       break;
     }
     case "extrude": {
-      const loops = buildLoops(node.shape, sc, seg);
+      const loops = buildLoops(node.shape, sc, seg, c.expr);
       m = extrude(loops, evNum(node.z0, sc, 0), evNum(node.z1, sc), evNum(node.twist, sc, 0));
       break;
     }
     case "loft": {
-      const secs = (node.sections as any[]).map((sec) => ({ z: evNum(sec.z, sc), loops: buildLoops(sec.shape, sc, seg) }));
+      const secs = (node.sections as any[]).map((sec) => ({ z: evNum(sec.z, sc), loops: buildLoops(sec.shape, sc, seg, c.expr) }));
       m = loft(secs);
       break;
     }
@@ -361,7 +364,7 @@ function evalNode(node: any, c: Ctx): MeshData {
     default:
       throw new Error("Неизвестный тип узла: " + node.type);
   }
-  const mat = matrixFrom(node.at, node.rot, node.scale, sc);
+  const mat = matrixFrom(node.at, node.rot, node.scale, sc, c.expr);
   return mat ? transformMesh(m, mat) : m;
 }
 
@@ -383,11 +386,11 @@ export interface BuiltPart {
 
 function buildPartGeometry(def: PartDef, cat: Catalog, r: Resolved, { quality, matOverride, kernel }: { quality: Quality; matOverride?: string; kernel?: BooleanKernel }): BuiltPart {
   const q = QUALITY[quality];
-  const ctx: Ctx = { scope: r.scope, seg: q.seg, thread: q.thread, kernel };
+  const ctx: Ctx = { scope: r.scope, seg: q.seg, thread: q.thread, kernel, expr: createEvaluator({ tables: cat.tables }) };
   const bodies: BuiltBody[] = [];
   let bbox: BBox | null = null;
   for (const body of def.bodies || []) {
-    if (body.if !== undefined && !ev(body.if, r.scope)) continue;
+    if (body.if !== undefined && !ctx.expr.ev(body.if, r.scope)) continue;
     let mesh: MeshData;
     try {
       mesh = evalNode(body.solid, ctx);
@@ -439,6 +442,8 @@ export function buildEntry(
   kernel?: BooleanKernel,
 ): BuildResult {
   const t0 = performance.now();
+  const expr = createEvaluator({ tables: cat.tables });
+  const { ev, evNum } = expr;
   const resolved = resolve(def, cat, values, slots);
   if (resolved.error) throw new Error(resolved.error);
   const instances: Instance[] = [];
@@ -459,7 +464,7 @@ export function buildEntry(
         built = buildPartGeometry(pd, cat, cr, { quality, matOverride, kernel });
         cache.set(ck, built);
       }
-      const base = matrixFrom(comp.at, comp.rot, null, resolved.scope) ?? new Matrix4();
+      const base = matrixFrom(comp.at, comp.rot, null, resolved.scope, expr) ?? new Matrix4();
       const ex = (comp.explode ? ev(comp.explode, resolved.scope) : [0, 0, 0]) as [number, number, number];
       const radial = comp.explode_radial ? evNum(comp.explode_radial, resolved.scope) : 0;
       const gid = comp.id || comp.name;

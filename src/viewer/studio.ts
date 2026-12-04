@@ -1,11 +1,12 @@
-import { Color, DoubleSide, Mesh, MeshBasicMaterial, PMREMGenerator, PlaneGeometry, Scene, ShaderMaterial, SphereGeometry, BackSide, Texture, WebGLRenderer } from "three";
+import { Color, DoubleSide, Mesh, MeshBasicMaterial, PMREMGenerator, PlaneGeometry, Scene, ShaderMaterial, SphereGeometry, BackSide, WebGLRenderTarget, WebGLRenderer } from "three";
+import { disposeObjectResources } from "./resources/dispose";
 
 /**
  * Процедурная фотостудия для IBL: градиентный купол и прямоугольные софтбоксы
  * с яркостью > 1 (HDR). Вертикальные полосы дают характерные блики на цилиндрах.
  * Мир — Z вверх.
  */
-export function makeStudioEnvironment(renderer: WebGLRenderer): Texture {
+export function makeStudioEnvironment(renderer: WebGLRenderer): WebGLRenderTarget {
   const scene = new Scene();
 
   const dome = new Mesh(
@@ -54,7 +55,11 @@ export function makeStudioEnvironment(renderer: WebGLRenderer): Texture {
   flag(58, 22, 2, 10, 60);
 
   const pm = new PMREMGenerator(renderer);
-  const tex = pm.fromScene(scene, 0.025).texture;
-  pm.dispose();
-  return tex;
+  try {
+    return pm.fromScene(scene, 0.025);
+  } finally {
+    pm.dispose();
+    disposeObjectResources(scene);
+    scene.clear();
+  }
 }

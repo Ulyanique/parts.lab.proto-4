@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ev, evaluate, setTableResolver, template } from "../expr";
+import { ev, evaluate, template } from "../expr";
 
 describe("engine/expr", () => {
   it("evaluates arithmetic, precedence, and power", () => {
@@ -26,12 +26,8 @@ describe("engine/expr", () => {
   });
 
   it("resolves table lookups via tbl()", () => {
-    setTableResolver((name) =>
-      name === "demo"
-        ? { cols: ["d", "P"], rows: { M10: [10, 1.5], M12: [12, 1.75] } }
-        : undefined,
-    );
-    expect(evaluate("tbl('demo', 'M10', 'P')", {})).toBe(1.5);
+    const context = { tables: { demo: { cols: ["d", "P"], rows: { M10: [10, 1.5], M12: [12, 1.75] } } } };
+    expect(evaluate("tbl('demo', 'M10', 'P')", {}, context)).toBe(1.5);
     expect(ev(["d", "d * 2"], { d: 6 })).toEqual([6, 12]);
   });
 

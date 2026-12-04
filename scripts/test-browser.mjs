@@ -35,6 +35,7 @@ try {
         this.inner = new NativeWorker(url, options);
         this.inner.onmessage = (event) => {
           window.__workerMessages++;
+          if (event.data.ok) window.__lastBuild = event.data.result;
           const deliver = () => this.onmessage?.(event);
           if (window.__workerPaused) window.__workerDeliveries.push(deliver);
           else deliver();
@@ -89,6 +90,81 @@ try {
   }
   assert.ok(Math.abs(maxX - minX - 30) < 0.1, "downloaded M16 washer must have 30 mm outer diameter");
 
+  // Rebuild on one renderer: WeakMap/GC alone must not retain old GPU buffers.
+  const memory = [];
+  for (const value of ["M10", "M12", "M16", "M10", "M12", "M16", "M10", "M12", "M16"]) {
+    await size.selectOption(value);
+    await page.waitForFunction(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "STL")?.disabled === false);
+    memory.push(await page.evaluate(() => {
+      const stage = window.__stage;
+      stage.snapshot();
+      return { ...stage.renderer.info.memory };
+    }));
+  }
+  assert.ok(memory.every((sample) => sample.geometries === memory[0].geometries), `geometry plateau: ${JSON.stringify(memory)}`);
+  assert.ok(memory.every((sample) => sample.textures === memory[0].textures), `texture plateau: ${JSON.stringify(memory)}`);
+
+  // Production Stage teardown/remount, including simultaneous viewers and shared inputs.
+  const lifecycle = await page.evaluate(async () => {
+    const original = window.__stage;
+    const Stage = original.constructor;
+    const Matrix = original.entries[0].base.constructor;
+    const result = { ...window.__lastBuild, instances: window.__lastBuild.instances.map((ins) => ({ ...ins, matrix: new Matrix().fromArray(ins.matrix) })) };
+    const defs = original.materials.defs;
+    const opts = { wire: true, section: "y", sectionPos: 0, explode: 0, bbox: true };
+    const mount = () => {
+      const host = document.createElement("div");
+      host.style.cssText = "position:fixed;left:0;top:0;width:320px;height:240px";
+      document.body.append(host);
+      const stage = new Stage(host);
+      stage.setMaterialDefs(defs);
+      stage.applyOptions(opts);
+      stage.setModel(result, true);
+      stage.setHover(result.instances[0].group);
+      stage.snapshot();
+      return { stage, host };
+    };
+    const first = mount(), second = mount();
+    const geo = first.stage.entries[0].meshes[0].geometry;
+    const otherGeo = second.stage.entries[0].meshes[0].geometry;
+    let geoDisposals = 0, otherDisposals = 0, envDisposals = 0, textureDisposals = 0, shadowDisposals = 0;
+    geo.addEventListener("dispose", () => geoDisposals++);
+    otherGeo.addEventListener("dispose", () => otherDisposals++);
+    first.stage.environment.addEventListener("dispose", () => envDisposals++);
+    first.stage.light.shadow.map.addEventListener("dispose", () => shadowDisposals++);
+    const texture = first.stage.entries[0].meshes[0].material.roughnessMap;
+    texture?.addEventListener("dispose", () => textureDisposals++);
+    const sharedWithinStage = first.stage.entries[0].caps[0].geometry === geo;
+    first.stage.setModel(result, false); // recolor/identity reuse must not release live buffers
+    const beforeDispose = geoDisposals;
+    first.stage.dispose(); first.stage.dispose();
+    first.host.remove();
+    second.stage.snapshot();
+    const secondAlive = second.stage.renderer.info.memory.geometries > 0 && otherDisposals === 0;
+    second.stage.dispose(); second.host.remove();
+    const remount = mount();
+    const remounted = remount.stage.renderer.info.memory.geometries > 0;
+    remount.stage.dispose(); remount.host.remove();
+    // Retained disposed Stage must not continue its animation loop.
+    let frames = 0;
+    first.stage.renderer.render = () => { frames++; };
+    first.stage.dirty = true;
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+    return { sharedWithinStage, independent: geo !== otherGeo, beforeDispose, geoDisposals, otherDisposals, envDisposals, shadowDisposals, textureDisposals, hadTexture: Boolean(texture), secondAlive, remounted, frames };
+  });
+  assert.equal(lifecycle.sharedWithinStage, true);
+  assert.equal(lifecycle.independent, true);
+  assert.equal(lifecycle.beforeDispose, 0);
+  assert.equal(lifecycle.geoDisposals, 1);
+  assert.equal(lifecycle.otherDisposals, 1);
+  assert.equal(lifecycle.envDisposals, 1);
+  assert.equal(lifecycle.shadowDisposals, 1);
+  assert.equal(lifecycle.textureDisposals, lifecycle.hadTexture ? 1 : 0);
+  assert.equal(lifecycle.secondAlive, true);
+  assert.equal(lifecycle.remounted, true);
+  assert.equal(lifecycle.frames, 0);
+  console.log("GPU lifecycle:", JSON.stringify({ memory, lifecycle }));
+
   await page.getByRole("button", { name: "JSON", exact: true }).first().click();
   await page.getByRole("button", { name: "Редактировать", exact: true }).click();
   const editor = page.getByRole("textbox").last();
@@ -125,7 +201,7 @@ try {
   await page.waitForFunction(() => [...document.querySelectorAll("button")].find((b) => b.textContent === "STL")?.disabled === false);
   assert.equal(await page.evaluate(() => window.__workerMessages), 0);
   assert.deepEqual(errors, [], "no uncaught browser errors");
-  console.log("Browser checks passed: production Worker, stale responses, export freshness/download, JSON rejection, build failure/recovery, CSG/WASM in worker and fallback.");
+  console.log("Browser checks passed: production Worker, stale responses, export freshness/download, JSON rejection, build failure/recovery, CSG/WASM in worker and fallback, GPU plateau and Stage teardown/remount.");
 } finally {
   await browser?.close();
   await new Promise((resolve, reject) => server.httpServer.close((error) => error ? reject(error) : resolve()));
