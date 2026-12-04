@@ -6,6 +6,7 @@ import { toProjectionSVG } from "../../export/svg";
 
 interface Props {
   cat: Catalog;
+  hasAppearance?: boolean;
   def: PartDef;
   result: BuildResult | null;
   hidden: Set<string>;
@@ -20,9 +21,9 @@ const FORMATS: [string, string][] = [
   ["json", "JSON"],
 ];
 
-export default function ExportBar({ cat, def, result, hidden, canExport }: Props) {
-  const latest = useRef({ result, hidden, canExport, def });
-  latest.current = { result, hidden, canExport, def };
+export default function ExportBar({ cat, def, result, hidden, canExport, hasAppearance }: Props) {
+  const latest = useRef({ result, hidden, canExport, def, cat });
+  latest.current = { result, hidden, canExport, def, cat };
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState<string | null>(null);
 
@@ -33,7 +34,7 @@ export default function ExportBar({ cat, def, result, hidden, canExport }: Props
   const run = async (kind: string) => {
     if (!canExport || !visibleResult || !hasVisible || exporting) return;
     const snapshot = latest.current;
-    const stillCurrent = () => latest.current.canExport && latest.current.result === snapshot.result && latest.current.hidden === snapshot.hidden && latest.current.def === snapshot.def;
+    const stillCurrent = () => latest.current.canExport && latest.current.result === snapshot.result && latest.current.hidden === snapshot.hidden && latest.current.def === snapshot.def && latest.current.cat === snapshot.cat;
     setError(null);
     setExporting(kind);
     try {
@@ -71,6 +72,7 @@ export default function ExportBar({ cat, def, result, hidden, canExport }: Props
           </button>
         ))}
       </div>
+      {hasAppearance && <p className="mt-2 text-[10px] text-amber-800">LABS partial: GLB сохраняет итоговый PBR, не граф/карты. PNG — текущий вид. STL/SVG не сохраняют материал; OBJ — упрощённый цвет; ссылка и JSON детали не сохраняют внешний вид LABS.</p>}
       {error && <div role="alert" className="mt-2 text-[11px] text-red-700">{error}</div>}
       <div className="mt-2 text-[10px] leading-4 text-zinc-400">
         Триангулированная сетка, мм, ось Z вверх. GLB — PBR-материалы, м, Y вверх. Формат B-rep (STEP) не поддерживается.

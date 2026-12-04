@@ -81,3 +81,17 @@ opaque graph fixtures и локальный native material adapter. Пряма�
 matgen/procmat графов, UI import и bake остаются planned, не «уже поддерживаются».
 Общие UI/UX tokens/контракты — [STANDARD.md](../STANDARD.md), принятие у соседей
 требует отдельных изменений и тестов в их репозиториях.
+
+
+## Первый runtime-перенос постоянных каналов
+
+[docs/MATERIAL_BRIDGE.md](MATERIAL_BRIDGE.md) фиксирует следующую итерацию:
+mat-1 main прежний; mat-2 рабочая ветка `79c65b1ab0995e08988b07b76eeeb6216d785cd3`.
+Теперь есть UI import native JSON с явным dialect и lab.material/1, реальная
+preset-derived fixture matgen и два JSON из exported library procmat. Source CPU
+compile/validation + наш production GPU/GLB scenario проверены; исходные lab UI/GPU
+не запускались. Только постоянные PBR-каналы, инженерные данные из лабораторий
+игнорируются, полная graph conversion/bake остаются planned. MIT notice сохранён.
+В mat-2 также прочитаны новые LABS draft/parts exchange docs; appearance/1/scaleMm
+не объявлены принятыми здесь без согласования. Это дополняет, а не переписывает
+исторические записи выше.

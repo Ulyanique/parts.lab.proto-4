@@ -7,10 +7,15 @@ import ParamRow from "./inspector/ParamRow";
 import BomTab from "./inspector/BomTab";
 import DimsTab from "./inspector/DimsTab";
 import ExportBar from "./inspector/ExportBar";
+import MaterialBridge from "./inspector/MaterialBridge";
+import type { AppearanceBridge } from "../interop/appearanceBridge";
 import JsonTab from "./inspector/JsonTab";
 
 interface Props {
   cat: Catalog;
+  appearance?: { materialId: string; bridge: AppearanceBridge };
+  onAppearance: (materialId: string, bridge: AppearanceBridge) => void;
+  onClearAppearance: () => void;
   def: PartDef;
   resolved: Resolved;
   result: BuildResult | null;
@@ -31,6 +36,9 @@ interface Props {
 
 export default function Inspector({
   cat,
+  appearance,
+  onAppearance,
+  onClearAppearance,
   def,
   resolved,
   result,
@@ -169,6 +177,8 @@ export default function Inspector({
                 </div>
               </>
             )}
+            <MaterialBridge key={def.id} targets={[...new Set(result?.instances.flatMap((i) => i.part.bodies.map((b) => b.material)) ?? [])].map((id) => ({ id, name: cat.materials[id]?.name ?? id }))}
+              active={appearance} onApply={onAppearance} onClear={onClearAppearance} disabled={!canExport} />
           </div>
         )}
 
@@ -183,7 +193,7 @@ export default function Inspector({
         )}
       </div>
 
-      <ExportBar canExport={canExport} cat={cat} def={def} result={result} hidden={hidden} />
+      <ExportBar hasAppearance={Boolean(appearance)} canExport={canExport} cat={cat} def={def} result={result} hidden={hidden} />
     </aside>
   );
 }

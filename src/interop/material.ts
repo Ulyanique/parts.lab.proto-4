@@ -24,7 +24,7 @@ const validate = new Ajv({ strict: false, allErrors: false }).compile<MaterialPa
 const MAX_BYTES = 500_000, MAX_DEPTH = 48, MAX_ITEMS = 50_000;
 
 /** No network, evaluation, renderer or implicit graph conversion at the exchange boundary. */
-export function parseMaterialPackage(text: string): MaterialPackage {
+export function parseBoundedJson(text: string): unknown {
   if (new TextEncoder().encode(text).length > MAX_BYTES) throw new Error("material exchange: exceeds 500 KB");
   const input: unknown = JSON.parse(text);
   let items = 0;
@@ -38,6 +38,11 @@ export function parseMaterialPackage(text: string): MaterialPackage {
     }
   };
   visit(input, 0);
+  return input;
+}
+
+export function parseMaterialPackage(text: string): MaterialPackage {
+  const input = parseBoundedJson(text);
   if (!validate(input)) throw new Error(`material exchange: ${validate.errors?.[0]?.instancePath} ${validate.errors?.[0]?.message}`);
   const pkg = input;
   const film = pkg.appearance?.iridescenceThicknessNm;

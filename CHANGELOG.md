@@ -5,6 +5,8 @@
 ## [Unreleased]
 
 ### Added
+- Первый runtime-мост LABS mat.lab → parts.lab: реальный matgen preset и два exported procmat JSON, explicit dialect import/file/paste, постоянные PBR-каналы с loss diagnostics и обязательным подтверждением. Visual-only override текущей детали, без изменения массы/плотности/паспорта; procedural graphs/textures не исполняются и не запекаются.
+- Проверка actual-source fixtures в standards:check, 28 новых unit/negative tests и production browser сценарий material bridge/GLB/source round-trip/compact drawer. LABS-003 — experimenting, профиль lab.appearance.bridge/1 — partial.
 - Закреплено название **LABS**, назначение для широкого круга будущих проектов и постоянное правило развития в AGENTS.md. Добавлен LABS.md с циклом обратной связи, подключаемыми domain-профилями и шестью начальными идеями/экспериментами; schema IDs, форматы и runtime не меняются.
 - Candidate LABS Ecosystem Standard 0.1.0 для parts-1…4 + mat-1…2 на основе сверки STANDARD 1.3 proto-3: единицы/версии, data/material/UI/UX контракты, manifest профилей с evidence и план миграции без ложной общей совместимости.
 - `lab.material/1` JSON Schema и offline API: точный round-trip 21 native материала, явные matgen/procmat dialect IDs, opaque graph archive без исполнения или конвертации.
@@ -29,6 +31,8 @@
 - Документированные ограничения и текущий долг геометрии в `docs/RELIABILITY.md`.
 
 ### Fixed
+- Appearance update сохраняет Stage/renderer/геометрию и меняет только definitions; async GLB freshness учитывает display catalog, не выдаёт устаревший вид при неизменном BuildResult.
+- Vitest scope ограничен src/: ignored snapshots соседних репозиториев больше не учитываются как локальные conformance tests.
 - «Веер» PBR-бликов на торцах ISO 4017/4032: crease 32° смешивал нормали плоскости и фаски 30°. Согласован порог 28° с proto-3; геометрия/материалы не менялись.
 - Паспорт и checked не наследуются между разными деталями и не сливаются с базовой отметкой при extends.
 - JSON-редактор проверяет паспорт, один основной стандарт, дубликаты и календарную дату; legacy labels мигрируют без ложной эквивалентности.

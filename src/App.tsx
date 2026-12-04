@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { catalog } from "./catalog";
 import { BuildResult, PartDef, Quality, resolve } from "./engine/build";
+import { appearanceCatalog, type AppearanceBridge } from "./interop/appearanceBridge";
 import { reapplyMaterials } from "./engine/recolor";
 import { buildKey, isBuildCurrent } from "./engine/buildKey";
 import { buildInWorker } from "./engine/workerClient";
@@ -68,6 +69,10 @@ export default function App() {
   const baseDef = catalog.parts[selected] ?? catalog.parts["iso4017"];
   const def = customDefs[baseDef.id] ?? baseDef;
   const isCustomJson = Boolean(customDefs[baseDef.id]);
+  const [looks, setLooks] = useState<Record<string, { materialId: string; bridge: AppearanceBridge }>>({});
+  const look = looks[def.id];
+  const displayCatalog = useMemo(() => look ? appearanceCatalog(catalog, look.materialId, look.bridge) : catalog, [look]);
+  const clearLook = () => setLooks((prev) => { const next = { ...prev }; delete next[def.id]; return next; });
   const vals = values[def.id] ?? EMPTY;
   const sl = slots[def.id] ?? EMPTY_S;
   const resolved = useMemo(() => resolve(def, catalog, vals, sl), [def, vals, sl]);
@@ -145,6 +150,7 @@ export default function App() {
     [def.id],
   );
   const onReset = useCallback(() => {
+    setLooks((prev) => { const next = { ...prev }; delete next[def.id]; return next; });
     setValues((s) => {
       const next = { ...s };
       delete next[def.id];
@@ -201,7 +207,7 @@ export default function App() {
     });
   }, []);
 
-  const hasCustomParams = Object.keys(vals).length > 0 || Object.keys(sl).length > 0;
+  const hasCustomParams = Object.keys(vals).length > 0 || Object.keys(sl).length > 0 || Boolean(look);
   const gridCols =
     !compact && showLeft && showRight
       ? "grid-cols-[264px_minmax(0,1fr)_328px]"
@@ -237,7 +243,8 @@ export default function App() {
           />
         </Drawer>
         <Viewport
-          cat={catalog}
+          appearanceLabel={look?.bridge.source.name}
+          cat={displayCatalog}
           result={result}
           designation={resolved.designation}
           title={def.name[lang] || def.name.ru}
@@ -253,7 +260,10 @@ export default function App() {
         <Drawer side="right" compact={compact} open={rightOpen} title={lang === "en" ? "Inspector" : "Инспектор"}
           closeLabel={lang === "en" ? "Close inspector" : "Закрыть инспектор"} onClose={() => setMobilePanel(null)}>
           <Inspector
-            cat={catalog}
+            cat={displayCatalog}
+            appearance={look}
+            onAppearance={(materialId, bridge) => setLooks((prev) => ({ ...prev, [def.id]: { materialId, bridge } }))}
+            onClearAppearance={clearLook}
             def={def}
             resolved={resolved}
             result={result}

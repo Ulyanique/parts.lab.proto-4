@@ -9,6 +9,7 @@ import AxesIndicator from "./viewport/AxesIndicator";
 
 interface Props {
   cat: Catalog;
+  appearanceLabel?: string;
   result: BuildResult | null;
   designation: string;
   title: string;
@@ -22,7 +23,7 @@ interface Props {
   onOpts: (o: StageOptions) => void;
 }
 
-export default function Viewport({ cat, result, designation, title, isAssembly, opts, hidden, hover, busy, stale, error, onOpts }: Props) {
+export default function Viewport({ cat, appearanceLabel, result, designation, title, isAssembly, opts, hidden, hover, busy, stale, error, onOpts }: Props) {
   const host = useRef<HTMLDivElement>(null);
   const stage = useRef<Stage | null>(null);
   const lastId = useRef("");
@@ -30,7 +31,6 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
 
   useEffect(() => {
     const s = new Stage(host.current!);
-    s.setMaterialDefs(cat.materials);
     s.onAxes(setAxes);
     stage.current = s;
     (window as any).__stage = s;
@@ -41,7 +41,9 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
       if ((window as any).__stage === s) delete (window as any).__stage;
       lastId.current = "";
     };
-  }, [cat]);
+  }, []);
+
+  useEffect(() => { stage.current?.setMaterialDefs(cat.materials); }, [cat.materials]);
 
   useEffect(() => {
     const s = stage.current;
@@ -49,7 +51,7 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
     s.setModel(result, result.id !== lastId.current);
     lastId.current = result.id;
     s.setHidden(hidden);
-  }, [result, cat]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [result]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => stage.current?.applyOptions(opts), [opts, cat]);
   useEffect(() => stage.current?.setHidden(hidden), [hidden, cat]);
@@ -84,6 +86,7 @@ export default function Viewport({ cat, result, designation, title, isAssembly, 
       <div className="viewport-heading pointer-events-none absolute left-4 top-3 max-w-[70%]">
         <div className="mono text-[13px] font-semibold text-zinc-900">{designation}</div>
         <div className="text-[11px] text-zinc-600">{title}</div>
+        {appearanceLabel && <div className="mt-1 text-[10px] text-amber-800">LABS partial · {appearanceLabel} · только внешний вид, плотность от детали</div>}
       </div>
 
       <div className="viewport-stats pointer-events-none absolute right-4 top-3 text-right text-[10px] leading-4 text-zinc-500">

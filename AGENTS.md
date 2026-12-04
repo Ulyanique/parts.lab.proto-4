@@ -101,6 +101,10 @@ ui / entry         (компоненты, связывание состояни�
 тестам. Перед завершением — `npm run standards:check` (также входит в verify).
 Общие UI метрики/палитры менять в `standards/ui.tokens.json`, затем
 `npm run standards:tokens`; generated CSS вручную не редактировать.
+Первый partial appearance bridge, реальные fixtures и правила UI/GLB —
+[docs/MATERIAL_BRIDGE.md](docs/MATERIAL_BRIDGE.md). Не превращать constant-channel
+preview в «полную конвертацию графов», не переносить density из appearance в массу.
+Reference snapshots в ignored out/ не являются локальными тестами: Vitest scope — src/.
 Материалы переносить с явным dialect/version и единицами; одинаковое `procmat/1`
 у двух лабораторий не означает одинаковый DSL. Не выдавать opaque archive за graph import.
 

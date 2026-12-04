@@ -1,3 +1,4 @@
+import { runMaterialBridgeChecks } from "./browser/material-bridge.mjs";
 import { runProcessChecks } from "./browser/processes.mjs";
 import assert from "node:assert/strict";
 import { runMaterialChecks } from "./browser/materials.mjs";
@@ -208,6 +209,7 @@ try {
   await page.screenshot({ path: "out/browser-geometry.png" });
   await runResponsiveChecks(browser, "http://localhost:4174");
   await runShadingChecks(browser, "http://localhost:4174");
+  await runMaterialBridgeChecks(browser, "http://localhost:4174");
   await runMaterialChecks(browser, "http://localhost:4174");
   await runProcessChecks(browser, "http://localhost:4174");
   // The no-Worker fallback must load the same kernel, not a second boolean engine.

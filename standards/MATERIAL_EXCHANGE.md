@@ -45,7 +45,8 @@ Schema: `schemas/material.schema.json` (Draft-07, offline). `$id` — идент
 **только** parts-native dialect, проверяет совпадение native name/density/PBR с
 portable секциями и возвращает `{id, definition}`. Конфликт 7.85↔7850 — ошибка,
 не повод молча умножать или выбирать одну из копий. Ничего не применяется в UI/каталог
-автоматически. Для appearance-only/других диалектов нужен явный адаптер и плотность.
+автоматически. Для appearance-only/других диалектов нужен явный адаптер;
+инженерный материал требует плотности, visual-only override сохраняет её от детали.
 
 Native schema v1 намеренно закрыта: неизвестные MaterialDef fields требуют нового
 контракта/версии и теста сохранности, а не тихого удаления. Все 21 текущих определения
@@ -57,8 +58,11 @@ Native schema v1 намеренно закрыта: неизвестные Mater
 `examples/{matgen,procmat}-graph.json` — минимальные **иллюстрации opaque payload**, не
 подтверждённые исполнимые графы и не заимствованные проверенные лабораторные пресеты.
 
-Нет интегрированных UI import/export кнопок нового envelope, graph conversion,
-texture URI/zip загрузчика, baked maps или подмены существующих GLB/JSON formats.
+Есть отдельный **partial appearance bridge**: [docs/MATERIAL_BRIDGE.md](../docs/MATERIAL_BRIDGE.md).
+UI принимает graph envelope либо native JSON с явно выбранным dialect; переносит
+только constant PBR subset, сохраняет unsupported source и предупреждает о потерях.
+Это не меняет семантику parse/unpack выше и не позволяет передавать graph в native
+PARTGEN unpack. Полной graph conversion, texture URI/zip загрузчика и baked maps нет.
 Текущий JSON export деталей и legacy deep links не меняются. Profile implemented
 означает только это API/schema/fixtures/negative tests; межпродуктовый графовый обмен
 пока planned. Следующий этап — согласовать dialect registry и общий набор semantic

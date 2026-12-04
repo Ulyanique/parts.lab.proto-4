@@ -55,6 +55,7 @@
 | lab.ui/1 | partial: tokens подключены, responsive/focus/touch и reduced CSS motion gate | observed source only, migration planned |
 | parts.passport/1 | implemented metadata schema/semantics, 0 checked | отдельные реализации, новый аудит здесь не выполнялся |
 | parts.geometry/1 | partial: topology/normal/process tests, не полная инженерная сертификация | нет нового conformance результата |
+| lab.appearance.bridge/1 | partial: постоянные PBR-каналы matgen/procmat → visual override → GLB, без изменения engineering | реальные source fixtures, без изменения кода лабораторий |
 | lab.graph.adapter/1 | planned: настоящей matgen↔procmat конвертации нет | требуется согласование DSL/units/fixtures |
 
 Источник правды о локальных возможностях — `ecosystem.json` + evidence и результат
@@ -110,3 +111,22 @@
   Сохраняются предыдущие результаты и ограничения в docs/RELIABILITY.md.
 - Никаких изменений реальных `.github/workflows/`, обновления зависимостей,
   записи в другие репозитории или автоматического признания ими стандарта нет.
+
+
+## Первый практический материальный мост
+
+Следующая итерация после исходной общей спецификации:
+[docs/MATERIAL_BRIDGE.md](../docs/MATERIAL_BRIDGE.md). Mat-2 рабочая ветка обновлена
+до `79c65b1ab0995e08988b07b76eeeb6216d785cd3`, mat-1 SHA прежний. Реальные graph
+fixtures проверены source CPU compiler/validator и нашим production WebGL/GLB.
+Частичный constant-channel adapter — не полная конвертация графов и не pixel parity.
+
+Проверки этой итерации: **329 локальных тестов / 36 suites**, typecheck/audit/build
+и полный production browser PASS. Добавлены 28 unit/negative tests и material-bridge
+browser сценарий, включая raw dialect selection, untouched mass/density/Stage/geometry,
+source round-trip, stale GLB cancellation, compact inspector/touch targets.
+Просмотрены свежие screenshots plastic/bubble/carpaint и desktop/mobile inspector.
+Геометрия/каталог не менялись, новый catalog sweep не запускался. Vitest теперь явно
+ограничен `src/**/*.test.{ts,tsx}`: чужие тесты из ignored source snapshots не входят
+в локальное conformance evidence. Четыре source suites mat-2 (24 теста) также прошли
+при первоначальном прогоне, но не включены в итоговые 329 локальных тестов.

@@ -66,10 +66,14 @@ STANDARD 1.3 из proto-3; это не заявление, что все про�
 
 В proto-4 подключены [semantic UI tokens](standards/ui.tokens.json) и
 [офлайн gate](scripts/check-standards.ts); новый [material exchange API](standards/MATERIAL_EXCHANGE.md)
-сохраняет native материалы без потерь. Импорт графов/новые UI import-кнопки и
-универсальная конвертация каталогов пока не реализованы.
+сохраняет native материалы без потерь. [Первый материальный мост](docs/MATERIAL_BRIDGE.md)
+уже переносит постоянный PBR subset из реальных matgen/procmat JSON в отдельный
+visual override детали и GLB. В инспекторе: **Параметры → LABS · Внешний вид из mat.lab**.
+Процедурные карты/полная конвертация графов и универсальная конвертация каталогов
+ещё не реализованы; потери требуют явного подтверждения. Плотность и масса не меняются.
 
 ## Документация
+- [docs/MATERIAL_BRIDGE.md](docs/MATERIAL_BRIDGE.md) — первый partial PBR мост, реальные fixtures, UI import и границы экспорта.
 - [standards/UI_UX.md](standards/UI_UX.md) — общие UI/UX контракты и границы внедрения.
 - [docs/MATERIAL_SOURCES.md](docs/MATERIAL_SOURCES.md) — развивающиеся mat.lab.proto-1/2, журнал сверки и границы переноса.
 - [docs/PROCESSES.md](docs/PROCESSES.md) — явная разметка обработки, анизотропия, совместимые коды proto-3 и ограничения направлений.

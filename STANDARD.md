@@ -92,6 +92,9 @@ UI-подходы и правила обмена учтены как источ�
 
 Проверяемая граница уже есть: [standards/MATERIAL_EXCHANGE.md](standards/MATERIAL_EXCHANGE.md),
 JSON Schema, три примера и `src/interop/material.ts`.
+Отдельный экспериментальный профиль `lab.appearance.bridge/1` — **partial**:
+[материальный мост](docs/MATERIAL_BRIDGE.md), реальные source fixtures, UI import
+и constant PBR→деталь→GLB. Он не заменяет planned полноценный graph adapter.
 
 - Appearance (PBR), engineering (density) и native graph — разные секции.
   Отсутствующую плотность MUST NOT угадывать по цвету/названию пресета.
@@ -140,7 +143,7 @@ verify, test:browser и domain audit. Версии инструментария 
 механически; contracts и fixtures важнее одинаковой minor-версии зависимости.
 
 В proto-4 `npm run verify` включает `standards:check`. Он офлайн проверяет manifest,
-наличие evidence-файлов, token drift, примеры и round-trip 21 материала; это не запуск
+наличие evidence-файлов, token drift, примеры, три actual-source appearance fixtures и round-trip 21 материала; это не запуск
 соседних проектов и не доказательство истинности всех заявлений manifest.
 Production browser проверяет реальные Worker/WebGL/shader console errors, freshness,
 focus/keyboard/touch/resize; снимки просматриваются человеком. Полный WCAG, Safari,

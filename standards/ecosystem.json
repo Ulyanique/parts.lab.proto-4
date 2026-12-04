@@ -80,6 +80,17 @@
         "evidence": [
           "docs/MATERIAL_SOURCES.md"
         ]
+      },
+      {
+        "id": "lab.appearance.bridge",
+        "version": "1",
+        "status": "partial",
+        "evidence": [
+          "src/interop/appearanceBridge.ts",
+          "src/interop/__tests__/appearanceBridge.test.ts",
+          "scripts/browser/material-bridge.mjs",
+          "docs/MATERIAL_BRIDGE.md"
+        ]
       }
     ]
   }

@@ -6,6 +6,7 @@ import tokens from "../standards/ui.tokens.json";
 import materials from "../src/catalog/materials.json";
 import type { MaterialDef } from "../src/engine/build";
 import { packPartsMaterial, parseMaterialPackage, unpackPartsMaterial } from "../src/interop/material";
+import { inspectAppearance } from "../src/interop/appearanceBridge";
 import { tokenCss } from "./standards/tokens";
 
 // Offline contract gate: never fetch or write neighboring repositories.
@@ -30,4 +31,8 @@ for (const [id, def] of Object.entries(materials)) {
   ensure(JSON.stringify(back.definition) === JSON.stringify(def), `${id}: native material round-trip changed data`);
 }
 for (const file of ["parts-material.json", "matgen-graph.json", "procmat-graph.json"]) parseMaterialPackage(readFileSync(`standards/examples/${file}`, "utf8"));
-console.log(`Standards candidate ${manifest.standardVersion}: ${manifest.projects.length} projects, ${manifest.local.profiles.length} local profiles, ${Object.keys(materials).length} native material round-trips, 3 exchange examples, UI token/breakpoint checks passed. This is not ecosystem-wide conformance.`);
+for (const file of ["matgen-plastic", "procmat-bubble", "procmat-carpaint"]) {
+  const report = inspectAppearance(readFileSync(`standards/fixtures/material-bridge/${file}.json`, "utf8"));
+  ensure(report.status === "partial" && report.source.source.revision, `${file}: missing partial status/source SHA`);
+}
+console.log(`Standards candidate ${manifest.standardVersion}: ${manifest.projects.length} projects, ${manifest.local.profiles.length} local profiles, ${Object.keys(materials).length} native material round-trips, 3 exchange examples, 3 actual-source partial appearance fixtures, UI token/breakpoint checks passed. This is not ecosystem-wide conformance.`);
