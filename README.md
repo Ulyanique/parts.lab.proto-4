@@ -50,6 +50,7 @@ npm run test:catalog:report # диагностика без падения на 
 CI-шаблон требует ручного переноса из `.github/workflows-updates/` в `.github/workflows/`.
 
 ## Документация
+- [docs/SHADING.md](docs/SHADING.md) — исправление «веера» бликов на плоских торцах, метрики и регрессии.
 - [docs/PASSPORT.md](docs/PASSPORT.md) — общий паспорт стандартов, миграция, аудит и ограничения.
 - [ARCHITECTURE.md](ARCHITECTURE.md) — архитектура слоёв и поток данных.
 - [AGENTS.md](AGENTS.md) — универсальный стандарт максимальной модульности кода (MMS) и карта слоёв проекта.

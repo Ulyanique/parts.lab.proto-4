@@ -86,3 +86,12 @@ src/viewer/       src/export/        (Adapters: Three.js сцена и эксп�
   `exporters.toJSON` добавляет `passport`, сохраняя прежний массив строк `standards`.
 - `scripts/audit-passports.ts`: offline CLI, сырой каталог + filename/id, JSON-отчёт;
   `verify` объединяет типы/тесты/audit/build. Browser и geometry sweep остаются отдельными.
+
+
+## Политика сглаживания
+- `engine/mesh.ts`, `DEFAULT_CREASE_DEG = 28`: отделяет торец от обработанной фаски 30°,
+  сохраняя сглаживание круглых поверхностей. Тот же default выбран в proto-3.
+- `viewer/render.ts` и OBJ/GLB используют общий render-data путь; изменение нормалей
+  не должно менять authoritative `MeshData.pos/idx`, позиции, UV, массу или объём.
+- Проверки: `engine/__tests__/renderNormals.test.ts`, `scripts/browser/shading.mjs`;
+  измерения и пределы этого эвристического порога — `docs/SHADING.md`.

@@ -171,3 +171,9 @@ npm run test:catalog   # прогон всех деталей и таблиц к
 - 176 tests / 30 suites, production browser и 551 draft пройдены. Источники/ограничения: `docs/PASSPORT.md`, журнал `docs/UNIFICATION.md`.
 
 - Обмен в соседних PR #2: комментарии не опубликованы — GitHub integration вернула 403 (GraphQL/REST). Адресные тексты для ручной отправки сохранены в `docs/EXCHANGE.md`; не заявлять, что соседи уведомлены.
+
+
+### Нормали торца/фаски (2026-12-03)
+- По скриншотам пользователя воспроизведён «веер»: crease 32° смешивал нормали торца с фаской 30°. У M10 верхние normal отклонялись до 29,91°; default 28° даёт 0° (как политика proto-3).
+- Прочитаны актуальные primitive normals proto-1/2 и finalize proto-3; точные SHA/файлы — `docs/SHADING.md`. Код соседей не менялся.
+- Не лечить этот дефект roughness/светом/global flat shading и не менять позиции/индексы. 20 shading tests + production GPU checks; 196 tests / 31 suites, verify/browser pass. Порог остаётся эвристикой, не универсальной заменой surface tags.

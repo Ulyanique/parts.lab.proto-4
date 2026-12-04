@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { runShadingChecks } from "./browser/shading.mjs";
 import { runResponsiveChecks } from "./browser/responsive.mjs";
 import { mkdir, readFile } from "node:fs/promises";
 import chromium, { inflate, setupLambdaEnvironment } from "@sparticuz/chromium";
@@ -204,6 +205,7 @@ try {
   await mkdir("out", { recursive: true });
   await page.screenshot({ path: "out/browser-geometry.png" });
   await runResponsiveChecks(browser, "http://localhost:4174");
+  await runShadingChecks(browser, "http://localhost:4174");
   // The no-Worker fallback must load the same kernel, not a second boolean engine.
   await page.addInitScript(() => { window.Worker = undefined; });
   await page.goto("http://localhost:4174/?part=iso4017");

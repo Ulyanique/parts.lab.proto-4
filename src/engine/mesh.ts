@@ -171,7 +171,10 @@ export interface RenderData {
   uv: Float32Array;
 }
 
-export function toRenderData(m: MeshData, creaseDeg = 32, uvScale = 0.12): RenderData {
+/** Keep 30° machined chamfers separate from planar caps (same default as proto-3). */
+export const DEFAULT_CREASE_DEG = 28;
+
+export function toRenderData(m: MeshData, creaseDeg = DEFAULT_CREASE_DEG, uvScale = 0.12): RenderData {
   const P = m.pos;
   const I = m.idx;
   const nv = P.length / 3;
