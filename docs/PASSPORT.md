@@ -95,3 +95,6 @@ checked. Отчёт: `parts.lab.passport-audit/v1`, total/valid/checked/issues; 
 - `--require-checked`: ожидаемый exit 1, не замаскированная зелёная проверка.
 
 Другие репозитории не изменялись. Протокол и сверенные SHA — [UNIFICATION.md](UNIFICATION.md).
+
+Адресные заметки для соседних проектов и честный статус их публикации:
+[EXCHANGE.md](EXCHANGE.md). GitHub integration не разрешила добавить комментарии (403).

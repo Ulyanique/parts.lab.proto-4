@@ -169,3 +169,5 @@ npm run test:catalog   # прогон всех деталей и таблиц к
 - `designations` и export `standards: string[]` сохранены; новый `passport` аддитивен. Legacy JSON editor labels мигрируют консервативно, без автоматического `=`/checked.
 - `npm run verify`: typecheck/tests/audit/build; `audit --require-checked` — отдельный строгий gate (сейчас ожидаемо exit 1). Это не нормативная сверка размеров.
 - 176 tests / 30 suites, production browser и 551 draft пройдены. Источники/ограничения: `docs/PASSPORT.md`, журнал `docs/UNIFICATION.md`.
+
+- Обмен в соседних PR #2: комментарии не опубликованы — GitHub integration вернула 403 (GraphQL/REST). Адресные тексты для ручной отправки сохранены в `docs/EXCHANGE.md`; не заявлять, что соседи уведомлены.
