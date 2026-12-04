@@ -32,6 +32,9 @@ https://drive.google.com/drive/folders/1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz
 - REPOSITORIES-USED.md — **внешние инструменты, используемые проектами**, не участники LABS.
 - REPOSITORIES-CANDIDATES.md — потенциально полезные репозитории;
   PROTO4-PRACTICES.md дополняет фактическое применение внешних инструментов.
+- IDEAS.md — реестр идей развития LABS со статусами (дополнение proto-3).
+- Подпапка `standards/` — нормативная часть с кодами правил, токенами, раскладкой клавиш, схемами
+  и `manifest.json` (дополнение proto-3; в репозитории proto-3 — `standards/`, корень этой папки — `standards/shared/`).
 
 ## Явная синхронизация без потери независимых правок
 

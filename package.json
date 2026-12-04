@@ -15,9 +15,11 @@
     "test:catalog": "tsx scripts/test-all.ts",
     "test:catalog:report": "npm run test:catalog -- --report-only",
     "test:browser": "npm run build && node scripts/test-browser.mjs",
-    "standards:check": "tsx scripts/check-standards.ts && npm run labs:check",
+    "standards:check": "tsx scripts/check-standards.ts && npm run labs:check && npm run labs:test",
     "standards:tokens": "tsx scripts/check-standards.ts --write-tokens",
-    "labs:check": "node scripts/check-labs-docs.mjs"
+    "labs:check": "node scripts/check-labs-docs.mjs",
+    "labs:plan": "node scripts/plan-labs-sync.mjs",
+    "labs:test": "node --test scripts/labs/*.test.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0",

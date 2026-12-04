@@ -241,3 +241,11 @@ LABS развивается для широкого круга будущих п
 - surface rules задаются явно; никаких автоматических «revolve → turned». Десять целевых деталей, с extends; геометрия/числа прежние, назначения — визуальные предположения.
 - В tagged CSG используются faceID без asOriginal. Vertex-property адаптация со считыванием первого угла скрывала mixed codes на копланарном union. Регрессия и границы: `docs/PROCESSES.md`.
 - 254 tests / 33 suites, 551 draft и production browser pass. Точная геометрическая идентичность 10×3; 12 GPU process codes/cover attenuation. Нет полного каталожного parity, feature-local frames и запекания process shader в GLB.
+
+### Проверка обмена LABS docs
+
+Перед записью использовать read-only `npm run labs:plan -- --remote <snapshot>`
+по [инструкции](docs/labs/SYNC-TOOL.md). Exit 2 означает review, не успешный sync.
+Если обмен отложен, сохранить base hashes receipt и указать pending SHA256/reason;
+не выдавать локальную новую версию за уже записанную в Drive. `labs:test` проверяет
+сценарии отдельно от Vitest приложения и включён в standards:check.

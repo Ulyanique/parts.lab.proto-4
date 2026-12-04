@@ -92,3 +92,6 @@ visual override детали и GLB. В инспекторе: **Параметр
 [Практики proto-4 / установка Sparticuz](docs/labs/PROTO4-PRACTICES.md) ·
 [Кандидаты для изучения](docs/labs/REPOSITORIES-CANDIDATES.md).
 Папка обмена экосистемы: [arena.ai/LABS](https://drive.google.com/drive/folders/1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz).
+
+План сверки без перезаписи: `npm run labs:plan -- --remote out/labs/drive-snapshot.json`;
+[формат снимка, конфликты и pending debt](docs/labs/SYNC-TOOL.md).

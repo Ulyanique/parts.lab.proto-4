@@ -4,25 +4,35 @@
   "implementationRevision": "40338ce",
   "driveFolderId": "1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz",
   "scope": "Drive ↔ parts.lab.proto-4 only; snapshot equality, not live sync or profile adoption",
-  "verification": "Drive md5Checksum re-read after writes; local bytes match all 14 documents. MD5 is a transport equality check, not a security signature.",
+  "verification": "Incoming diffs reviewed; participant conflict merged preserving proto-3 self-report, post-write Drive MD5 re-read. Seventeen documents equal supplied observed hashes; not a live freshness guarantee.",
   "syncDebt": [
     "Other project repositories have not been updated by this exchange; reconcile there during their active tasks.",
-    "Original proto-1 package links to AGENTS/project paths retain proto-1 context; use its pinned source links, not proto-4 AGENTS as evidence."
+    "Original proto-1 package links to AGENTS/project paths retain proto-1 context; use its pinned source links, not proto-4 AGENTS as evidence.",
+    "Remote standards/ subfolder mentioned by proto-3 is outside this flat document receipt; normative profiles have not been reconciled/adopted here.",
+    "Reports from mat.proto-2/proto-3 retained as source observations, not independently rerun tests. Source labels dated 2026-12-04 retained."
   ],
   "files": [
     {
       "path": "docs/labs/EXCHANGE.md",
       "driveId": "1C_Kk9Is1qDAKBBjAmC9SQUpd4-_9XnAu",
-      "driveMd5": "7414c834a440df16f2a41466c2e09117",
-      "sha256": "81f5b3315af05670697e1cba6854bf7b6fabc2fae3d1641be5159f8bf70797ad",
-      "action": "merged"
+      "driveMd5": "9401bb5a50ff7a288d145a436d464fdc",
+      "sha256": "4f577f354aa018c4b2b158d60c52098712e1dd4b97ee631c8b2db2f467a75c78",
+      "action": "imported-reviewed",
+      "previousBase": {
+        "driveMd5": "7414c834a440df16f2a41466c2e09117",
+        "sha256": "81f5b3315af05670697e1cba6854bf7b6fabc2fae3d1641be5159f8bf70797ad"
+      }
     },
     {
       "path": "docs/labs/SYNC.md",
       "driveId": "1pJwm6_4XLZYBww9Td6QDLcB1v33Ov9f4",
-      "driveMd5": "b5017551f7e29ae2094a0ac81e4030ec",
-      "sha256": "8a7552a2d2e303cc32b468d79080067693ca89c1e888e02a79ea665bb02ea98b",
-      "action": "created"
+      "driveMd5": "eb1402acef75ad1265677d8db4bc74ab",
+      "sha256": "3d78069d4e107498f12620178a917f60a531327d33ee68d750dfad5104f8cad2",
+      "action": "imported-reviewed",
+      "previousBase": {
+        "driveMd5": "b5017551f7e29ae2094a0ac81e4030ec",
+        "sha256": "8a7552a2d2e303cc32b468d79080067693ca89c1e888e02a79ea665bb02ea98b"
+      }
     },
     {
       "path": "docs/labs/PROTO4-PRACTICES.md",
@@ -34,37 +44,57 @@
     {
       "path": "docs/labs/PARTICIPANTS.md",
       "driveId": "1SwnjS12KcHUK1FViwCoDjvAubSqCw80e",
-      "driveMd5": "a11cfd3429ee48ab94160013ba48b838",
-      "sha256": "eb8a5b0b3fa89c683c0efcb140fe611fe35a82fb39264ff23733249957e51ff1",
-      "action": "created"
+      "driveMd5": "c65d33a856f34f3b39b4f224b40608c9",
+      "sha256": "0db85a1bce80355ee44a4f2fe89fded5761622bfc91d1c68eb894eceb1e551ac",
+      "action": "merged",
+      "previousBase": {
+        "driveMd5": "a11cfd3429ee48ab94160013ba48b838",
+        "sha256": "eb8a5b0b3fa89c683c0efcb140fe611fe35a82fb39264ff23733249957e51ff1"
+      }
     },
     {
       "path": "docs/labs/REPOSITORIES-CANDIDATES.md",
       "driveId": "16Pe4zEgCmR_aeIqAhlGUzpysSFpYsYYc",
-      "driveMd5": "b946ae3b9bd22b633017ab4e2cb27eaa",
-      "sha256": "c5454eb4b956ea363e52e82a07d9b3f53530a0280256311f569a871f8105d337",
-      "action": "imported-unchanged"
+      "driveMd5": "144ec05ef2b4f79e588083f20d5eb094",
+      "sha256": "e9fb5e64739f92d6d2868c4b760f02182ad384281ce3ffb36b11fc3a0908a98d",
+      "action": "imported-reviewed",
+      "previousBase": {
+        "driveMd5": "b946ae3b9bd22b633017ab4e2cb27eaa",
+        "sha256": "c5454eb4b956ea363e52e82a07d9b3f53530a0280256311f569a871f8105d337"
+      }
     },
     {
       "path": "docs/labs/PRACTICES.md",
       "driveId": "14qAYEMp-n_a9Kt0VQQfFxlfBMyXPyQWx",
-      "driveMd5": "ee4cc18de5d86f186a1f7c8ad2377e4f",
-      "sha256": "4e04f36e8b1cc0edd9e977286f1487142715c7cf8af215bcd332812290d5227b",
-      "action": "imported-unchanged"
+      "driveMd5": "66001c0ff4edfbb556b7cd6162f51917",
+      "sha256": "c890530ebe4fd2b9c99021be0bdbff3d088088068563acbc0e70d398f8b2fc53",
+      "action": "imported-reviewed",
+      "previousBase": {
+        "driveMd5": "ee4cc18de5d86f186a1f7c8ad2377e4f",
+        "sha256": "4e04f36e8b1cc0edd9e977286f1487142715c7cf8af215bcd332812290d5227b"
+      }
     },
     {
       "path": "docs/labs/REPOSITORIES-USED.md",
       "driveId": "1rNQAB_MPD7_7XGYEYseNgpyuVSMMQBaW",
-      "driveMd5": "c352f68abc0630c57812b6d1e650e0e5",
-      "sha256": "323f8d720a4ed6b6c617a4e3f81b59a82fabc48882d7f7454e819e1bba021bab",
-      "action": "imported-unchanged"
+      "driveMd5": "13f38938040a72a4ea02e20c12c272ee",
+      "sha256": "ba491f89e8dbfbaa581fefdc24ca900215e66ad9e695898d0860c600908c48a9",
+      "action": "imported-reviewed",
+      "previousBase": {
+        "driveMd5": "c352f68abc0630c57812b6d1e650e0e5",
+        "sha256": "323f8d720a4ed6b6c617a4e3f81b59a82fabc48882d7f7454e819e1bba021bab"
+      }
     },
     {
       "path": "docs/labs/BROWSER-TESTING.md",
       "driveId": "1ybTQIYPwByHtu7f5oJ5W5Pck-20ZLblO",
-      "driveMd5": "921f608ea1f059cc3ec6031fb8892cb1",
-      "sha256": "0be0322f87a183ea28f0642c961588cbfd416a1dee86294f6e4f7fb1945acadf",
-      "action": "imported-unchanged"
+      "driveMd5": "4f7d43a42944765badf8a7805a6de466",
+      "sha256": "042fdd75bc242b917883c79d6d4756acd1b7fb9d0deec0983af5c0f4abdef9c0",
+      "action": "imported-reviewed",
+      "previousBase": {
+        "driveMd5": "921f608ea1f059cc3ec6031fb8892cb1",
+        "sha256": "0be0322f87a183ea28f0642c961588cbfd416a1dee86294f6e4f7fb1945acadf"
+      }
     },
     {
       "path": "docs/exchange/parts-proto-1-cage-worker-2026-12-03.md",
@@ -76,37 +106,78 @@
     {
       "path": "docs/labs/UI-UX.md",
       "driveId": "15WhJdkiuNEQ4kFjgESkvLavMzKlTo88l",
-      "driveMd5": "d8168280257825a9becf835721a12e9d",
-      "sha256": "512b91ce684146e03aca32cd32f9695bd4fb53ab56449afa6363ab5b8ef0b576",
-      "action": "imported-unchanged"
+      "driveMd5": "c676cb2a422589c642ad2f65e6b27f9a",
+      "sha256": "027b4889ab5491e5cb9351e8f200a4d74eb13414fe5fa34c4c8e121a8cb2a34b",
+      "action": "imported-reviewed",
+      "previousBase": {
+        "driveMd5": "d8168280257825a9becf835721a12e9d",
+        "sha256": "512b91ce684146e03aca32cd32f9695bd4fb53ab56449afa6363ab5b8ef0b576"
+      }
     },
     {
       "path": "docs/labs/ROADMAP.md",
       "driveId": "1aXfrOPt5jN9xMJFaXFBj-iVgCXhbAu36",
-      "driveMd5": "ea5b0ea54d05ef93f3503891f672e6b9",
-      "sha256": "a500f7d4237e465b6d88458400dbc23353e7a1ceaea45d800cc9c1ece999a125",
-      "action": "imported-unchanged"
+      "driveMd5": "65350e840c73781b7e3a4be1549b8d26",
+      "sha256": "4968ead653ff7f26818c5f029159d6fd91c8ca59893346a8c80c5caa0df74973",
+      "action": "imported-reviewed",
+      "previousBase": {
+        "driveMd5": "ea5b0ea54d05ef93f3503891f672e6b9",
+        "sha256": "a500f7d4237e465b6d88458400dbc23353e7a1ceaea45d800cc9c1ece999a125"
+      }
     },
     {
       "path": "docs/labs/INTEROPERABILITY.md",
       "driveId": "1gYt1_OWCCNqJKLQ9eAk5wqmCAHyvPDW_",
-      "driveMd5": "5c03e50057f6bab3167ee83028129592",
-      "sha256": "5b3055f7dbf9bd033e0217d3ec8a8d1acd3163854188f6ce692fcce581d2dacc",
-      "action": "imported-unchanged"
+      "driveMd5": "8ebae175944074b0ca6fac28b5006865",
+      "sha256": "0f34e12655309e9547e14df128962611ca7821b7cb0406f5d4d41e1e860ea4a8",
+      "action": "imported-reviewed",
+      "previousBase": {
+        "driveMd5": "5c03e50057f6bab3167ee83028129592",
+        "sha256": "5b3055f7dbf9bd033e0217d3ec8a8d1acd3163854188f6ce692fcce581d2dacc"
+      }
     },
     {
       "path": "docs/labs/FOUNDATION.md",
       "driveId": "1IWaStgflfI5Llm0hsvoFdy5h38OXLVWE",
-      "driveMd5": "f5038a7eeae45783ee54552f609e7398",
-      "sha256": "6d3936df5af9aaf96f7410767532591482ee303c4a7c9ffaa1b866d5f07ea5e4",
-      "action": "imported-unchanged"
+      "driveMd5": "d87d38cddba8eb256034b6dafdfb6f5a",
+      "sha256": "80a79e5519847c0422cfd06e141211d42522d39ac3d830e2c0e61fc6dd0ddc94",
+      "action": "imported-reviewed",
+      "previousBase": {
+        "driveMd5": "f5038a7eeae45783ee54552f609e7398",
+        "sha256": "6d3936df5af9aaf96f7410767532591482ee303c4a7c9ffaa1b866d5f07ea5e4"
+      }
     },
     {
       "path": "docs/labs/README.md",
       "driveId": "1oG-TaUR_KGlam1jGLdEh-H52--CkEKjd",
-      "driveMd5": "34c366668778e222909c09c5a3ee414e",
-      "sha256": "05a71349a2e3fad6f88c911be1e71c3e53f2718f0e86fb20456e848655334f35",
-      "action": "imported-unchanged"
+      "driveMd5": "5b35bc2cca72159e22fda93429f1131a",
+      "sha256": "66b3bc3fe2c70ad21ecbe289cf6a03ffaf01b8931341aa091d5ad7b73d0954a2",
+      "action": "imported-reviewed",
+      "previousBase": {
+        "driveMd5": "34c366668778e222909c09c5a3ee414e",
+        "sha256": "05a71349a2e3fad6f88c911be1e71c3e53f2718f0e86fb20456e848655334f35"
+      }
+    },
+    {
+      "path": "docs/labs/SYNC-TOOL.md",
+      "driveId": "1DZhMLwo0v4qSdcgP1ejEjaGa8znCsDgF",
+      "driveMd5": "f9ddf41f7c2ec820d887e2f6b13d7d47",
+      "sha256": "4a1f9bd1b9a6101838ba601a5b7a739612748fa53c7ca04d2d116d164858ffe9",
+      "action": "created"
+    },
+    {
+      "path": "docs/labs/IDEAS.md",
+      "driveId": "1dBCtVZ3ctWJsoPLxNPzl96s7lmvSV1Pk",
+      "driveMd5": "ddf036b4eef01e8357fe2defa36ba37c",
+      "sha256": "1ddf697f40928e9038778965248543fa37e0264553b828a3a45ee7d7e76ed35a",
+      "action": "imported-reviewed"
+    },
+    {
+      "path": "docs/exchange/parts-cage-audit-2026-12-03.md",
+      "driveId": "1mhoJD_Wxq-oqn6hO1gcVC-nqRw9zw1fX",
+      "driveMd5": "c6a3dffbe1364455294c009accb3b8bf",
+      "sha256": "4fd47bd5906f3ee30138ccf4362a75b138dd2cd6cc4be0225ec5b5037f7d5502",
+      "action": "imported-reviewed"
     }
   ]
 }

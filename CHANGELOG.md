@@ -84,3 +84,22 @@
 - Added offline `labs:check` receipt guard to standards:check. It detects local snapshot
   drift, not live Drive freshness. Other repositories/adoption remain separate work.
 - Documentation ESM browser smoke executed with packaged Chromium 158.0.8127.0.
+
+## LABS sync planner and real three-way reconciliation · 2026-12-03
+
+- Added pure read-only `labs:plan`: base/local/remote classification, review-only
+  upload/download/convergence, conflicts, missing files, metadata and untracked files.
+  Rejects incomplete listings, wrong folders/parents, duplicate IDs/paths and unsafe
+  document paths; no network/credentials/write/apply operation.
+- Added explicit pending SHA256/reason support in offline `labs:check`, preserving
+  original ancestor hashes. Added separately counted Node contract/CLI tests to verify.
+- First real use detected incoming mat.proto-2 docs and a concurrent proto-3 participant
+  edit. Preserved that report while correcting malformed historical source SHAs;
+  imported further reviewed updates, IDEAS and cage-audit note. Seventeen document
+  byte snapshots matched observed Drive checksums; no whole-ecosystem adoption claim.
+- Published SYNC-TOOL.md to Drive and updated PARTICIPANTS by existing ID after re-read.
+  Normative standards/ unification remains explicit debt, not silent replacement of
+  local schemas/tokens. Imported neighbor test results remain self-reports.
+- Validation: `npm run verify` PASS (329 application tests/36 suites + 31 standalone
+  sync tests); full production `npm run test:browser` PASS, fresh mobile bridge
+  screenshot reviewed; local Markdown links and `git diff --check` PASS.

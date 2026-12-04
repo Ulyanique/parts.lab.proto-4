@@ -11,7 +11,7 @@
 [Google Drive `arena.ai/LABS`](https://drive.google.com/drive/folders/1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz) —
 **папке обмена всей экосистемы**. Это развиваемый общий набор, не конкурирующие
 «главные стандарты». Физическая синхронизация явная, с сохранением независимых правок:
-[протокол и каталог](docs/labs/SYNC.md), [полученный общий пакет](docs/labs/README.md).
+[протокол и каталог](docs/labs/SYNC.md), [read-only CLI](docs/labs/SYNC-TOOL.md), [полученный общий пакет](docs/labs/README.md).
 При недоступности места или конфликте фиксировать sync debt, не объявлять всё актуальным.
 
 - [Участники LABS и подтверждённое adoption](docs/labs/PARTICIPANTS.md) отдельно от
@@ -124,3 +124,10 @@ P1 — ближайший полезный эксперимент, P2 — пос
   практики proto-4 (Sparticuz, production browser, bounded imports, test scope).
   Scope обмена Drive ↔ proto-4 фиксируется в `docs/labs/sync-manifest.json`;
   соседние репозитории этим действием не обновлены.
+
+- **2026-12-03 · практическая сверка:** read-only `labs:plan` сравнивает ancestor/local/
+  remote и не пишет данные. На реальном обмене выявлены входящие изменения и
+  параллельная правка PARTICIPANTS от proto-3; она сохранена при исправлении наших
+  provenance SHA. Приняты обновления общего пакета, IDEAS и отчёт исследования
+  сепаратора как source observations. Receipt расширен до 17 документов. Сведение
+  нормативных профилей `standards/` остаётся отдельной задачей; импорт текста не adoption.

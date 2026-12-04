@@ -1,18 +1,20 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
+import { readJson, readDocument, digest } from './labs/files.mjs';
+import { validateReceipt } from './labs/sync-plan.mjs';
 
-// Offline snapshot check, never a claim that Drive or neighbors are current.
-const receipt = JSON.parse(readFileSync('docs/labs/sync-manifest.json', 'utf8'));
-assert.equal(receipt.schema, 'labs.docs-receipt/1');
-assert.equal(new Set(receipt.files.map(f => f.path)).size, receipt.files.length);
-assert.equal(new Set(receipt.files.map(f => f.driveId)).size, receipt.files.length);
+// Offline gate. A pending local revision is explicit debt, not a new sync baseline.
+const receipt = readJson('docs/labs/sync-manifest.json');
+validateReceipt(receipt);
+let pending = 0;
 for (const file of receipt.files) {
-  assert.match(file.path, /^docs\/(labs|exchange)\/[\w.-]+\.md$/);
-  const bytes = readFileSync(file.path);
-  assert.equal(createHash('sha256').update(bytes).digest('hex'), file.sha256,
-    `${file.path}: changed since exchange; reconcile and update receipt (or record pending sync debt)`);
-  assert.equal(createHash('md5').update(bytes).digest('hex'), file.driveMd5,
-    `${file.path}: no longer equals recorded Drive snapshot`);
+  const bytes = readDocument(process.cwd(), file.path);
+  assert.equal(digest(bytes, 'sha256'), file.pending?.sha256 ?? file.sha256,
+    `${file.path}: changed since exchange; reconcile or record pending {sha256, reason}, preserving base hashes`);
+  if (file.pending) {
+    pending++;
+    console.warn(`[LABS sync debt] ${file.path}: ${file.pending.reason}`);
+  } else {
+    assert.equal(digest(bytes, 'md5'), file.driveMd5, `${file.path}: invalid recorded snapshot`);
+  }
 }
-console.log(`LABS docs: ${receipt.files.length} local files match recorded exchange snapshot; no live network/adoption check.`);
+console.log(`LABS docs: ${receipt.files.length - pending} match recorded snapshot; ${pending} explicit pending. No live network/adoption check.`);
