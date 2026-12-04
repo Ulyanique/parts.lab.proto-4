@@ -144,3 +144,10 @@ P1 — ближайший полезный эксперимент, P2 — пос
   budget/dependent-form tests и production Back/Forward/copy/reload checks.
   [URL contract](docs/labs/URL-STATE.md). Writer пока query; hash writer/default-diff
   и независимый peer replay отложены, UI tokens не менялись.
+
+- **2026-12-03 · LABS-002/014, пользовательский bolt pair:** один ISO 4017 M10×40
+  zinc/zinc_clear preset → две явные native-ссылки; обратный перенос через проверку
+  и согласие. Настоящие URL/catalog/scope API proto-3 на `fe773e6` исполнены здесь:
+  пять matching dimensions и 7850 кг/м³; не peer adoption, mesh/mass или certification.
+  [Путь и evidence](docs/labs/BOLT-PAIR.md). Следующий шаг — независимый peer replay,
+  не общий реестр alloy aliases и не расширение на весь каталог без проверок.

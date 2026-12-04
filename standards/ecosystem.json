@@ -107,6 +107,20 @@
           "scripts/browser/part-links.mjs",
           "docs/labs/URL-STATE.md"
         ]
+      },
+      {
+        "id": "parts.bolt-pair",
+        "version": "1",
+        "status": "partial",
+        "evidence": [
+          "src/interop/boltPair.ts",
+          "src/ui/inspector/BoltPairExchange.tsx",
+          "standards/conformance/bolt-pair-v1/profile.json",
+          "standards/conformance/bolt-pair-v1/observed-proto3.json",
+          "src/interop/__tests__/boltPair.test.ts",
+          "scripts/browser/bolt-pair.mjs",
+          "docs/labs/BOLT-PAIR.md"
+        ]
       }
     ]
   }

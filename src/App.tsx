@@ -16,6 +16,7 @@ import Drawer from "./ui/layout/Drawer";
 import { COMPACT_LAYOUT, useMediaQuery } from "./ui/layout/useMediaQuery";
 import { buildShareUrl } from "./utils/urlState";
 import { readPartLink } from "./interop/partLink";
+import { boltPairLinks } from "./interop/boltPair";
 import { Lang, loadPrefs, savePrefs } from "./utils/storage";
 
 const EMPTY: Record<string, any> = {};
@@ -300,6 +301,15 @@ export default function App() {
             onReset={onReset}
             onApplyJson={onApplyJson}
             onResetJson={onResetJson}
+            onApplyBoltPair={() => {
+              const link = readPartLink({ hash: boltPairLinks.local, search: "" }, catalog);
+              if (!link || isCustomJson || look) return;
+              setValues(prev => ({ ...prev, [link.partId]: link.values[link.partId] ?? {} }));
+              setSlots(prev => ({ ...prev, [link.partId]: link.slots[link.partId] ?? {} }));
+              setHidden(new Set()); setHover(null);
+              setOpts(prev => ({ ...prev, explode: 0 }));
+              history.replaceState(null, "", `${location.pathname}${boltPairLinks.local}`);
+            }}
             onCopyLink={onCopyLink}
             onToggle={onToggle}
             onShowAll={onShowAll}

@@ -4,7 +4,7 @@
   "implementationRevision": "40338ce",
   "driveFolderId": "1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz",
   "scope": "Drive ↔ parts.lab.proto-4 only; snapshot equality, not live sync or profile adoption",
-  "verification": "Incremental receipt: prior 18 document bases preserved; URL-STATE.md uploaded and Drive MD5 re-read. Nineteen local documents match recorded snapshots, not live Drive equality. IDEAS.md and PARTICIPANTS.md are known newer remotely and require reviewed pull/merge.",
+  "verification": "Incremental receipt: prior 19 document bases preserved; BOLT-PAIR.md uploaded and Drive MD5 re-read. Twenty local documents match recorded snapshots, not live Drive equality. Existing known remote IDEAS.md/PARTICIPANTS.md pull/merge debt remains; no existing remote document overwritten in bolt-pair task.",
   "syncDebt": [
     "Other project repositories have not been updated by this exchange; reconcile there during their active tasks.",
     "Original proto-1 package links to AGENTS/project paths retain proto-1 context; use its pinned source links, not proto-4 AGENTS as evidence.",
@@ -192,6 +192,13 @@
       "driveId": "1BdMoliQ1sxQR10YHM8lxh5FJGvQkDnkX",
       "driveMd5": "88af6cf7826017b9ce40e996d78a7077",
       "sha256": "776f81469d5cca64d34183bb454742944c68298d4937640a91f488c7a0024235",
+      "action": "created"
+    },
+    {
+      "path": "docs/labs/BOLT-PAIR.md",
+      "driveId": "1kBQWJlO2SC0oU6AfpyvIkhczpKYUlvoN",
+      "driveMd5": "45ed4a77ec3b6698ae9689f1a0130c95",
+      "sha256": "6465f81bbae3ac24c48af29256eaefb0fc1753027bdb3d4af3a7ea5a0eae9c79",
       "action": "created"
     }
   ]

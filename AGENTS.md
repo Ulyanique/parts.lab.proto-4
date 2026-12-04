@@ -269,3 +269,12 @@ invalid hash не разрешает query fallback. Writer остаётся que
 ссылок. Меняя parser/writer/events, прогонять fixtures `part-link-v1/`, unit и
 production `scripts/browser/part-links.mjs` (в test:browser). Независимое внедрение
 у соседа и переход writer на ST-01/ST-02 требуют отдельного evidence.
+
+### Один проверяемый bolt pair
+
+[parts.bolt-pair/1](docs/labs/BOLT-PAIR.md) — только ISO 4017 M10×40 zinc/zinc_clear.
+Не встраивать alias в общий readPartLink: две native-проекции и dedicated inspector
+намеренно отдельны. При catalog/profile/parser изменениях перепроверять input-bound
+recorded report; `standards:bolt-pair` локален, foreign source только по --peer-dir
+после hash/dependency guards. UI JSON/appearance блокировки и consent не обходить.
+Совпадение пяти размеров/PBR/плотности не доказывает mesh/mass/прочность/parity.

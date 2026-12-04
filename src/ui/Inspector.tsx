@@ -10,6 +10,7 @@ import ExportBar from "./inspector/ExportBar";
 import MaterialBridge from "./inspector/MaterialBridge";
 import type { AppearanceBridge } from "../interop/appearanceBridge";
 import JsonTab from "./inspector/JsonTab";
+import BoltPairExchange from "./inspector/BoltPairExchange";
 
 interface Props {
   cat: Catalog;
@@ -29,6 +30,7 @@ interface Props {
   onApplyJson: (next: PartDef) => void;
   onResetJson: () => void;
   onCopyLink: () => Promise<boolean>;
+  onApplyBoltPair: () => void;
   onToggle: (group: string) => void;
   onShowAll: () => void;
   onHover: (group: string | null) => void;
@@ -52,6 +54,7 @@ export default function Inspector({
   onApplyJson,
   onResetJson,
   onCopyLink,
+  onApplyBoltPair,
   onToggle,
   onShowAll,
   onHover,
@@ -177,6 +180,8 @@ export default function Inspector({
                 </div>
               </>
             )}
+            {def.id === "iso4017" && <BoltPairExchange key={`bolt-pair:${def.id}`} def={def} resolved={resolved} catalog={cat}
+              custom={isCustomJson} appearance={Boolean(appearance)} disabled={!canExport} onApply={onApplyBoltPair} />}
             <MaterialBridge key={def.id} targets={[...new Set(result?.instances.flatMap((i) => i.part.bodies.map((b) => b.material)) ?? [])].map((id) => ({ id, name: cat.materials[id]?.name ?? id }))}
               active={appearance} onApply={onAppearance} onClear={onClearAppearance} disabled={!canExport} />
           </div>

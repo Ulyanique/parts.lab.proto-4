@@ -153,3 +153,14 @@ query через bounded catalog-aware reader, обрабатывает hashchan
 и не миграция parameter/material IDs. 38 data-only migration cases + budget/form/
 round-trip tests; production browser lifecycle: [URL-STATE](../docs/labs/URL-STATE.md).
 Независимый replay у соседа не заявлен. Старый query остаётся поддержанным.
+
+## Один bolt pair · 2026-12-03
+
+`parts.bolt-pair/1` **partial**: явный ISO 4017 M10×40 preset, zinc ↔ zinc_clear,
+плотность 7850 и пять matching dimensions. На **новом** proto-3
+`fe773e61708950be7c36cb20eb14a913b40f5b29` реально исполнены readLink/buildHash,
+resolveExtends/resolveParams/buildScope (CPU здесь; не независимый peer adoption).
+UI: две подписанные native-проекции и обратный перенос с inspection/consent;
+обычный URL reader не угадывает foreign IDs. Mesh/mass/прочность/visual parity не
+проверены. [Evidence и границы](../docs/labs/BOLT-PAIR.md). Исторические reports
+выше сохраняют свои pinned SHA, новый snapshot не заменяет их молча.

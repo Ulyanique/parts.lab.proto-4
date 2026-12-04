@@ -94,6 +94,8 @@ UI-подходы и правила обмена учтены как источ�
   Для деталей есть **partial parts.link/1**: bounded hash/query reader, form validation,
   live hashchange/popstate и прежний query writer.
   [URL contract/fixtures](docs/labs/URL-STATE.md); ID материалов не угадываются.
+  Один [parts.bolt-pair/1](docs/labs/BOLT-PAIR.md) проверяет конкретный M10×40
+  preset через две native-проекции и UI inspection/consent, без global alloy aliases.
   Общие camera/view URL и project bundles — planned, не объявлены поддержанными.
 
 ## 4. Материалы и графы — lab.material.exchange/1
