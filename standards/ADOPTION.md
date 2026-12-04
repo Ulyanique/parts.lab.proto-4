@@ -130,3 +130,16 @@ source round-trip, stale GLB cancellation, compact inspector/touch targets.
 ограничен `src/**/*.test.{ts,tsx}`: чужие тесты из ignored source snapshots не входят
 в локальное conformance evidence. Четыре source suites mat-2 (24 теста) также прошли
 при первоначальном прогоне, но не включены в итоговые 329 локальных тестов.
+
+## Сведение нормативных профилей · 2026-12-03
+
+Актуальный прочитанный proto-3 snapshot:
+`f9537fa61b17c107b2efb9100ec9921b524256ed` (ветка arena/cbe7fd77-parts-lab-proto-3).
+Его `standards/README.md` — LABS 0.3.0 **candidate**, source date 2026-12-04.
+Не заменяет исторические снимки выше. Сведена одна конкретная машинная граница:
+material JSON Schema побайтно одинакова; 40 cases прогнаны на нашем API и реальном
+pinned proto-3 parser (CPU, здесь, не запуск соседнего полного UI/test suite).
+Детальная карта профилей, ограничения и известные несовпадения API:
+[docs/labs/MATERIAL-CONFORMANCE.md](../docs/labs/MATERIAL-CONFORMANCE.md).
+Это шаг LABS-011/002/014, не принятие всего нормативного пакета 0.3.0 и не миграция
+других репозиториев. Токены, Y/Z-up, keymap и legacy URLs требуют отдельного решения.

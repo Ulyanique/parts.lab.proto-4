@@ -1,4 +1,8 @@
 {
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "https://parts.lab/schemas/lab-material/v1.json",
+  "title": "Lab material exchange v1 (candidate, not a graph compiler schema)",
+  "description": "Формат обмена материалами LABS (standards/materials.md, MT-10 … MT-15). Оболочка — из parts.lab.proto-4 (059fa0b), реестр диалектов дополнен parts-lab.proto-3/material. Единицы: цвет #rrggbb sRGB, плёнка — нм, плотность — кг/м³. Схема проверяет оболочку и родные документы parts.lab; графы mat.lab хранятся как непрозрачный архив и здесь не проверяются.",
   "type": "object",
   "properties": {
     "schema": {
@@ -26,9 +30,7 @@
           "pattern": "^[0-9a-f]{40}$"
         }
       },
-      "required": [
-        "project"
-      ],
+      "required": ["project"],
       "additionalProperties": false
     },
     "appearance": {
@@ -84,11 +86,7 @@
           "maxItems": 2
         }
       },
-      "required": [
-        "baseColor",
-        "metalness",
-        "roughness"
-      ],
+      "required": ["baseColor", "metalness", "roughness"],
       "additionalProperties": false
     },
     "engineering": {
@@ -100,9 +98,7 @@
           "maximum": 100000
         }
       },
-      "required": [
-        "densityKgM3"
-      ],
+      "required": ["densityKgM3"],
       "additionalProperties": false
     },
     "native": {
@@ -111,6 +107,7 @@
         "dialect": {
           "enum": [
             "parts-lab.proto-4/material",
+            "parts-lab.proto-3/material",
             "matgen/graph",
             "procmat/graph"
           ]
@@ -122,39 +119,24 @@
           "type": "object"
         }
       },
-      "required": [
-        "dialect",
-        "version",
-        "document"
-      ],
+      "required": ["dialect", "version", "document"],
       "additionalProperties": false
     }
   },
-  "required": [
-    "schema",
-    "id",
-    "name",
-    "source"
-  ],
+  "required": ["schema", "id", "name", "source"],
   "additionalProperties": false,
   "anyOf": [
     {
-      "required": [
-        "appearance"
-      ]
+      "required": ["appearance"]
     },
     {
-      "required": [
-        "native"
-      ]
+      "required": ["native"]
     }
   ],
   "allOf": [
     {
       "if": {
-        "required": [
-          "native"
-        ],
+        "required": ["native"],
         "properties": {
           "native": {
             "properties": {
@@ -162,17 +144,12 @@
                 "const": "parts-lab.proto-4/material"
               }
             },
-            "required": [
-              "dialect"
-            ]
+            "required": ["dialect"]
           }
         }
       },
       "then": {
-        "required": [
-          "appearance",
-          "engineering"
-        ],
+        "required": ["appearance", "engineering"],
         "properties": {
           "native": {
             "properties": {
@@ -211,11 +188,7 @@
                   "micro": {
                     "anyOf": [
                       {
-                        "enum": [
-                          "fine",
-                          "turned",
-                          "none"
-                        ]
+                        "enum": ["fine", "turned", "none"]
                       },
                       {
                         "type": "object",
@@ -316,9 +289,148 @@
           }
         }
       }
+    },
+    {
+      "if": {
+        "required": ["native"],
+        "properties": {
+          "native": {
+            "properties": {
+              "dialect": {
+                "const": "parts-lab.proto-3/material"
+              }
+            },
+            "required": ["dialect"]
+          }
+        }
+      },
+      "then": {
+        "required": ["appearance", "engineering"],
+        "properties": {
+          "native": {
+            "properties": {
+              "document": {
+                "type": "object",
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                  },
+                  "color": {
+                    "type": "string",
+                    "pattern": "^#[0-9a-fA-F]{6}$"
+                  },
+                  "metalness": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "roughness": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "density": {
+                    "type": "number",
+                    "minimum": 0.001,
+                    "maximum": 100000
+                  },
+                  "micro": {
+                    "type": "object",
+                    "properties": {
+                      "scale": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10000
+                      },
+                      "bump": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10
+                      },
+                      "rough": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "mottle": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 10000
+                      },
+                      "mottleAmp": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      },
+                      "tint": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 1
+                      }
+                    },
+                    "required": [
+                      "scale",
+                      "bump",
+                      "rough",
+                      "mottle",
+                      "mottleAmp"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "cover": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "clearcoat": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "clearcoatRoughness": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "iridescence": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1
+                  },
+                  "iridescenceIOR": {
+                    "type": "number",
+                    "minimum": 1,
+                    "maximum": 3
+                  },
+                  "iridescenceThickness": {
+                    "type": "array",
+                    "items": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 10000
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  },
+                  "uv": {
+                    "enum": ["turned", "iso"]
+                  }
+                },
+                "required": [
+                  "name",
+                  "color",
+                  "metalness",
+                  "roughness",
+                  "density"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      }
     }
-  ],
-  "$schema": "http://json-schema.org/draft-07/schema#",
-  "$id": "https://parts.lab/schemas/lab-material/v1.json",
-  "title": "Lab material exchange v1 (candidate, not a graph compiler schema)"
+  ]
 }

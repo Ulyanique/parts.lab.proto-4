@@ -95,3 +95,6 @@ visual override детали и GLB. В инспекторе: **Параметр
 
 План сверки без перезаписи: `npm run labs:plan -- --remote out/labs/drive-snapshot.json`;
 [формат снимка, конфликты и pending debt](docs/labs/SYNC-TOOL.md).
+
+Общий material contract kit: `npm run standards:material`;
+[40 cases, CPU peer replay, карта сведения нормативных профилей](docs/labs/MATERIAL-CONFORMANCE.md).

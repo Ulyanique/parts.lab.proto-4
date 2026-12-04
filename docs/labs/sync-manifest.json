@@ -4,12 +4,12 @@
   "implementationRevision": "40338ce",
   "driveFolderId": "1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz",
   "scope": "Drive ↔ parts.lab.proto-4 only; snapshot equality, not live sync or profile adoption",
-  "verification": "Incoming diffs reviewed; participant conflict merged preserving proto-3 self-report, post-write Drive MD5 re-read. Seventeen documents equal supplied observed hashes; not a live freshness guarantee.",
+  "verification": "Incremental receipt: 17 documents retain their prior observed snapshots; MATERIAL-CONFORMANCE.md was newly uploaded and its Drive MD5 re-read. Eighteen local documents match their recorded snapshots, not a claim that all Drive files are current.",
   "syncDebt": [
     "Other project repositories have not been updated by this exchange; reconcile there during their active tasks.",
     "Original proto-1 package links to AGENTS/project paths retain proto-1 context; use its pinned source links, not proto-4 AGENTS as evidence.",
-    "Remote standards/ subfolder mentioned by proto-3 is outside this flat document receipt; normative profiles have not been reconciled/adopted here.",
-    "Reports from mat.proto-2/proto-3 retained as source observations, not independently rerun tests. Source labels dated 2026-12-04 retained."
+    "Remote standards/ subfolder mentioned by proto-3 is outside this flat document receipt; only the pinned material schema is now reconciled; the whole normative package is not adopted here.",
+    "Imported mat.proto-2/proto-3 reports remain source observations, not independently rerun full suites. The pinned material API replay is separately documented in MATERIAL-CONFORMANCE.md. Source labels dated 2026-12-04 retained."
   ],
   "files": [
     {
@@ -178,6 +178,13 @@
       "driveMd5": "c6a3dffbe1364455294c009accb3b8bf",
       "sha256": "4fd47bd5906f3ee30138ccf4362a75b138dd2cd6cc4be0225ec5b5037f7d5502",
       "action": "imported-reviewed"
+    },
+    {
+      "path": "docs/labs/MATERIAL-CONFORMANCE.md",
+      "driveId": "1EGA_-Op9p2YNfWFOJu3oaK3oxxvji5gh",
+      "driveMd5": "f18aa9a131606c773245a2d975907cf0",
+      "sha256": "08f4261786d8f56ae0df0104ccf3e11c8d34cddf8e981bd5bb51f1cecde505cf",
+      "action": "created"
     }
   ]
 }

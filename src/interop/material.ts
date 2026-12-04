@@ -14,7 +14,7 @@ export interface MaterialPackage {
   };
   engineering?: { densityKgM3: number };
   native?: {
-    dialect: "parts-lab.proto-4/material" | "matgen/graph" | "procmat/graph";
+    dialect: "parts-lab.proto-4/material" | "parts-lab.proto-3/material" | "matgen/graph" | "procmat/graph";
     version: 1;
     document: Record<string, unknown>;
   };

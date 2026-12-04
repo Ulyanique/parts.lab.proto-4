@@ -86,7 +86,7 @@ P1 — ближайший полезный эксперимент, P2 — пос
 | ID / приоритет | Идея и польза | Первый эксперимент / критерий успеха | Ограничения |
 |---|---|---|---|
 | LABS-001 · P1 | Общий UI foundation: tokens, Button/Field/Dialog/Status и keyboard patterns без зависимости от 3D | Использовать один набор tokens и dialog fixtures в двух продуктах, проверить focus/keyboard/touch и контраст | Пакет ещё не опубликован; не навязывать один shell всем инструментам |
-| LABS-002 · P1 | Conformance kit: один набор schemas, fixtures и CLI-отчётов вместо ручных обещаний совместимости | Два проекта независимо прогоняют одну версию positive/negative fixtures; отчёт указывает profile/version/source SHA | Нынешний standards:check локальный; schema pass не сертифицирует предметную точность |
+| LABS-002 · P1 · experimenting | Conformance kit: один набор schemas, fixtures и CLI-отчётов вместо ручных обещаний совместимости | Два проекта независимо прогоняют одну версию positive/negative fixtures; отчёт указывает profile/version/source SHA | Нынешний standards:check локальный; schema pass не сертифицирует предметную точность |
 | LABS-003 · P1 · experimenting | Материальный мост mat.lab → parts.lab с явной диагностикой потерь | [Первый partial PBR мост](docs/MATERIAL_BRIDGE.md): реальные source JSON из обеих лабораторий → деталь → GLB проверены; следующий эксперимент — bake/UV/scale для процедурных каналов | Сначала subset/адаптер; opaque graph archive не является исполнением или bake |
 | LABS-004 · P2 | Реестр участников/возможностей и версии контрактов для новых доменов | Подключить реальный не-CAD проект без обязательных geometry/material зависимостей и без изменения core-контрактов | Текущий manifest содержит шесть repos и domain roles parts/materials; расширение schema требует отдельного RFC |
 | LABS-005 · P2 | Общий asset/project bundle с происхождением, units, hashes и documented losses | Два приложения открывают один bounded fixture, сохраняют неизвестный payload и объясняют неподдержанные capabilities | Не строить универсальный AST заранее; проверить пути, размеры, приватность и миграцию |
@@ -131,3 +131,10 @@ P1 — ближайший полезный эксперимент, P2 — пос
   provenance SHA. Приняты обновления общего пакета, IDEAS и отчёт исследования
   сепаратора как source observations. Receipt расширен до 17 документов. Сведение
   нормативных профилей `standards/` остаётся отдельной задачей; импорт текста не adoption.
+
+- **2026-12-03 · LABS-011/002/014:** сведен material JSON Schema с proto-3 на
+  `f9537fa61b17c107b2efb9100ec9921b524256ed` (byte identity), добавлены 40 общих
+  stage cases и optional CPU replay настоящего peer parser. Шесть различий API
+  видимы в отчёте; full UI/graph conversion и peer adoption не заявлены.
+  [Карта сведения и findings](docs/labs/MATERIAL-CONFORMANCE.md). Следующий шаг —
+  независимый replay у соседа и согласование API/schema gaps, затем URL/tokens.

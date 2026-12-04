@@ -43,7 +43,10 @@
         "status": "implemented",
         "evidence": [
           "src/interop/material.ts",
-          "src/interop/__tests__/material.test.ts"
+          "src/interop/__tests__/material.test.ts",
+          "standards/conformance/material-v1/suite.json",
+          "standards/conformance/material-v1/observed-proto3.json",
+          "src/interop/__tests__/materialConformance.test.ts"
         ]
       },
       {

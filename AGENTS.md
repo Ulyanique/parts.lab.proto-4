@@ -249,3 +249,13 @@ LABS развивается для широкого круга будущих п
 Если обмен отложен, сохранить base hashes receipt и указать pending SHA256/reason;
 не выдавать локальную новую версию за уже записанную в Drive. `labs:test` проверяет
 сценарии отдельно от Vitest приложения и включён в standards:check.
+
+### Material conformance и общая схема
+
+`standards/schemas/material.schema.json` byte-identical pinned proto-3 schema;
+source/hash/лицензия и 40 stage cases — `standards/conformance/material-v1/`.
+[Границы и воспроизведение](docs/labs/MATERIAL-CONFORMANCE.md). Envelope archive
+native-3 не означает unpack/применение: native4 adapter и graph bridge не принимают
+его. Изменяя parser/schema/suite, актуализировать связанное recorded evidence;
+`standards:material` в verify не исполняет peer без явного `--peer-dir`.
+Не скрывать API gaps под общим schema PASS и не менять native dialect ради приёма.

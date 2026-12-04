@@ -24,6 +24,7 @@ Schema: `schemas/material.schema.json` (Draft-07, offline). `$id` — идент
 | ID | Что внутри | Поддержка в proto-4 |
 |---|---|---|
 | parts-lab.proto-4/material | наш MaterialDef, density в kg/m³ | строгая schema + lossless pack/unpack |
+| parts-lab.proto-3/material | MaterialDef proto-3, density kg/m³, optional uv | schema + opaque archive; native unpack и graph bridge отказывают, преобразования в наш каталог нет |
 | matgen/graph | JSON-граф mat.lab.proto-1 | только opaque archive, не валидируется/не компилируется как граф |
 | procmat/graph | JSON-граф mat.lab.proto-2 | только opaque archive, не валидируется/не компилируется как граф |
 
@@ -67,3 +68,20 @@ PARTGEN unpack. Полной graph conversion, texture URI/zip загрузчи�
 означает только это API/schema/fixtures/negative tests; межпродуктовый графовый обмен
 пока planned. Следующий этап — согласовать dialect registry и общий набор semantic
 nodes/units, затем переносить адаптеры в лаборатории с их независимыми тестами.
+
+## Сведение схем с proto-3
+
+Schema теперь побайтно совпадает с `standards/schemas/lab-material.schema.json`
+proto-3 на `f9537fa61b17c107b2efb9100ec9921b524256ed`: добавлены зарегистрированный
+native dialect proto-3 и его закрытая structural schema (в том числе uv). Existing
+parts-4 pack/unpack не меняют данные. Это аддитивное расширение реестра **для нового
+reader**: старый reader, не знающий диалект, по-прежнему законно откажет; формат
+`lab.material/1` не переименован. Нельзя просто заменить родной dialect на другой.
+
+`parseMaterialPackage` архивирует foreign native-3 после schema/budget/security
+проверок, **не** проверяет его native/portable семантическую эквивалентность и не
+применяет его в детали. `unpackPartsMaterial` и graph bridge по-прежнему требуют
+собственный поддержанный диалект. Нет автоматического изменения density/UV/appearance.
+40 общих cases раздельно проверяют schema, archive4, native4 и реальный pinned
+import3; runtime-разногласия не скрыты за schema PASS. Результаты и карта сведения:
+[LABS material conformance](../docs/labs/MATERIAL-CONFORMANCE.md).
