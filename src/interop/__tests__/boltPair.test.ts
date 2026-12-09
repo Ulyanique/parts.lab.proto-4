@@ -49,6 +49,11 @@ describe("one explicit bolt pair, not a global material alias", () => {
   ])("rejects unsupported or ambiguous input: %s", (_name, text) => {
     expect(() => inspectPeerBoltLink(text)).toThrow();
   });
+  it("explains native writer default omission without silently filling missing material or grade", () => {
+    expect(() => inspectPeerBoltLink("https://example.com/#iso4017?size=M10&l=40")).toThrow(/Proto-3 сократил.*grade.*finish/);
+    expect(() => inspectPeerBoltLink("#iso4017?size=M10&l=60")).not.toThrow(/Proto-3 сократил/);
+    expect(() => inspectPeerBoltLink("#iso4017?size=M10&l=40&grade=10.9")).not.toThrow(/Proto-3 сократил/);
+  });
   it("requires a fresh check after changed text; every inspection creates fresh mapped values", () => {
     const first = inspectPeerBoltLink(boltPairLinks.peer);
     first.values.l = 99;

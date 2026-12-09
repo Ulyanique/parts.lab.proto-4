@@ -15,13 +15,14 @@
     "test:catalog": "tsx scripts/test-all.ts",
     "test:catalog:report": "npm run test:catalog -- --report-only",
     "test:browser": "npm run build && node scripts/test-browser.mjs",
-    "standards:check": "tsx scripts/check-standards.ts && npm run labs:check && npm run labs:test && npm run standards:material && npm run standards:bolt-pair",
+    "standards:check": "tsx scripts/check-standards.ts && npm run labs:check && npm run labs:test && npm run standards:material && npm run standards:bolt-pair && node --test scripts/browser/source-guard.test.mjs",
     "standards:tokens": "tsx scripts/check-standards.ts --write-tokens",
     "labs:check": "node scripts/check-labs-docs.mjs",
     "labs:plan": "node scripts/plan-labs-sync.mjs",
     "labs:test": "node --test scripts/labs/*.test.mjs",
     "standards:material": "tsx scripts/check-material-conformance.ts",
-    "standards:bolt-pair": "tsx scripts/check-bolt-pair.ts"
+    "standards:bolt-pair": "tsx scripts/check-bolt-pair.ts",
+    "test:bolt-roundtrip": "node scripts/test-bolt-roundtrip.mjs"
   },
   "dependencies": {
     "ajv": "8.20.0",

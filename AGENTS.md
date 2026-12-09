@@ -278,3 +278,11 @@ production `scripts/browser/part-links.mjs` (в test:browser). Независи�
 recorded report; `standards:bolt-pair` локален, foreign source только по --peer-dir
 после hash/dependency guards. UI JSON/appearance блокировки и consent не обходить.
 Совпадение пяти размеров/PBR/плотности не доказывает mesh/mass/прочность/parity.
+
+Browser replay bolt pair: `npm run test:bolt-roundtrip -- --peer-dir <reviewed snapshot>`
+явно строит оба production UI после проверки полного peer source inventory.
+Обычный verify только offline hashes/guard tests. `observed-browser.json` содержит
+разные mass/volume при одинаковой density; не скрывать это под compatibility PASS.
+Сокращённый native Share proto-3 не содержит grade/finish: объяснять отказ и требовать
+явного восстановления, не угадывать defaults. Source snapshots/builds/screenshots
+держать в ignored out/, не включать peer dependencies/bundles в Git.

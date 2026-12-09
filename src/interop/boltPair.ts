@@ -49,6 +49,8 @@ export function inspectPeerBoltLink(text: string) {
   const params = new URLSearchParams(fragment.slice(fragment.indexOf("?") + 1));
   const expected = profile.peer.params as Record<string, string | number>;
   const keys = [...params.keys()];
+  if (keys.length === 2 && new Set(keys).size === 2 && params.get("size") === "M10" && params.get("l") === "40")
+    throw new Error("Proto-3 сократил ссылку: grade и finish не указаны. Их defaults зависят от версии и рабочего места. Для проверенного примера укажите явно grade=8.8 и finish=zinc; затем проверьте ссылку заново.");
   if (keys.length !== Object.keys(expected).length || new Set(keys).size !== keys.length
     || keys.some(k => !Object.prototype.hasOwnProperty.call(expected, k)))
     throw new Error("Нужны ровно size, l, grade, finish — без пропусков, дублей и дополнительных полей.");

@@ -151,3 +151,11 @@ P1 — ближайший полезный эксперимент, P2 — пос
   пять matching dimensions и 7850 кг/м³; не peer adoption, mesh/mass или certification.
   [Путь и evidence](docs/labs/BOLT-PAIR.md). Следующий шаг — независимый peer replay,
   не общий реестр alloy aliases и не расширение на весь каталог без проверок.
+
+- **2026-12-03 · LABS-002/014, два production UI:** один bolt pair прошёл через
+  реальное UI copy proto-4 → исходную сборку proto-3 → native Share/reload →
+  атомарный отказ сокращённой ссылки → явное восстановление/consent → proto-4.
+  Одинаковая density, разные runtime mass/volume сохранены как observations;
+  [evidence и запуск](docs/labs/BOLT-PAIR.md#два-настоящих-production-приложения--2026-12-03).
+  Никакого equal-mesh/mass/adoption; следующий шаг — диагностировать разницу
+  geometry policies, не подгонять density и не расширять aliases без evidence.

@@ -164,3 +164,12 @@ UI: две подписанные native-проекции и обратный п
 обычный URL reader не угадывает foreign IDs. Mesh/mass/прочность/visual parity не
 проверены. [Evidence и границы](../docs/labs/BOLT-PAIR.md). Исторические reports
 выше сохраняют свои pinned SHA, новый snapshot не заменяет их молча.
+
+### Дополнение: настоящий browser round-trip · 2026-12-03
+
+На том же `fe773e6` собран и открыт исходный proto-3 без source/config patches;
+один desktop production-путь обеих лабораторий PASS. `test:bolt-roundtrip` — только
+explicit --peer-dir, не обычный verify. Native Share/reload, refusal сокращённого
+URL и explicit recovery+consent проверены на настоящих UI/Worker reports.
+Mass/volume различаются, density совпадает; ни full peer suite, ни geometry/mass
+parity, ни независимое adoption не заявлены. [Report/методика](../docs/labs/BOLT-PAIR.md).

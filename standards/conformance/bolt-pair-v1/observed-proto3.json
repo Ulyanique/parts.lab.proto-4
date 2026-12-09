@@ -5,7 +5,7 @@
     "scripts/check-bolt-pair.ts": "a4e16e2e663d1c15bd819f8fe5073a2d88f47422b513c2697578c03a87b5766d",
     "standards/conformance/bolt-pair-v1/provenance.json": "241896cbd0cacf54936d576c8af031a73cfbe165290de455df0dd47cd5b8e71f",
     "standards/conformance/bolt-pair-v1/profile.json": "1464d812be0844798e0d0c4388ab531b5a19bd5001ed4b1877810bd0e16b79fb",
-    "src/interop/boltPair.ts": "94ff61c749f6bfe6e90d1cd1d31dd8fadb4b8c534c4228e785629bbab257cad0",
+    "src/interop/boltPair.ts": "f9cd749649975e8f6217c763c7278303d8f73d0ca965b51644e2c747363a9468",
     "src/interop/partLink.ts": "d1e8703d05342a951185fd773788ef42f63037944f0f6ff2a4332b7e68bfde80",
     "src/utils/urlState.ts": "8bb8ea534898d52c66a850da0148d375adaa87570aa2c1186585bdcb1430ffdd",
     "src/engine/build.ts": "f96792376025db81eb7283878a0209b82a2ab348e29d7d7abbf4e7f57858a1dc",

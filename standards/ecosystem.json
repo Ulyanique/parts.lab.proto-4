@@ -119,7 +119,10 @@
           "standards/conformance/bolt-pair-v1/observed-proto3.json",
           "src/interop/__tests__/boltPair.test.ts",
           "scripts/browser/bolt-pair.mjs",
-          "docs/labs/BOLT-PAIR.md"
+          "docs/labs/BOLT-PAIR.md",
+          "standards/conformance/bolt-pair-v1/observed-browser.json",
+          "scripts/test-bolt-roundtrip.mjs",
+          "src/interop/__tests__/boltBrowserEvidence.test.ts"
         ]
       }
     ]
