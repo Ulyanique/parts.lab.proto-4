@@ -122,7 +122,11 @@
           "docs/labs/BOLT-PAIR.md",
           "standards/conformance/bolt-pair-v1/observed-browser.json",
           "scripts/test-bolt-roundtrip.mjs",
-          "src/interop/__tests__/boltBrowserEvidence.test.ts"
+          "src/interop/__tests__/boltBrowserEvidence.test.ts",
+          "scripts/audit-bolt-geometry.ts",
+          "scripts/labs/bolt-geometry.test.mjs",
+          "standards/conformance/bolt-pair-v1/observed-geometry.json",
+          "docs/labs/BOLT-GEOMETRY.md"
         ]
       }
     ]

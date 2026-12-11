@@ -286,3 +286,11 @@ Browser replay bolt pair: `npm run test:bolt-roundtrip -- --peer-dir <reviewed s
 Сокращённый native Share proto-3 не содержит grade/finish: объяснять отказ и требовать
 явного восстановления, не угадывать defaults. Source snapshots/builds/screenshots
 держать в ignored out/, не включать peer dependencies/bundles в Git.
+
+Geometry mismatch diagnosis: [BOLT-GEOMETRY](docs/labs/BOLT-GEOMETRY.md).
+Before attributing mass differences to named bodies, check their spatial boundaries
+and additive accounting. Peer head includes under-head neck; use a shared z=0
+partition, not head labels alone. Original-engine opt-in replay is
+`npx tsx scripts/audit-bolt-geometry.ts --peer-dir <reviewed snapshot>`;
+its source-bound report is checked offline in labs:test. Changes to engine/catalog
+require real geometry replay too; never adjust density to force mass parity.

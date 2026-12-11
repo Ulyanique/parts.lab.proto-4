@@ -1,0 +1,255 @@
+{
+  "schema": "labs.bolt-geometry-report/1",
+  "profile": "iso4017-m10x40-zinc/1",
+  "source": {
+    "peerRevision": "fe773e61708950be7c36cb20eb14a913b40f5b29",
+    "localInputs": {
+      "package-lock.json": "16bfb5622bf648981e002a1fd516c940e06c725d022f27d6c758de71dead1af5",
+      "package.json": "c13d9e322aac6b88303d392010b41a1e0828bacdf49d8da2aaf37614029129e1",
+      "scripts/audit-bolt-geometry.ts": "48e87dc97434d15925b2574280788efab7e5e3e1d3a96f4e9ca237e9b0289836",
+      "scripts/browser/source-guard.mjs": "eb3c23eab847a3e08f361c54edee6d0959f008137a164b028a0f160f71d1fe04",
+      "scripts/standards/bolt-geometry.mjs": "5e1fa1878c176c0002d44dbbf52802628ae5e4d99c86438c54daadfe916cf6a0",
+      "src/catalog/README.md": "17f22e07764b1ae6218c6415e3df4506530ef8b273b33db2c3289f9836c9d74e",
+      "src/catalog/__tests__/catalog.test.ts": "5dbd77299bdb2bda212c62768516a301422b1a406e292d160c3a0f7ed36b31b4",
+      "src/catalog/__tests__/passport.test.ts": "b0bcde064b7479bc3d026b54e082d512a5d5a7f9b9e1c3c6fa05124cb794904f",
+      "src/catalog/__tests__/validate.test.ts": "1fc25cb3592433704554d4a3327305f8db1e753a80012041fca45c5e19e14dc2",
+      "src/catalog/categories.json": "bbc0dbbfeca39cb11875687b31d361163a76f8ea9e8c44d6876932676f1f14c0",
+      "src/catalog/index.ts": "952822e3f8721bb25366d97556e6d8d47da674e75778b535e3b5cdca77dcfc3f",
+      "src/catalog/lists.json": "240aba91ac9004022fb182f4fd96059eaf41c4e0e22a63794a2c3609653ddba0",
+      "src/catalog/materials.json": "2a6a526f93b76d89d98179f10b10716403e0449a99c6cc43e2d88f05f5ea99b8",
+      "src/catalog/parts/ball.json": "b1976d400a877abce34a37857c38abf4c2429f611c2c55bdf91758d0bb2b5d01",
+      "src/catalog/parts/bearing_dgbb.json": "1e3ece29449cec88adfad4eb3dd81aeff26e0f24f0e30df1efb72e62a4d3ed99",
+      "src/catalog/parts/bearing_thrust.json": "d74eb94f882109d65f10115f54275b00c4cd1687b668cbda46f5d6ed94c1d77c",
+      "src/catalog/parts/dgbb_cage.json": "d61007cd3114a4ce0403528165cdb734ddd3eb27eefd3efccd34f5947b7ecb76",
+      "src/catalog/parts/dgbb_inner.json": "1b6d25384ec68c693d965db0bab1a2488093ec994b9082effc6858f1f9cb789d",
+      "src/catalog/parts/dgbb_outer.json": "5b62af4b2242b4d481086971368188b712f04f5a9bbda714ebf06b1dbe0f0d8d",
+      "src/catalog/parts/dgbb_shield.json": "748c813e835dd2ec0f2e3559f54faa80eb215a666c07112723ac31e0f3c22081",
+      "src/catalog/parts/din127.json": "fda3983cf871955a42e3adfedad8b83a92014da0eee4253a0c76738014420966",
+      "src/catalog/parts/din938.json": "3bfa4b0c03363095e35af9bf14642cd9d712d298965567d0b311062e0a7ec23a",
+      "src/catalog/parts/gear_spur.json": "e2eddfa18016b2470871982451c719421244b08ea18e1c5294eda7e7a43766e0",
+      "src/catalog/parts/iso10511.json": "61de1f3482d42aebd2cc512a1e6600bf7d9be2c89f3be4eb6fb3895649dc8d55",
+      "src/catalog/parts/iso10642.json": "969a1e416365697b393be23861f024c218e7226b52cfef4c35b37e59ee137177",
+      "src/catalog/parts/iso2338.json": "92205c2594d4ae43f195a33da3c17161c4c61eca71526dfcd22c6a113ad1ec1f",
+      "src/catalog/parts/iso3601.json": "0cc00eb83a1a949e376be31de627ab71ba764be67ae7d78da0d0c4a2ca74086d",
+      "src/catalog/parts/iso4014.json": "47a70acde717e357c4f12c3d133398f2f193e4c2e61902151c603ff7c1b0eb12",
+      "src/catalog/parts/iso4017.json": "4a4462fa1753ecf526833c44b0ee8f031f27562f5646579d4d5a579fa16ba4e8",
+      "src/catalog/parts/iso4032.json": "b0eeadd3c76914af4b7e1fdffafe7909b7e52f9e95b0e67aefe5f71a925c78ab",
+      "src/catalog/parts/iso4035.json": "d8fa06626e8289b114dfa683f3c9ef5e6602d3a12c691c6eac8b1d7162fba702",
+      "src/catalog/parts/iso4762.json": "9c9c9c8e9f673a9532b31ff71f9c230771f63baaac04b55a9f4580777d88d46f",
+      "src/catalog/parts/iso7089.json": "48ae9e92917da5b1a7876de6ce06cca6a67ebca033eb299c0d406a338b3506b5",
+      "src/catalog/parts/iso7090.json": "8f7908348a02f8f5b48a08dc13a1b80803d33c24e9f60fafa42e79a03eaf2c1e",
+      "src/catalog/parts/iso7093.json": "d1c52d51025a1a7545a43834fbf870f4ca331adb97b5f685384453a78ab0102d",
+      "src/catalog/parts/iso7380.json": "1a5a7ce371f5b745d0fcadf7f101bb275563df811832dfc84aeb707eebf2fcbd",
+      "src/catalog/parts/iso773.json": "9a792a5f8fac0f99f3d5f6010dbe422f0417c93970d26467da8aafc4440537e9",
+      "src/catalog/parts/thrust_cage.json": "2e5e6913cfa434b24d4400cd1f69877abb915c69113d7a7614ffdbc151e98d75",
+      "src/catalog/parts/thrust_washer.json": "cde08cd56a0b773a747aa871a663e0d5e1bfd12d19ead0b0e40ab6c0ffe732ac",
+      "src/catalog/passport.ts": "cbdb7476ded7c06c015655856aa3665157078cef07b0a75f1a87faf9acc1a2d7",
+      "src/catalog/tables/button_csk.json": "ec107f86edaffe223954b513f02fb822739bc5822275484180bc0dc576651790",
+      "src/catalog/tables/dgbb.json": "406abe619df823abd7360a31c9b507f5314a1731c950101ed172e8c61a31a915",
+      "src/catalog/tables/hex_bolt.json": "cb6aebf8019c2f340c7178b80354119c4147aad459797a3fd53ae0d220c3131d",
+      "src/catalog/tables/hex_nut.json": "3aa56b1c20e6c356729ec5479b1aab1a03604f0813123f0a77061c8d0cf7cf14",
+      "src/catalog/tables/key_parallel.json": "af3d88822bdcd8af9250fa8f2bb225a7217a8ea764c63b00883ee8c133e3d3c9",
+      "src/catalog/tables/nyloc_nut.json": "0a39d3547d37c5cdf1f0fbd0ae1d9d43345ffb63a35c58ea5826cb04bbefe8af",
+      "src/catalog/tables/pins_keys.json": "4ab164b8640bcef5a408091e8bc8e97ce894f3bba16d397a243d4a2ada7640b7",
+      "src/catalog/tables/socket_head.json": "24bde0293404d0542db958594a001d958eac91750917247dbe1b269de93409b8",
+      "src/catalog/tables/spring_washers.json": "f743e85f37d5396a8ecbd4f79b70ab77de2cd5ef8bc8c5ea793619adf63bc95d",
+      "src/catalog/tables/thrust_ball.json": "511c43e7319738d4044597acbefb5521df2e6e498afa3411fc4fcd6011a317ed",
+      "src/catalog/tables/washers.json": "82e7672fb36f3b7df80d49a5e2c45c44eefeadc0e9fe91eb6a969766c93680ad",
+      "src/catalog/validate.ts": "b3f68b33da907c761de36891d49dc9d02466d04435350b29b31675638bbc0bd1",
+      "src/engine/__tests__/booleanKernel.test.ts": "e0d44a48cb424f19870f7c7d8789f03f7c98b0e3f37a2b0b8b009b3fbe072234",
+      "src/engine/__tests__/build.test.ts": "4ab87ade5d3798b9267feedf7db594df3566212d57c600aecf4bcca9d18ca7df",
+      "src/engine/__tests__/buildKey.test.ts": "8acfe22e68c5e94c76ac46963bec49559c5a035308c383bb3add9d52078af4e5",
+      "src/engine/__tests__/context.test.ts": "025edfd5eecff5ae51624bcc1bc22bc1a9692422dd82355bc73b559d39277285",
+      "src/engine/__tests__/expr.test.ts": "c73936ea15cf85d3ac176e743179138f6db7b4cfd9805801d13eda6a0e19f76e",
+      "src/engine/__tests__/geometryRegression.test.ts": "cb31795c8cf795e74006315c8ed0e35f2273acc46652274d5c9fd1eaf448c658",
+      "src/engine/__tests__/mesh.test.ts": "606ddadf0d94410fbe4a2f0cbe35a5142a052a9e7df16f9cc2dc9ce36b9e9648",
+      "src/engine/__tests__/path2d.test.ts": "cbece40c5a87be4ae4b2a94564dfa1c8256d1d0c8339e6438730627e48fdb95e",
+      "src/engine/__tests__/renderNormals.test.ts": "258c27a378a16fed8c7845be322bd1cccf20c6fc1bf158799cd34c5a8552c998",
+      "src/engine/__tests__/serialize.test.ts": "4a50319fb86cdbe698b5fc0fb968ba77b06c252c09e9f24002c566016853a043",
+      "src/engine/__tests__/solids.test.ts": "99a34281f34587882f314edb5c0ffec5901013b358875780714b3945b5824cf5",
+      "src/engine/__tests__/surface.test.ts": "b5efa1b2d001d7dc6e22d0ab23a968b08b9e20bbfebf95a5a154b76be45911e5",
+      "src/engine/__tests__/thread.test.ts": "4af256d066b6e6ea71fdd5fe9908e433604a6a5dbd8896d308a4ada9df8d8a52",
+      "src/engine/__tests__/topology.test.ts": "049f66901653f763f88b747be1421b43ed03cc8dce0e546774886dacd357a5b4",
+      "src/engine/__tests__/validateBuild.test.ts": "5d881460a855717309b9629f6ee6f76a533647e5da02dcff4a36690b70907402",
+      "src/engine/__tests__/workerClient.test.ts": "73c7ce37d7052eed1437d86635151f27c8a96b3f9f424a7c3051ee95fdb12148",
+      "src/engine/boolean/browser.ts": "5ef5b2c072f0fbb248d7b7e604d3a9ced563a3d3311fe72b6b9af0cebb3c140c",
+      "src/engine/boolean/manifold.ts": "4cc7122ef0ccfaa3ce16909bd4271d8f653cd5c700478dcad6acd671ec6eecda",
+      "src/engine/boolean/surfaceMesh.ts": "e0ee90a7831539812477fe9f0266d4369549cc36bd5e201825d6f9ab1f318b53",
+      "src/engine/boolean/types.ts": "48e8ca9d564e4a5426ff0bd7ad1e78520606ef387a562c52643784bbfcb27672",
+      "src/engine/build.ts": "f96792376025db81eb7283878a0209b82a2ab348e29d7d7abbf4e7f57858a1dc",
+      "src/engine/buildKey.ts": "6fb015aeb3ca71f17cdf07aac0d87cc6c59fa28e7e8f4e3138f4b6a90ef7a983",
+      "src/engine/expr.ts": "693f492c7ff10fe6c4b4b00fa632244041ad7c42000aeae21ea04ec077e5ada6",
+      "src/engine/limits.ts": "bb877fb2ca17bade44fe2dcbd29a4c14bd49f7209273486b2126ab12552a84d2",
+      "src/engine/mesh.ts": "8667d154b1c98d15b3eb7b13c4ae98a3e4ec5de4246b26d476c3c1b0141a0818",
+      "src/engine/passport.ts": "cb9f84a17cd1b28305df57295bd9a0ed2efebef3e1379bd07111d562569540ad",
+      "src/engine/path2d.ts": "9533d869ef38c7a6ea08439562f5bfbafb362c5152e5efce1706d8a20ced2677",
+      "src/engine/recolor.ts": "bc98ae69433ff185fe4800fb86cdf744a439e3bcf087d06e09f051cff6b8c3b8",
+      "src/engine/serialize.ts": "70f3eda90e12666783f62d327a6f669eee00822c7e388d406b4e88d75e3788e0",
+      "src/engine/solids.ts": "c87e138b7281e096318c9cbb72b44fda5a2bd34ea22353ed4d1c5dc86fadd9d1",
+      "src/engine/surface/assign.ts": "48f3e73a77f270017ab1cb5cd70d71d14ceb6333dc997ddbfda5c382793f1c9b",
+      "src/engine/surface/process.ts": "02571bb395168373cbe001859f10140fa326e489a843e03e0e26714b5d7601f0",
+      "src/engine/thread.ts": "7fd414404e11767ba278bab35e7a9a47ea87bff6d913e05785c0b5194cef84e2",
+      "src/engine/topology/audit.ts": "4098973c8f8b9b64e7849031ad8387a6f2833fcad2aa9d20c87b15d7b30e9e4e",
+      "src/engine/topology/compact.ts": "8e8823def47ee5933f9a85aa6fee49372592f336e558d7e962b506ae0e30aadb",
+      "src/engine/topology/fixtures.json": "d834dac7ddcdad215dd58519befaa2421c65930fe0578aaa1e9b6023461e5af9",
+      "src/engine/topology/regressions.json": "89cfc7e1d8dcc4e9001b0c2c4e7a4bf3698da2ca97e867d9c2fbded743081dde",
+      "src/engine/validateBuild.ts": "bf10cad9cd09e421a250d5f878ff4ee9bc6944d6fcae14c816c6496101494c77",
+      "src/engine/worker.ts": "adb362538376899beb118e6eca0d41c06241bf9dd9a4841da5a6fc60fc68c4c4",
+      "src/engine/workerClient.ts": "37b055766b4f47c04bd3099c22e9041207b57c3991e88617833e315231de82f7",
+      "standards/conformance/bolt-pair-v1/browser-source.json": "41f9f3c4c51075f899577437746089049416d6469162cdeac1c1426d8d5af63b",
+      "standards/conformance/bolt-pair-v1/profile.json": "1464d812be0844798e0d0c4388ab531b5a19bd5001ed4b1877810bd0e16b79fb"
+    }
+  },
+  "peer": {
+    "volumeMm3": 3990.1313569361155,
+    "massG": 31.322531151948503,
+    "triangles": 19914,
+    "bodies": [
+      {
+        "name": "Головка",
+        "volumeMm3": 1450.4825133933566,
+        "massG": 11.386287730137848,
+        "triangles": 2496
+      },
+      {
+        "name": "Гладкий стержень",
+        "volumeMm3": 0,
+        "massG": 0,
+        "triangles": 0
+      },
+      {
+        "name": "Резьба",
+        "volumeMm3": 2539.6488435427586,
+        "massG": 19.936243421810655,
+        "triangles": 17418
+      }
+    ],
+    "headSpatialSplit": {
+      "aboveZ0Mm3": 1380.254211747633,
+      "belowZ0Mm3": 70.22830164572734
+    },
+    "scope": {
+      "d": 10,
+      "P": 1.5,
+      "l": 40,
+      "s": 16,
+      "k": 6.4,
+      "dw": 14.63,
+      "r": 0.4,
+      "zn": -0.8800000000000001,
+      "zt1": -0.8800000000000001,
+      "rmaj": 5,
+      "rt": 4.1881011875,
+      "rtip": 4.0381011875
+    }
+  },
+  "localScope": {
+    "d": 10,
+    "P": 1.5,
+    "l": 40,
+    "s": 16,
+    "k": 6.4,
+    "dw": 14.6,
+    "c": 0.6,
+    "es": 0.0315,
+    "R": 4.9685,
+    "rb": 4.0484,
+    "rend": 3.8684,
+    "ls": 0
+  },
+  "local": [
+    {
+      "quality": "draft",
+      "volumeMm3": 3876.612306141703,
+      "massG": 30.431406603212366,
+      "triangles": 22202,
+      "bodies": [
+        {
+          "name": "Головка",
+          "volumeMm3": 1345.9437485686035,
+          "massG": 10.565658426263537,
+          "triangles": 476
+        },
+        {
+          "name": "Резьба",
+          "volumeMm3": 2530.6685575730994,
+          "massG": 19.86574817694883,
+          "triangles": 21726
+        }
+      ],
+      "peerMinusLocal": {
+        "volumeMm3": 113.51905079441258,
+        "massG": 0.8911245487361388,
+        "percentOfPeer": 2.844995330719637,
+        "headMm3": 104.53876482475312,
+        "threadMm3": 8.980285969659235,
+        "aboveZ0Mm3": 34.31046317902951,
+        "belowZ0Mm3": 79.20858761538648
+      }
+    },
+    {
+      "quality": "standard",
+      "volumeMm3": 3885.083380826699,
+      "massG": 30.49790453948959,
+      "triangles": 37166,
+      "bodies": [
+        {
+          "name": "Головка",
+          "volumeMm3": 1346.6928782031553,
+          "massG": 10.571539093894769,
+          "triangles": 956
+        },
+        {
+          "name": "Резьба",
+          "volumeMm3": 2538.390502623544,
+          "massG": 19.92636544559482,
+          "triangles": 36210
+        }
+      ],
+      "peerMinusLocal": {
+        "volumeMm3": 105.0479761094166,
+        "massG": 0.8246266124589202,
+        "percentOfPeer": 2.632694683767988,
+        "headMm3": 103.78963519020135,
+        "threadMm3": 1.2583409192147883,
+        "aboveZ0Mm3": 33.56133354447775,
+        "belowZ0Mm3": 71.48664256494203
+      }
+    },
+    {
+      "quality": "fine",
+      "volumeMm3": 3888.2447901278656,
+      "massG": 30.522721602503747,
+      "triangles": 59546,
+      "bodies": [
+        {
+          "name": "Головка",
+          "volumeMm3": 1346.8524135702885,
+          "massG": 10.572791446526765,
+          "triangles": 1612
+        },
+        {
+          "name": "Резьба",
+          "volumeMm3": 2541.3923765575773,
+          "massG": 19.949930155976983,
+          "triangles": 57934
+        }
+      ],
+      "peerMinusLocal": {
+        "volumeMm3": 101.88656680824988,
+        "massG": 0.7998095494447616,
+        "percentOfPeer": 2.5534639763460087,
+        "headMm3": 103.63009982306812,
+        "threadMm3": -1.743533014818695,
+        "aboveZ0Mm3": 33.40179817734452,
+        "belowZ0Mm3": 68.48476863090855
+      }
+    }
+  ],
+  "limitations": [
+    "Top-level bodies are additive accounting buckets, not disjoint regions with equal boundaries across engines.",
+    "Peer head includes under-head neck; local full-thread head does not. Head/thread deltas cannot be interpreted as single-feature causes.",
+    "Quality names belong only to proto-4; peer uses its original defaults, not a matched resolution.",
+    "Not a tolerance/normative audit, mesh equivalence, accuracy ranking or independent peer adoption."
+  ]
+}

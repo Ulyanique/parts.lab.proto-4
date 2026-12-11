@@ -42,3 +42,19 @@ No automatic network/install. Foreign build only after explicit opt-in and pinne
 source verification; no source/config patch. Builds/screenshots/logs/runtime report
 stay ignored under out/labs-bolt/browser-replay/. npm test checks historical inputs,
 not browser execution; node source-guard tests run offline in standards:check.
+
+## Geometry diagnosis (original CPU engines)
+
+[Spatial audit, findings and LABS practice](../../../docs/labs/BOLT-GEOMETRY.md).
+`observed-geometry.json` records actual full builds, isolated original peer bodies,
+local draft/standard/fine and original peer head sliced at z=0. Offline accounting,
+units, inventory and historical browser reproduction tests run in `labs:test`.
+
+```sh
+npx tsx scripts/audit-bolt-geometry.ts --peer-dir out/labs-bolt/proto3 > out/labs-bolt/geometry.json
+node --test scripts/labs/bolt-geometry.test.mjs
+```
+
+Peer head includes a neck below z=0; body labels are not common spatial regions.
+Even local fine leaves 101.886567 mm³ difference. Not matched quality, normative
+accuracy or single-feature causal attribution. Runtime geometry/density unchanged.
