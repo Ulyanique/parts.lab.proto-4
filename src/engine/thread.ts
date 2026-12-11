@@ -1,3 +1,4 @@
+import { boundedInteger } from "./limits";
 import { MeshBuilder, MeshData, orient } from "./mesh";
 
 /**
@@ -73,6 +74,12 @@ function evalProf(zs: number[], rs: number[], P: number, u: number): number {
 }
 
 export function buildThread(sp: ThreadSpec): MeshData {
+  if (![sp.major, sp.pitch, sp.z0, sp.z1, sp.hand, sp.outer ?? sp.major].every(Number.isFinite)
+    || sp.major <= 0 || sp.pitch <= 0 || sp.z1 <= sp.z0 || (sp.outer ?? sp.major) <= 0) {
+    throw new Error("thread: invalid dimensions or pitch");
+  }
+  boundedInteger(sp.steps, "thread.steps", 2048, 3);
+  if ((sp.z1 - sp.z0) / sp.pitch > 1000) throw new Error("thread: limit 1000 turns");
   const P = sp.pitch;
   const R = sp.major / 2;
   const K = Math.max(12, Math.round(sp.steps));
@@ -124,7 +131,7 @@ export function buildThread(sp: ThreadSpec): MeshData {
   const cols: Col[] = [];
   const eps = 1e-7;
 
-  for (let k = 0; k <= K; k++) {
+  for (let k = 0; k < K; k++) {
     const th = (2 * Math.PI * k) / K;
     const ph = (sp.hand * P * k) / K;
     let zl: number[] = [z0, z1];
@@ -171,6 +178,9 @@ export function buildThread(sp: ThreadSpec): MeshData {
     cols.push({ z: zl, v });
   }
 
+  // Reuse the first column exactly: theta=2π is the same topological seam.
+  cols.push(cols[0]);
+
   const zip = (A: Col, B: Col, flip: boolean) => {
     let i = 0,
       j = 0;
@@ -207,11 +217,17 @@ export function buildThread(sp: ThreadSpec): MeshData {
   } else {
     const oA: number[] = [];
     const oB: number[] = [];
-    for (let k = 0; k <= K; k++) {
+    for (let k = 0; k < K; k++) {
       const th = (2 * Math.PI * k) / K;
-      oA.push(b.v(Ro * Math.cos(th), Ro * Math.sin(th), z0));
-      oB.push(b.v(Ro * Math.cos(th), Ro * Math.sin(th), z1));
+      const first = cols[k].v[0];
+      const last = cols[k].v[cols[k].v.length - 1];
+      // Clipped internal threads can meet the outer sleeve at a cap: share that
+      // boundary vertex instead of emitting a zero-area annulus with duplicate IDs.
+      oA.push(Math.abs(rad(z0, (sp.hand * P * k) / K) - Ro) < 1e-12 ? first : b.v(Ro * Math.cos(th), Ro * Math.sin(th), z0));
+      oB.push(Math.abs(rad(z1, (sp.hand * P * k) / K) - Ro) < 1e-12 ? last : b.v(Ro * Math.cos(th), Ro * Math.sin(th), z1));
     }
+    oA.push(oA[0]);
+    oB.push(oB[0]);
     for (let k = 0; k < K; k++) {
       // наружный цилиндр
       b.t(oA[k], oA[k + 1], oB[k]);

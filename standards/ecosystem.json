@@ -1,0 +1,138 @@
+{
+  "schema": "lab.ecosystem/1",
+  "standardVersion": "0.1.0",
+  "status": "candidate",
+  "projects": [
+    {
+      "id": "parts-1",
+      "repository": "https://github.com/Ulyanique/parts.lab.proto-1",
+      "role": "parts"
+    },
+    {
+      "id": "parts-2",
+      "repository": "https://github.com/Ulyanique/parts.lab.proto-2",
+      "role": "parts"
+    },
+    {
+      "id": "parts-3",
+      "repository": "https://github.com/Ulyanique/parts.lab.proto-3",
+      "role": "parts"
+    },
+    {
+      "id": "parts-4",
+      "repository": "https://github.com/Ulyanique/parts.lab.proto-4",
+      "role": "parts"
+    },
+    {
+      "id": "mat-1",
+      "repository": "https://github.com/Ulyanique/mat.lab.proto-1",
+      "role": "materials"
+    },
+    {
+      "id": "mat-2",
+      "repository": "https://github.com/Ulyanique/mat.lab.proto-2",
+      "role": "materials"
+    }
+  ],
+  "local": {
+    "project": "parts-4",
+    "profiles": [
+      {
+        "id": "lab.material.exchange",
+        "version": "1",
+        "status": "implemented",
+        "evidence": [
+          "src/interop/material.ts",
+          "src/interop/__tests__/material.test.ts",
+          "standards/conformance/material-v1/suite.json",
+          "standards/conformance/material-v1/observed-proto3.json",
+          "src/interop/__tests__/materialConformance.test.ts"
+        ]
+      },
+      {
+        "id": "lab.ui",
+        "version": "1",
+        "status": "partial",
+        "evidence": [
+          "standards/ui.tokens.json",
+          "scripts/browser/responsive.mjs"
+        ]
+      },
+      {
+        "id": "parts.geometry",
+        "version": "1",
+        "status": "partial",
+        "evidence": [
+          "src/engine/topology/fixtures.json",
+          "src/engine/__tests__/surface.test.ts"
+        ]
+      },
+      {
+        "id": "parts.passport",
+        "version": "1",
+        "status": "implemented",
+        "evidence": [
+          "schemas/part-passport.schema.json",
+          "src/catalog/__tests__/passport.test.ts"
+        ]
+      },
+      {
+        "id": "lab.graph.adapter",
+        "version": "1",
+        "status": "planned",
+        "evidence": [
+          "docs/MATERIAL_SOURCES.md"
+        ]
+      },
+      {
+        "id": "lab.appearance.bridge",
+        "version": "1",
+        "status": "partial",
+        "evidence": [
+          "src/interop/appearanceBridge.ts",
+          "src/interop/__tests__/appearanceBridge.test.ts",
+          "scripts/browser/material-bridge.mjs",
+          "docs/MATERIAL_BRIDGE.md"
+        ]
+      },
+      {
+        "id": "parts.link",
+        "version": "1",
+        "status": "partial",
+        "evidence": [
+          "src/utils/urlState.ts",
+          "src/interop/partLink.ts",
+          "standards/conformance/part-link-v1/suite.json",
+          "src/interop/__tests__/partLink.test.ts",
+          "scripts/browser/part-links.mjs",
+          "docs/labs/URL-STATE.md"
+        ]
+      },
+      {
+        "id": "parts.bolt-pair",
+        "version": "1",
+        "status": "partial",
+        "evidence": [
+          "src/interop/boltPair.ts",
+          "src/ui/inspector/BoltPairExchange.tsx",
+          "standards/conformance/bolt-pair-v1/profile.json",
+          "standards/conformance/bolt-pair-v1/observed-proto3.json",
+          "src/interop/__tests__/boltPair.test.ts",
+          "scripts/browser/bolt-pair.mjs",
+          "docs/labs/BOLT-PAIR.md",
+          "standards/conformance/bolt-pair-v1/observed-browser.json",
+          "scripts/test-bolt-roundtrip.mjs",
+          "src/interop/__tests__/boltBrowserEvidence.test.ts",
+          "scripts/audit-bolt-geometry.ts",
+          "scripts/labs/bolt-geometry.test.mjs",
+          "standards/conformance/bolt-pair-v1/observed-geometry.json",
+          "docs/labs/BOLT-GEOMETRY.md",
+          "scripts/experiment-bolt-geometry.ts",
+          "scripts/labs/bolt-experiments.test.mjs",
+          "standards/conformance/bolt-pair-v1/observed-experiments.json",
+          "docs/labs/BOLT-EXPERIMENTS.md"
+        ]
+      }
+    ]
+  }
+}

@@ -4,6 +4,7 @@
   "category": "washers",
   "name": { "ru": "Шайба плоская увеличенная", "en": "Plain washer, large series" },
   "designations": ["ISO 7093-1", "DIN 9021", "ГОСТ 6958-78"],
+  "standards": [{"code": "ISO 7093-1", "rel": "осн."}, {"code": "DIN 9021", "rel": "≈"}, {"code": "ГОСТ 6958-78", "rel": "≈"}],
   "description": "Шайба с увеличенным наружным диаметром (≈3d). ГОСТ 6958-78 — ближайший аналог, размеры d₂ и s у ряда типоразмеров отличаются.",
   "table": { "ref": "washers", "key": "size" },
   "params": {

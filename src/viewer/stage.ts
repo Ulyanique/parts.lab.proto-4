@@ -3,17 +3,14 @@ import {
   AmbientLight,
   BoxGeometry,
   CanvasTexture,
-  Color,
   DirectionalLight,
   EdgesGeometry,
   Group,
   LineBasicMaterial,
   LineSegments,
-  Material,
   Matrix4,
   Mesh,
   MeshBasicMaterial,
-  MeshPhysicalMaterial,
   NeutralToneMapping,
   Object3D,
   OrthographicCamera,
@@ -26,13 +23,16 @@ import {
   SRGBColorSpace,
   Vector3,
   WebGLRenderer,
+  WebGLRenderTarget,
 } from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import type { BuildResult, MaterialDef } from "../engine/build";
-import { geometryOf } from "./render";
-import { makeCapMaterial, makeMaterial } from "./materials";
+import { GeometryStore } from "./resources/GeometryStore";
+import { MaterialLib } from "./resources/MaterialLib";
+import { disposeObjectResources } from "./resources/dispose";
 import { makeStudioEnvironment } from "./studio";
 import { projectAxes, ProjectedAxis } from "./axes";
+import { fitHalfHeight, framingScale } from "./cameraFit";
 
 Object3D.DEFAULT_UP.set(0, 0, 1);
 
@@ -68,10 +68,10 @@ export class Stage {
   controls: OrbitControls;
   private model = new Group();
   private entries: Entry[] = [];
-  private mats = new Map<string, MeshPhysicalMaterial>();
-  private hiMats = new Map<string, MeshPhysicalMaterial>();
-  private capMats = new Map<string, Material>();
-  private materialDefs: Record<string, MaterialDef> = {};
+  private readonly geometries = new GeometryStore();
+  private readonly materials: MaterialLib;
+  private readonly environment: WebGLRenderTarget;
+  private disposed = false;
   private light: DirectionalLight;
   private ground: Mesh;
   private contact: Mesh;
@@ -111,7 +111,9 @@ export class Stage {
     this.controls.rotateSpeed = 0.8;
     this.controls.addEventListener("change", () => (this.dirty = true));
 
-    this.scene.environment = makeStudioEnvironment(r);
+    this.environment = makeStudioEnvironment(r);
+    this.scene.environment = this.environment.texture;
+    this.materials = new MaterialLib(this.plane, r.getPixelRatio());
     this.scene.environmentIntensity = 1.0;
     this.scene.add(new AmbientLight(0xffffff, 0.15));
     this.light = new DirectionalLight(0xfff4e6, 1.6);
@@ -152,7 +154,17 @@ export class Stage {
   }
 
   setMaterialDefs(defs: Record<string, MaterialDef>) {
-    this.materialDefs = defs;
+    this.materials.setDefinitions(defs);
+    for (const entry of this.entries) {
+      for (let i = 0; i < entry.meshes.length; i++) {
+        const mesh = entry.meshes[i];
+        const id = mesh.userData.mat as string;
+        mesh.material = this.materials.get(id);
+        entry.caps[i].material = this.materials.cap(id);
+      }
+    }
+    this.refreshHover();
+    this.dirty = true;
   }
 
   onAxes(cb: ((axes: ProjectedAxis[]) => void) | null) {
@@ -176,40 +188,18 @@ export class Stage {
     this.renderer.setSize(w, h, false);
     this.renderer.domElement.style.width = "100%";
     this.renderer.domElement.style.height = "100%";
+    const scale = framingScale(aspect) / framingScale(this.perspCamera.aspect);
+    this.perspCamera.position.sub(this.controls.target).multiplyScalar(scale).add(this.controls.target);
+    this.orthoHalfH *= scale;
     this.perspCamera.aspect = aspect;
     this.perspCamera.updateProjectionMatrix();
     this.updateOrthoFrustum(aspect);
     this.dirty = true;
   }
 
-  private material(id: string): MeshPhysicalMaterial {
-    let m = this.mats.get(id);
-    if (!m) {
-      m = makeMaterial(id, this.materialDefs[id] ?? this.materialDefs["steel_plain"]);
-      this.mats.set(id, m);
-    }
-    return m;
-  }
-  private hiMaterial(id: string): MeshPhysicalMaterial {
-    let m = this.hiMats.get(id);
-    if (!m) {
-      m = this.material(id).clone();
-      m.emissive = new Color("#3d6bff");
-      m.emissiveIntensity = 0.28;
-      this.hiMats.set(id, m);
-    }
-    return m;
-  }
-  private capMaterial(id: string): Material {
-    let m = this.capMats.get(id);
-    if (!m) {
-      m = makeCapMaterial((this.materialDefs[id] ?? this.materialDefs["steel_plain"]).color, [this.plane], this.renderer.getPixelRatio());
-      this.capMats.set(id, m);
-    }
-    return m;
-  }
-
   setModel(res: BuildResult, reframe: boolean) {
+    if (this.disposed) throw new Error("Stage is disposed");
+    this.geometries.select(res.instances.flatMap((instance) => instance.part.bodies.map((body) => body.mesh)));
     for (const e of this.entries) this.model.remove(e.obj);
     this.entries = [];
     for (const ins of res.instances) {
@@ -218,14 +208,14 @@ export class Stage {
       const meshes: Mesh[] = [];
       const caps: Mesh[] = [];
       for (const b of ins.part.bodies) {
-        const geo = geometryOf(b.mesh);
-        const mesh = new Mesh(geo, this.material(b.material));
+        const geo = this.geometries.get(b.mesh);
+        const mesh = new Mesh(geo, this.materials.get(b.material));
         mesh.castShadow = true;
         mesh.receiveShadow = true;
         mesh.userData.mat = b.material;
         obj.add(mesh);
         meshes.push(mesh);
-        const cap = new Mesh(geo, this.capMaterial(b.material));
+        const cap = new Mesh(geo, this.materials.cap(b.material));
         cap.visible = false;
         obj.add(cap);
         caps.push(cap);
@@ -272,16 +262,17 @@ export class Stage {
       this.perspCamera.updateProjectionMatrix();
       this.orthoCamera.near = -this.radius * 80;
       this.orthoCamera.far = this.radius * 80;
-      this.orthoHalfH = this.radius * 1.32;
+      this.orthoHalfH = fitHalfHeight(this.radius, this.perspCamera.aspect);
       this.updateOrthoFrustum((this.host.clientWidth || 1) / (this.host.clientHeight || 1));
     }
+    this.refreshHover();
     this.applyOptions(this.opts, true);
     if (reframe) this.setView("iso");
     this.dirty = true;
   }
 
   setView(v: ViewPreset) {
-    const dist = (this.radius / Math.tan((this.perspCamera.fov * Math.PI) / 360)) * 1.32;
+    const dist = fitHalfHeight(this.radius, this.perspCamera.aspect) / Math.tan((this.perspCamera.fov * Math.PI) / 360);
     const dir: Record<ViewPreset, [number, number, number]> = {
       iso: this.flat ? [0.5, -0.62, 0.9] : [0.62, -0.78, 0.55],
       front: [0, -1, 0.0001],
@@ -293,7 +284,7 @@ export class Stage {
     this.controls.target.copy(this.center);
     this.camera.up.set(0, 0, 1);
     if (this.camera instanceof OrthographicCamera) {
-      this.orthoHalfH = this.radius * 1.32;
+      this.orthoHalfH = fitHalfHeight(this.radius, this.perspCamera.aspect);
       this.orthoCamera.zoom = 1;
       this.updateOrthoFrustum((this.host.clientWidth || 1) / (this.host.clientHeight || 1));
     }
@@ -332,18 +323,8 @@ export class Stage {
       this.setProjection(Boolean(o.ortho));
     }
     this.bboxWire.visible = Boolean(o.bbox);
-    if (force || prev.wire !== o.wire) {
-      for (const e of this.entries) for (const m of e.meshes) (m.material as MeshPhysicalMaterial).wireframe = o.wire;
-      for (const m of this.mats.values()) m.wireframe = o.wire;
-      for (const m of this.hiMats.values()) m.wireframe = o.wire;
-    }
-    const sec = o.section !== "off";
-    for (const e of this.entries) for (const c of e.caps) c.visible = sec && e.obj.visible;
-    for (const m of [...this.mats.values(), ...this.hiMats.values()]) {
-      m.clippingPlanes = sec ? [this.plane] : [];
-      m.clipShadows = true;
-      m.needsUpdate = true;
-    }
+    this.materials.setOptions(o.wire, o.section !== "off");
+    for (const e of this.entries) for (const c of e.caps) c.visible = o.section !== "off" && e.obj.visible;
     for (const e of this.entries) this.layout(e);
     this.updateSection(true);
     this.dirty = true;
@@ -392,10 +373,15 @@ export class Stage {
   setHover(g: string | null) {
     if (g === this.hover) return;
     this.hover = g;
+    this.refreshHover();
+  }
+
+  private refreshHover() {
+    const g = this.hover;
     for (const e of this.entries) {
       for (const m of e.meshes) {
         const id = m.userData.mat as string;
-        m.material = g && e.group === g ? this.hiMaterial(id) : this.material(id);
+        m.material = g && e.group === g ? this.materials.highlight(id) : this.materials.get(id);
       }
     }
     this.dirty = true;
@@ -418,10 +404,25 @@ export class Stage {
   };
 
   dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
     cancelAnimationFrame(this.raf);
+    this.axesCb = null;
     this.resizeObs.disconnect();
     this.controls.dispose();
+    this.model.clear();
+    this.scene.remove(this.model);
+    this.entries = [];
+    this.geometries.dispose();
+    this.materials.dispose();
+    this.scene.environment = null;
+    this.environment.dispose();
+    disposeObjectResources(this.scene);
+    this.light.shadow.dispose();
+    this.scene.clear();
+    this.renderer.renderLists.dispose();
     this.renderer.dispose();
+    this.renderer.forceContextLoss();
     this.renderer.domElement.remove();
   }
 }

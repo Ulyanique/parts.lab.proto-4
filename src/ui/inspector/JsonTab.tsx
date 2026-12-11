@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { PartDef } from "../../engine/build";
-import { getPartJson } from "../../catalog";
+import { parsePartJson } from "../../catalog/validate";
+import { catalog, getPartJson } from "../../catalog";
 
 interface Props {
   def: PartDef;
@@ -22,11 +23,7 @@ export default function JsonTab({ def, isCustomJson, onApplyJson, onResetJson }:
 
   const apply = () => {
     try {
-      const parsed = JSON.parse(text) as PartDef;
-      if (!parsed || typeof parsed !== "object" || !parsed.id) {
-        setParseError("JSON должен содержать объект детали с полем id.");
-        return;
-      }
+      const parsed = parsePartJson(text, catalog, def.id);
       setParseError(null);
       onApplyJson(parsed);
       setEditing(false);
@@ -37,8 +34,8 @@ export default function JsonTab({ def, isCustomJson, onApplyJson, onResetJson }:
 
   return (
     <div>
-      <div className="mb-1.5 flex items-center justify-between gap-2">
-        <div className="label">catalog/parts/{def.id}.json</div>
+      <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="label break-all">catalog/parts/{def.id}.json</div>
         <div className="flex items-center gap-1">
           {isCustomJson && (
             <button type="button" className="btn !h-5 !px-1.5 !text-[10px]" onClick={onResetJson}>
