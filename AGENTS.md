@@ -294,3 +294,10 @@ partition, not head labels alone. Original-engine opt-in replay is
 `npx tsx scripts/audit-bolt-geometry.ts --peer-dir <reviewed snapshot>`;
 its source-bound report is checked offline in labs:test. Changes to engine/catalog
 require real geometry replay too; never adjust density to force mass parity.
+
+Controlled geometry experiments: [BOLT-EXPERIMENTS](docs/labs/BOLT-EXPERIMENTS.md).
+Use coherent in-memory changes and a full factorial plan when controls interact;
+never report single-factor effects as independent universal causal shares.
+Head neck removal must account for replacement by extended thread. Diagnostic
+hybrids are not native presets or normative fixes. Runner/report hashes and nine
+offline experiment tests supplement (not replace) original-engine replay.

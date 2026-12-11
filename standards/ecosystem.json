@@ -126,7 +126,11 @@
           "scripts/audit-bolt-geometry.ts",
           "scripts/labs/bolt-geometry.test.mjs",
           "standards/conformance/bolt-pair-v1/observed-geometry.json",
-          "docs/labs/BOLT-GEOMETRY.md"
+          "docs/labs/BOLT-GEOMETRY.md",
+          "scripts/experiment-bolt-geometry.ts",
+          "scripts/labs/bolt-experiments.test.mjs",
+          "standards/conformance/bolt-pair-v1/observed-experiments.json",
+          "docs/labs/BOLT-EXPERIMENTS.md"
         ]
       }
     ]

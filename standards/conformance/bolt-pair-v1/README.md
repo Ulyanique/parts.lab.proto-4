@@ -58,3 +58,20 @@ node --test scripts/labs/bolt-geometry.test.mjs
 Peer head includes a neck below z=0; body labels are not common spatial regions.
 Even local fine leaves 101.886567 mm³ difference. Not matched quality, normative
 accuracy or single-feature causal attribution. Runtime geometry/density unchanged.
+
+## Controlled definition experiments
+
+[H/T/D plan and results](../../../docs/labs/BOLT-EXPERIMENTS.md): eight diagnostic
+in-memory variants through the original pinned peer engine, not native presets.
+`observed-experiments.json` records full/body volumes and baseline-anchored main
+and interaction terms. Transition replaces neck with extended thread; counting the
+entire removed neck as a mass delta would be wrong. All factors together leave
+55.344573 mm³ vs local fine; no normative correction proposed.
+
+```sh
+node --import tsx scripts/experiment-bolt-geometry.ts --peer-dir out/labs-bolt/proto3 > out/labs-bolt/experiments.json
+node --test scripts/labs/bolt-experiments.test.mjs
+```
+
+Offline checks run in labs:test/verify. Actual foreign execution requires explicit
+peer-dir, current geometry-baseline hashes, original source and dependency guards.
