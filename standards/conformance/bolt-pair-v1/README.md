@@ -75,3 +75,20 @@ node --test scripts/labs/bolt-experiments.test.mjs
 
 Offline checks run in labs:test/verify. Actual foreign execution requires explicit
 peer-dir, current geometry-baseline hashes, original source and dependency guards.
+
+## Thread section, radius and discretization
+
+[Bare integral and paired-end bridge](../../../docs/labs/BOLT-THREAD.md).
+`observed-thread.json`: actual API-extracted local section, 2×2 profile/radius
+controls, 5-resolution sweep and original-tip/no-tip builds. Independent exact
+integrals apply to the implemented piecewise-linear sections, not normative ideals.
+The prior hybrid-minus-fine residual is reconstructed through section, mesh, tip
+and head accounting; no runtime correction or mass-parity claim.
+
+```sh
+node --import tsx scripts/audit-bolt-thread.ts --peer-dir out/labs-bolt/proto3 > out/labs-bolt/thread.json
+node --test scripts/labs/bolt-thread.test.mjs
+```
+
+Source-bound offline tests run in labs:test/verify. Native peer default and local
+fine are different policies (64 vs 96 columns); the bridge preserves those policies.

@@ -301,3 +301,11 @@ never report single-factor effects as independent universal causal shares.
 Head neck removal must account for replacement by extended thread. Diagnostic
 hybrids are not native presets or normative fixes. Runner/report hashes and nine
 offline experiment tests supplement (not replace) original-engine replay.
+
+Thread volume controls: [BOLT-THREAD](docs/labs/BOLT-THREAD.md). For periodic
+piecewise-linear helical meridians use the integral of squared radius, not squared
+mean radius. Validate resolution error separately from definition changes, then
+use paired tip/no-tip controls to connect a bare-section model to real builds.
+A closed volume-accounting bridge is not normative verification or smooth-arc
+accuracy; equal nTheta does not imply equal meshes. Replay/report is checked in
+labs:test and still requires explicit peer opt-in for actual foreign execution.

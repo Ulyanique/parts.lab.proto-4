@@ -4,7 +4,7 @@
   "implementationRevision": "40338ce",
   "driveFolderId": "1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz",
   "scope": "Drive ↔ parts.lab.proto-4 only; snapshot equality, not live sync or profile adoption",
-  "verification": "Incremental receipt: BOLT-EXPERIMENTS.md name searched in LABS folder before creation; uploaded file MD5 re-read. Prior twenty-one document bases preserved. Twenty-two local documents match recorded snapshots, not full live Drive equality. Known remote IDEAS.md/PARTICIPANTS.md pull/merge debt remains; those files were not overwritten.",
+  "verification": "Incremental receipt: BOLT-THREAD.md name searched in LABS folder before creation; uploaded file MD5 re-read. Prior twenty-two document bases preserved. Twenty-three local documents match recorded snapshots, not full live Drive equality. Known remote IDEAS.md/PARTICIPANTS.md pull/merge debt remains; those files were not overwritten.",
   "syncDebt": [
     "Other project repositories have not been updated by this exchange; reconcile there during their active tasks.",
     "Original proto-1 package links to AGENTS/project paths retain proto-1 context; use its pinned source links, not proto-4 AGENTS as evidence.",
@@ -217,6 +217,13 @@
       "driveId": "1J-dw90zHmMEBSjuugVDqIohRwKKLDaIm",
       "driveMd5": "ea0f60748ee90a6feb1f2469072dd345",
       "sha256": "715bf719dfd3a03508dfdd5b4617356d64d764c47076ca2dde2668741a5844c0",
+      "action": "created"
+    },
+    {
+      "path": "docs/labs/BOLT-THREAD.md",
+      "driveId": "12025wovehu3iJfwFn1ahrVz0Bu012YWU",
+      "driveMd5": "64bc157424f3051163fc2d91a6703570",
+      "sha256": "d6234dca587cd23348980715e8d3c3a3994065a60d4e056bc3c6dd6d96b7581c",
       "action": "created"
     }
   ]
