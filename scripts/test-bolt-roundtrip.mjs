@@ -58,7 +58,7 @@ async function main() {
   const peerHash = `#${profile.partId}?${new URLSearchParams(Object.entries(profile.peer.params).map(([k, v]) => [k, String(v)]))}`;
   const result = await runBoltRoundtrip(browser, { localUrl, peerUrl, profile, peerHash, out });
   const paths = [profilePath, manifestPath, 'scripts/test-bolt-roundtrip.mjs', 'scripts/browser/bolt-roundtrip.mjs',
-    'scripts/browser/source-guard.mjs', 'package.json', 'package-lock.json', 'vite.config.ts', 'index.html'];
+    'scripts/browser/source-guard.mjs', 'scripts/browser/bolt-evidence.mjs', 'package.json', 'package-lock.json', 'vite.config.ts', 'index.html'];
   function walk(dir) {
     for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
       const path = `${dir}/${entry.name}`;

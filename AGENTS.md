@@ -309,3 +309,10 @@ use paired tip/no-tip controls to connect a bare-section model to real builds.
 A closed volume-accounting bridge is not normative verification or smooth-arc
 accuracy; equal nTheta does not imply equal meshes. Replay/report is checked in
 labs:test and still requires explicit peer opt-in for actual foreign execution.
+
+Bolt exchange UX: production UI imports only the small `boltObservations.json`
+snapshot, not source-bound audit reports (avoids bundle growth/hash cycles).
+Tests compare it to actual observations. Short-link recovery is an explicit text
+proposal for the single bounded preset, never implicit default inference: edit →
+clear proposal/check/consent; prepare → fresh check → fresh consent → apply.
+Shared browser evidence checks cover keyboard summary and a 320px inspector.

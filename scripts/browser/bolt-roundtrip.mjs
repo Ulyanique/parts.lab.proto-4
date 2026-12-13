@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { checkBoltEvidence } from './bolt-evidence.mjs';
 
 /** Two original production apps. Observe Worker messages without modifying deliveries or payloads. */
 export async function runBoltRoundtrip(browser, { localUrl, peerUrl, profile, peerHash, out }) {
@@ -28,7 +29,10 @@ export async function runBoltRoundtrip(browser, { localUrl, peerUrl, profile, pe
     const ready = () => local.waitForFunction(() => window.__pairLocal && [...document.querySelectorAll('button')].find(b => b.textContent === 'STL')?.disabled === false);
     await local.goto(`${localUrl}/?part=iso4017`); await ready();
     const panel = local.getByTestId('bolt-pair');
-    await panel.locator('summary').click();
+    await panel.locator('summary').first().click();
+    await checkBoltEvidence(panel);
+    await panel.getByTestId('bolt-pair-evidence').screenshot({ path: `${out}/evidence.png` });
+    await panel.getByTestId('bolt-pair-evidence').locator('summary').click();
     await panel.getByRole('button', { name: 'Копировать hash для proto-3', exact: true }).click();
     const outgoing = await local.evaluate(() => window.__pairCopied);
     assert.equal(outgoing, peerHash, 'use actual local UI copy, not an invented compatible peer URL');
@@ -75,8 +79,12 @@ export async function runBoltRoundtrip(browser, { localUrl, peerUrl, profile, pe
     const refusal = await panel.getByRole('status').textContent();
     await panel.screenshot({ path: `${out}/short-link-refused.png` });
     // Recover by making the defaults explicit, not by adding an implicit alloy alias.
-    const explicit = new URL(copiedPeer); explicit.hash = outgoing;
-    await input.fill(explicit.href); await check.click();
+    await panel.getByRole('button', { name: 'Подготовить явный hash (8.8 / zinc)', exact: true }).click();
+    assert.equal(await input.inputValue(), outgoing);
+    assert.equal(await apply.isDisabled(), true, 'text preparation is not inspection or consent');
+    assert.equal(await panel.getByTestId('bolt-pair-report').count(), 0);
+    assert.deepEqual(await local.evaluate(() => ({ mass: window.__pairLocal.mass, volume: window.__pairLocal.volume })), before);
+    await check.click();
     await panel.getByTestId('bolt-pair-report').waitFor();
     assert.equal(await apply.isDisabled(), true, 'inspection is not consent');
     await panel.getByLabel('Принимаю замену параметров и материала болта', { exact: true }).check();
@@ -92,7 +100,7 @@ export async function runBoltRoundtrip(browser, { localUrl, peerUrl, profile, pe
     await local.screenshot({ path: `${out}/proto4.png` });
     assert.deepEqual(errors, [], 'no uncaught browser or shader/console errors in either app');
     return {
-      checks: { localUiCopy: true, peerColdBuildAndFields: true, peerNativeShareReload: true,
+      checks: { historicalEvidencePanel: true, localUiCopy: true, peerColdBuildAndFields: true, peerNativeShareReload: true,
         abbreviatedPeerRefusedAtomically: true, explicitRecoveryWithConsent: true, localReload: true, bothDensityChecks: true },
       peer: { params: peerReport.params, dimensionsMm: dimensions, massG: peerReport.mass, volumeMm3: peerReport.volume,
         densityKgM3: peerDensity, triangles: peerReport.triangles, nativeCopiedHash: new URL(copiedPeer).hash, quality: 'original peer build defaults' },

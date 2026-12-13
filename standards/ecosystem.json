@@ -134,7 +134,12 @@
           "scripts/audit-bolt-thread.ts",
           "scripts/labs/bolt-thread.test.mjs",
           "standards/conformance/bolt-pair-v1/observed-thread.json",
-          "docs/labs/BOLT-THREAD.md"
+          "docs/labs/BOLT-THREAD.md",
+          "src/ui/inspector/BoltPairEvidence.tsx",
+          "src/interop/boltRecovery.ts",
+          "src/interop/boltObservations.json",
+          "src/interop/__tests__/boltExchangeUi.test.ts",
+          "scripts/browser/bolt-evidence.mjs"
         ]
       }
     ]

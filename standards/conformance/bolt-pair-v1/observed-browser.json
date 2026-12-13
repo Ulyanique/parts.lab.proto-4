@@ -8,9 +8,10 @@
       "index.html": "d57deb9b56e38a9b82c0c48e506119111981e0603f298842cbe56b907d4a4572",
       "package-lock.json": "16bfb5622bf648981e002a1fd516c940e06c725d022f27d6c758de71dead1af5",
       "package.json": "c13d9e322aac6b88303d392010b41a1e0828bacdf49d8da2aaf37614029129e1",
-      "scripts/browser/bolt-roundtrip.mjs": "e3235ad9b5cc446745a9567c9d27106efa5c25dba20d321c988a2927fb379f3b",
+      "scripts/browser/bolt-evidence.mjs": "64cb8095c2977ee8c7f7a868cfd4798928fee44a9bebde9a9bef5320490d24b6",
+      "scripts/browser/bolt-roundtrip.mjs": "8e0ca3e5397dc0c97ee4bc2cf75921f32e92bf2c3f081b102e23e08da081cec0",
       "scripts/browser/source-guard.mjs": "eb3c23eab847a3e08f361c54edee6d0959f008137a164b028a0f160f71d1fe04",
-      "scripts/test-bolt-roundtrip.mjs": "e62955a75957de20de111a43d03d00dc24c5f7bb959c3eff87aed3835d01250b",
+      "scripts/test-bolt-roundtrip.mjs": "51d15176f25c2e63eca2e1b5a859a4b1e85172612dc52d385fdeb01d56f9341d",
       "src/App.tsx": "8c04dd91006da4da0627f74edc2668acf9a8015daeaaa7b2c0b6e0b8613af36f",
       "src/catalog/README.md": "17f22e07764b1ae6218c6415e3df4506530ef8b273b33db2c3289f9836c9d74e",
       "src/catalog/__tests__/catalog.test.ts": "5dbd77299bdb2bda212c62768516a301422b1a406e292d160c3a0f7ed36b31b4",
@@ -110,13 +111,16 @@
       "src/index.css": "298dac21e86709948aefddf7bcd1224c4ead3b227fb5489f7e48005c9fa53695",
       "src/interop/__tests__/appearanceBridge.test.ts": "b54d8b7453d2c4807e36315f73706e74d9104310ebe640331a3ff498273e7122",
       "src/interop/__tests__/boltBrowserEvidence.test.ts": "1a931011c6b52929e11105cd9074bdb616a5ad27ebbaaecbbd7bae30633d803c",
+      "src/interop/__tests__/boltExchangeUi.test.ts": "3f681eb6f222cac2c4e5780a8c06a12b98a0279ef6037266c89ac4129adef08f",
       "src/interop/__tests__/boltPair.test.ts": "00946970bb461df0ec9aa842ba0dbe15f50f5994dc4d5910545a685c8f20ca13",
       "src/interop/__tests__/material.test.ts": "87dd4c65e68de7ecb9514788c699cd209ef8afa16d2ac93a76b16e634f37c19e",
       "src/interop/__tests__/materialConformance.test.ts": "68a3f59929c7f039090520b05dd9c26e02f00a7cbe8b513a17ced2c43de74c42",
       "src/interop/__tests__/partLink.test.ts": "25a22d2122aa1df3e92ba2bb013d4f1edb06b35ca0905c8059f94120168c5884",
       "src/interop/__tests__/standards.test.ts": "0239d9b4cc099307a57254beda7f79992ea8ef855bf4204deeef6f2212247b61",
       "src/interop/appearanceBridge.ts": "92cdd49c1cbb605f5f1b553d1042d062b1590df1e75bc17d985f1b05635aafdf",
+      "src/interop/boltObservations.json": "379bc356ac5ad5bbcdb65de4cc5e1384e5934be16de2013ccb56fb7e3407df63",
       "src/interop/boltPair.ts": "f9cd749649975e8f6217c763c7278303d8f73d0ca965b51644e2c747363a9468",
+      "src/interop/boltRecovery.ts": "cf18daf4afeed9934ef544be51d6b909272a19cd06a5e7efa6bee2bf8c192749",
       "src/interop/graphBoundary.ts": "c37c9d9367de7328b95e3619b32f87d4c323b9c95345c9d277b32cc7292c49d5",
       "src/interop/material.ts": "3f8744ac4b1e626ce2d45d39f79c2e0dbac7eee025909e46bd92fe06991f1de8",
       "src/interop/partLink.ts": "d1e8703d05342a951185fd773788ef42f63037944f0f6ff2a4332b7e68bfde80",
@@ -127,7 +131,8 @@
       "src/ui/Inspector.tsx": "8511e4d7817d6b817edb1f619ddfaecc34d5788dc33dc8066207d26c22f63914",
       "src/ui/Sidebar.tsx": "19b3a8db2c63713c2712010bcd1118d9bd3b4657bf141e0e3ff1853359dbfcd7",
       "src/ui/Viewport.tsx": "bbd2d075ce2b51040fd5768056feada4ded5a79257bf6fce6584fa038e8ed6f3",
-      "src/ui/inspector/BoltPairExchange.tsx": "9596a3ea850a48d8cb94da0facd42a93431abec899df9e6e131c764e77fa1cda",
+      "src/ui/inspector/BoltPairEvidence.tsx": "783e7a3a965de4abcfa692e20cc9f041dfaa48dffe08e440d1ffc63e7b2ac52f",
+      "src/ui/inspector/BoltPairExchange.tsx": "6f10af42d27d9615ebb4172a2ca6f593a3a64934e6f555a05c380eb45a5c1c9e",
       "src/ui/inspector/BomTab.tsx": "609fc1f8b69c1790860de5e086cb1f1a0c89a212693b94091b906e3e45c6471c",
       "src/ui/inspector/DimsTab.tsx": "de0311a77831efc7d2c01d7cd477203a8abccbc16aa9814280429698e583e2c2",
       "src/ui/inspector/ExportBar.tsx": "3ef90fd666e09a0e0878529701b49bd70a4348c197e3179bdbbab14b1118515f",
@@ -174,7 +179,7 @@
       "vite.config.ts": "d4325c2c0eab7f80f970999d3d56ce02803fa206358468ede8b0768af40c3be7"
     },
     "peerBundleSha256": "7877d6066c2981c66b6095ecc830e5e4002f7d7ec897219a98932854860d08a3",
-    "localBundleSha256": "23718f0a12ea1679ccb889ab9af5dedf8cf0bd9b2c9040aa0f59e50d303b866e"
+    "localBundleSha256": "16f9a2bbf63b8a076c0c261edb48a8ccf714f1a146f81d272e2485e57942c463"
   },
   "environment": {
     "browser": "158.0.8127.0",
@@ -182,6 +187,7 @@
     "peerInstalledLockSha256": "72f28a661200f2900a8633dbce3618a1ad1fad31d7c5f3f468ab87d39ada3934"
   },
   "checks": {
+    "historicalEvidencePanel": true,
     "localUiCopy": true,
     "peerColdBuildAndFields": true,
     "peerNativeShareReload": true,

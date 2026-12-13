@@ -4,7 +4,7 @@
   "implementationRevision": "40338ce",
   "driveFolderId": "1daRiBsZ4jsiunRkLqI4XzqbmCkg32CSz",
   "scope": "Drive ↔ parts.lab.proto-4 only; snapshot equality, not live sync or profile adoption",
-  "verification": "Incremental receipt: BOLT-THREAD.md name searched in LABS folder before creation; uploaded file MD5 re-read. Prior twenty-two document bases preserved. Twenty-three local documents match recorded snapshots, not full live Drive equality. Known remote IDEAS.md/PARTICIPANTS.md pull/merge debt remains; those files were not overwritten.",
+  "verification": "Incremental receipt: BOLT-PAIR.md remote MD5 matched its prior base before appending UI evidence/recovery guidance; post-write MD5 re-read. Prior receipt chain preserved. Twenty-three local documents match recorded snapshots, not full live Drive equality. Known remote IDEAS.md/PARTICIPANTS.md pull/merge debt remains; those files were not overwritten.",
   "syncDebt": [
     "Other project repositories have not been updated by this exchange; reconcile there during their active tasks.",
     "Original proto-1 package links to AGENTS/project paths retain proto-1 context; use its pinned source links, not proto-4 AGENTS as evidence.",
@@ -197,12 +197,16 @@
     {
       "path": "docs/labs/BOLT-PAIR.md",
       "driveId": "1kBQWJlO2SC0oU6AfpyvIkhczpKYUlvoN",
-      "driveMd5": "211043c538edc330af44a339e364829c",
-      "sha256": "7f15011047391ea11f12415b93a3a83e4b30e2fa26eeb657f1e61378306da2b6",
+      "driveMd5": "70d9abc824735e6e35780f8c87d5292e",
+      "sha256": "bcd9e86ec93fc1179286d3b9346f15f9f7bd3abd39bbf9cdf7b619e195054607",
       "action": "updated-reviewed",
       "previousBase": {
-        "driveMd5": "45ed4a77ec3b6698ae9689f1a0130c95",
-        "sha256": "6465f81bbae3ac24c48af29256eaefb0fc1753027bdb3d4af3a7ea5a0eae9c79"
+        "driveMd5": "211043c538edc330af44a339e364829c",
+        "sha256": "7f15011047391ea11f12415b93a3a83e4b30e2fa26eeb657f1e61378306da2b6",
+        "previousBase": {
+          "driveMd5": "45ed4a77ec3b6698ae9689f1a0130c95",
+          "sha256": "6465f81bbae3ac24c48af29256eaefb0fc1753027bdb3d4af3a7ea5a0eae9c79"
+        }
       }
     },
     {

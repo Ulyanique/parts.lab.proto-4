@@ -92,3 +92,13 @@ node --test scripts/labs/bolt-thread.test.mjs
 
 Source-bound offline tests run in labs:test/verify. Native peer default and local
 fine are different policies (64 vs 96 columns); the bridge preserves those policies.
+
+## Evidence and safe recovery in the inspector
+
+`BoltPairEvidence` displays the small tested `src/interop/boltObservations.json`
+snapshot as historical observations, not live model output or mass parity.
+`proposeExplicitBoltHash` offers only a bounded exact short-preset text proposal;
+preparation does not inspect, consent or apply. The ordinary strict importer and
+URL reader remain unchanged. Fresh check and consent are required after edits.
+Shared browser assertions exercise keyboard disclosure and narrow inspector fit;
+actual two-app replay uses the recovery button on the original peer Share output.
