@@ -1,6 +1,6 @@
-import { BufferAttribute, BufferGeometry, ShapeUtils, Vector2 } from "three";
-import { Brush, Evaluator, ADDITION, SUBTRACTION, INTERSECTION } from "three-bvh-csg";
-import { MeshBuilder, MeshData, healTJunctions, mergeMeshes, orient } from "./mesh";
+import { ShapeUtils, Vector2 } from "three";
+import type { BooleanKernel, BooleanMode } from "./boolean/types";
+import { MeshBuilder, MeshData, orient } from "./mesh";
 import { cleanLoop, polygonArea, V2 } from "./path2d";
 
 /** Тело вращения: замкнутый профиль (r, z) вокруг оси Z */
@@ -101,54 +101,8 @@ export function extrude(loops: V2[][], z0: number, z1: number, twistDeg = 0): Me
 
 /* ------------------------------ CSG ------------------------------ */
 
-const evaluator = new Evaluator();
-evaluator.useGroups = false;
-evaluator.attributes = ["position"];
-
-function toBrush(m: MeshData): Brush {
-  const g = new BufferGeometry();
-  g.setAttribute("position", new BufferAttribute(Float32Array.from(m.pos), 3));
-  g.setIndex(new BufferAttribute(Uint32Array.from(m.idx), 1));
-  const br = new Brush(g);
-  br.updateMatrixWorld(true);
-  return br;
-}
-
-function fromGeometry(g: BufferGeometry): MeshData {
-  const pa = g.attributes.position;
-  const pos = new Float64Array(pa.count * 3);
-  for (let i = 0; i < pa.count; i++) {
-    pos[3 * i] = pa.getX(i);
-    pos[3 * i + 1] = pa.getY(i);
-    pos[3 * i + 2] = pa.getZ(i);
-  }
-  let idx: Uint32Array;
-  if (g.index) idx = Uint32Array.from(g.index.array as ArrayLike<number>);
-  else {
-    idx = new Uint32Array(pa.count);
-    for (let i = 0; i < idx.length; i++) idx[i] = i;
-  }
-  return { pos, idx };
-}
-
-export type BoolOp = "union" | "subtract" | "intersect";
-
-export const csgWarnings: string[] = [];
-
-export function csg(op: BoolOp, a: MeshData, b: MeshData): MeshData {
-  if (!a.idx.length) return op === "union" ? b : a;
-  if (!b.idx.length) return a;
-  try {
-    const A = toBrush(a);
-    const B = toBrush(b);
-    const res = evaluator.evaluate(A, B, op === "union" ? ADDITION : op === "subtract" ? SUBTRACTION : INTERSECTION);
-    const out = fromGeometry(res.geometry);
-    res.geometry.dispose();
-    A.geometry.dispose();
-    B.geometry.dispose();
-    return orient(healTJunctions(out));
-  } catch (e) {
-    csgWarnings.push(`CSG ${op}: ${(e as Error).message}`);
-    return op === "union" ? mergeMeshes([a, b]) : a;
-  }
+/** No silent fallback: failed subtraction must never look like a valid uncut body. */
+export function csg(op: BooleanMode, a: MeshData, b: MeshData, kernel?: BooleanKernel): MeshData {
+  if (!kernel) throw new Error("CSG: BooleanKernel is required; initialize createManifoldKernel()");
+  return kernel[op](a, [b]);
 }

@@ -4,6 +4,7 @@
   "category": "washers",
   "name": { "ru": "Шайба плоская с фаской", "en": "Plain washer with chamfer, normal series, product grade A" },
   "designations": ["ISO 7090", "DIN 125 B", "ГОСТ 11371-78"],
+  "standards": [{"code": "ISO 7090", "rel": "осн."}, {"code": "DIN 125 B", "rel": "≈"}, {"code": "ГОСТ 11371-78", "rel": "≈"}],
   "description": "Плоская шайба с фаской по наружному краю с одной стороны (сторона фаски — к головке винта).",
   "params": {
     "std": { "options": [ { "v": "ISO", "l": "ISO 7090" }, { "v": "DIN", "l": "DIN 125 B" } ] }

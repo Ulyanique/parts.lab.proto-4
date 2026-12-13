@@ -1,7 +1,9 @@
 import fs from "fs";
+import { createManifoldKernel } from "../src/engine/boolean/manifold";
 import { buildCatalog, buildEntry } from "../src/engine/build";
 import { edgeReport, triCount } from "../src/engine/mesh";
 
+const kernel = await createManifoldKernel();
 const root = "src/catalog";
 const readJ = (p: string) => JSON.parse(fs.readFileSync(p, "utf8"));
 const parts = fs.readdirSync(root + "/parts").map((f) => readJ(`${root}/parts/${f}`));
@@ -15,7 +17,7 @@ for (const id of Object.keys(cat.parts)) {
   if (only && only !== "all" && only !== id) continue;
   const def = cat.parts[id];
   try {
-    const r = buildEntry(def, cat, overrides, {}, quality);
+    const r = buildEntry(def, cat, overrides, {}, quality, kernel);
     const bb = r.bbox!;
     const sz = bb.max.map((v, i) => (v - bb.min[i]).toFixed(2)).join(" × ");
     console.log(`\n${id.padEnd(14)} ${r.resolved.designation}`);

@@ -7,13 +7,14 @@ interface Props {
   cat: Catalog;
   result: BuildResult | null;
   hidden: Set<string>;
+  canExport: boolean;
   fmtMass: (g: number) => string;
   onToggle: (group: string) => void;
   onShowAll: () => void;
   onHover: (group: string | null) => void;
 }
 
-export default function BomTab({ cat, result, hidden, fmtMass, onToggle, onShowAll, onHover }: Props) {
+export default function BomTab({ cat, result, hidden, canExport, fmtMass, onToggle, onShowAll, onHover }: Props) {
   const groups = useMemo(() => {
     if (!result) return [];
     const m = new Map<string, { name: string; count: number; mass: number; part: BuildResult["instances"][number]["part"] }>();
@@ -45,9 +46,10 @@ export default function BomTab({ cat, result, hidden, fmtMass, onToggle, onShowA
             <button
               type="button"
               className="btn mono !h-5 !px-1.5 !text-[10px]"
+              disabled={!canExport}
               title="Скачать спецификацию (BOM) в CSV для Excel"
               onClick={() =>
-                download(new Blob([buildBomCsv(result, cat)], { type: "text/csv;charset=utf-8" }), `${fileBase(result)}_bom.csv`)
+                canExport && download(new Blob([buildBomCsv(result, cat)], { type: "text/csv;charset=utf-8" }), `${fileBase(result)}_bom.csv`)
               }
             >
               CSV

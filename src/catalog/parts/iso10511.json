@@ -4,6 +4,7 @@
   "category": "nuts",
   "name": { "ru": "Гайка самоконтрящаяся с полимерным кольцом (низкая)", "en": "Prevailing torque nut with non-metallic insert, thin" },
   "designations": ["ISO 10511", "DIN 985"],
+  "standards": [{"code": "ISO 10511", "rel": "осн."}, {"code": "DIN 985", "rel": "≈"}],
   "description": "Стальной корпус с воротником и вставка из полиамида. Внутренний диаметр кольца меньше D₁ резьбы — создаёт момент самоторможения. Высота металлической части принята 0,72·m.",
   "table": { "ref": "nyloc_nut", "key": "size" },
   "params": {

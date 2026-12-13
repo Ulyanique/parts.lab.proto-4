@@ -4,6 +4,7 @@
   "category": "bolts",
   "name": { "ru": "Винт с цилиндрической головкой и внутренним шестигранником", "en": "Hexagon socket head cap screw" },
   "designations": ["ISO 4762", "DIN 912", "ГОСТ 11738-84"],
+  "standards": [{"code": "ISO 4762", "rel": "осн."}, {"code": "DIN 912", "rel": "≈"}, {"code": "ГОСТ 11738-84", "rel": "≈"}],
   "description": "Головка с внутренним шестигранником, коническое дно гнезда 118°, фаска входа. Резьба ISO 68-1, 6g. Длина резьбы b по таблице стандарта.",
   "table": { "ref": "socket_head", "key": "size" },
   "params": {

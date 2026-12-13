@@ -1,0 +1,706 @@
+{
+  "schema": "labs.material-conformance-report/1",
+  "inputs": {
+    "suiteSha256": "21da1a649b6c3de12a792a9253f2495a05217f4308592ce0fcf0012063530634",
+    "localParserSha256": "3f8744ac4b1e626ce2d45d39f79c2e0dbac7eee025909e46bd92fe06991f1de8",
+    "schemaSha256": "aab2cadc69281feed7e0547b6dc89214f05a2f356ff884b67ef107009249e731"
+  },
+  "local": "parts-4 current checkout",
+  "peer": {
+    "revision": "f9537fa61b17c107b2efb9100ec9921b524256ed",
+    "executed": true
+  },
+  "cases": 40,
+  "failed": 0,
+  "knownDivergences": [
+    "native4-extra-field",
+    "native4-density-conflict",
+    "native4-name-conflict",
+    "native4-coat-conflict",
+    "native3-coat-conflict",
+    "native3-missing-portable"
+  ],
+  "meaning": "PASS means matches explicit stage expectations, including known gaps; not full compatibility/adoption.",
+  "results": [
+    {
+      "id": "native4-real",
+      "scope": "capability",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": true,
+        "import3": true
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": true,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "native3-real",
+      "scope": "capability",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "native3-uv",
+      "scope": "capability",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "appearance-only",
+      "scope": "capability",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "appearance-density",
+      "scope": "capability",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "opaque-graph",
+      "scope": "capability",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "graph-with-appearance",
+      "scope": "capability",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "schema-version",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "invalid-id",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "empty-name",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "bad-source-sha",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "unknown-top-level",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "bad-color",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "metalness-range",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "roughness-negative",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "ior-range",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "film-length",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "film-negative",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "density-negative",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "density-unlabelled",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "source-extra",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "no-content",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "unknown-dialect",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "native-version",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "native3-extra-field",
+      "scope": "agreement",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "native4-extra-field",
+      "scope": "divergence",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": true
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "film-reversed",
+      "scope": "semantic",
+      "actual": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "native4-density-conflict",
+      "scope": "divergence",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "native4-name-conflict",
+      "scope": "divergence",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "native4-coat-conflict",
+      "scope": "divergence",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "native3-density-conflict",
+      "scope": "semantic",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "native3-coat-conflict",
+      "scope": "divergence",
+      "actual": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "expected": {
+        "schema": true,
+        "archive4": true,
+        "native4": false,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "native3-missing-portable",
+      "scope": "divergence",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": true
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": true
+      },
+      "mismatches": []
+    },
+    {
+      "id": "invalid-json",
+      "scope": "security",
+      "actual": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": false,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "unsafe-proto",
+      "scope": "security",
+      "actual": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "nonfinite",
+      "scope": "security",
+      "actual": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "budget-bytes",
+      "scope": "security",
+      "actual": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "budget-depth",
+      "scope": "security",
+      "actual": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "budget-items",
+      "scope": "security",
+      "actual": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    },
+    {
+      "id": "budget-utf8",
+      "scope": "security",
+      "actual": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "expected": {
+        "schema": true,
+        "archive4": false,
+        "native4": false,
+        "import3": false
+      },
+      "mismatches": []
+    }
+  ]
+}

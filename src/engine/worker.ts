@@ -1,4 +1,5 @@
 /// <reference lib="webworker" />
+import { loadBrowserKernel } from "./boolean/browser";
 import { catalog } from "../catalog";
 import { buildEntry, PartDef, Quality } from "./build";
 import { serializeBuildResult } from "./serialize";
@@ -11,10 +12,12 @@ export interface WorkerRequest {
   quality: Quality;
 }
 
-self.onmessage = (event: MessageEvent<WorkerRequest>) => {
+let kernel: ReturnType<typeof loadBrowserKernel> | undefined;
+
+self.onmessage = async (event: MessageEvent<WorkerRequest>) => {
   const { reqId, def, values, slots, quality } = event.data;
   try {
-    const result = buildEntry(def, catalog, values, slots, quality);
+    const result = buildEntry(def, catalog, values, slots, quality, await (kernel ??= loadBrowserKernel()));
     const { payload, transferables } = serializeBuildResult(result);
     self.postMessage({ reqId, ok: true, result: payload }, transferables);
   } catch (e) {

@@ -35,7 +35,9 @@ describe("engine/solids", () => {
     expect(Math.abs(signedVolume(frustum))).toBeLessThan(expected * 1.05);
   });
 
-  it("csg subtract cuts a hole cleanly", () => {
+  it("csg subtract cuts a hole cleanly", async () => {
+    const { createManifoldKernel } = await import("../boolean/manifold");
+    const kernel = await createManifoldKernel();
     const outer = extrude(
       [
         [
@@ -60,7 +62,7 @@ describe("engine/solids", () => {
       -1,
       11,
     );
-    const cut = csg("subtract", outer, inner);
+    const cut = csg("subtract", outer, inner, kernel);
     expect(triCount(cut)).toBeGreaterThan(0);
     // 20*20*10 - 10*10*10 = 4000 - 1000 = 3000
     expect(Math.abs(signedVolume(cut))).toBeCloseTo(3000, 0);

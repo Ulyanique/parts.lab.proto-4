@@ -6,7 +6,18 @@
  */
 
 export type Scope = Record<string, any>;
-type Node = (s: Scope) => any;
+export interface ExpressionTable {
+  readonly cols: readonly string[];
+  readonly rows: Readonly<Record<string, readonly unknown[]>>;
+}
+
+/** Data-only context, supplied per evaluation; cached programs never capture a catalog. */
+export interface ExpressionContext {
+  readonly tables?: Readonly<Record<string, ExpressionTable>>;
+}
+
+const EMPTY_CONTEXT: ExpressionContext = Object.freeze({});
+type Node = (s: Scope, context?: ExpressionContext) => any;
 
 interface Tok {
   t: "num" | "id" | "str" | "op" | "end";
@@ -15,11 +26,6 @@ interface Tok {
 
 const D2R = Math.PI / 180;
 const R2D = 180 / Math.PI;
-
-let tableResolver: ((name: string) => any) | null = null;
-export function setTableResolver(fn: (name: string) => any) {
-  tableResolver = fn;
-}
 
 function tokenize(src: string): Tok[] {
   const out: Tok[] = [];
@@ -46,6 +52,7 @@ function tokenize(src: string): Tok[] {
       let j = i + 1;
       let s = "";
       while (j < src.length && src[j] !== c) s += src[j++];
+      if (j >= src.length) throw new Error("Незакрытая строка в выражении");
       out.push({ t: "str", v: s });
       i = j + 1;
       continue;
@@ -69,7 +76,7 @@ function tokenize(src: string): Tok[] {
 
 const num = (x: any): number => (typeof x === "number" ? x : Number(x));
 
-const FN: Record<string, (a: any[], s: Scope) => any> = {
+const FN: Record<string, (a: any[], s: Scope, context: ExpressionContext) => any> = {
   sin: (a) => Math.sin(num(a[0]) * D2R),
   cos: (a) => Math.cos(num(a[0]) * D2R),
   tan: (a) => Math.tan(num(a[0]) * D2R),
@@ -112,21 +119,27 @@ const FN: Record<string, (a: any[], s: Scope) => any> = {
   len: (a) => a[0].length,
   has: (a) => (a[0] as any[]).includes(a[1]),
   range: (a) => {
-    const out: number[] = [];
-    const s = a[2] == null ? 1 : num(a[2]);
-    for (let v = num(a[0]); v <= num(a[1]) + 1e-9; v += s) out.push(Math.round(v * 1e6) / 1e6);
-    return out;
+    const start = num(a[0]), end = num(a[1]);
+    const step = a[2] == null ? 1 : num(a[2]);
+    if (![start, end, step].every(Number.isFinite) || step <= 0) {
+      throw new Error("range(): нужны конечные границы и положительный шаг");
+    }
+    const count = Math.max(0, Math.floor((end - start + 1e-9) / step) + 1);
+    if (!Number.isSafeInteger(count) || count > 10000) throw new Error("range(): лимит 10000 элементов");
+    return Array.from({ length: count }, (_, i) => Math.round((start + i * step) * 1e6) / 1e6);
   },
   str: (a) => String(a[0]),
   fmt: (a) => {
     const d = a[1] == null ? 2 : num(a[1]);
     return String(parseFloat(num(a[0]).toFixed(d)));
   },
-  tbl: (a) => {
-    if (!tableResolver) throw new Error("tbl(): таблицы не подключены");
-    const t = tableResolver(String(a[0]));
+  tbl: (a, _scope, context) => {
+    if (!context.tables) throw new Error("tbl(): таблицы не подключены");
+    const name = String(a[0]);
+    const t = Object.prototype.hasOwnProperty.call(context.tables, name) ? context.tables[name] : undefined;
     if (!t) throw new Error(`tbl(): нет таблицы «${a[0]}»`);
-    const row = t.rows[String(a[1])];
+    const key = String(a[1]);
+    const row = Object.prototype.hasOwnProperty.call(t.rows, key) ? t.rows[key] : undefined;
     if (!row) throw new Error(`tbl(): нет строки «${a[1]}» в «${a[0]}»`);
     const ci = t.cols.indexOf(String(a[2]));
     if (ci < 0) throw new Error(`tbl(): нет колонки «${a[2]}» в «${a[0]}»`);
@@ -163,7 +176,7 @@ class Parser {
       const a = this.ternary();
       this.expect(":");
       const b = this.ternary();
-      return (s) => (c(s) ? a(s) : b(s));
+      return (s, context = EMPTY_CONTEXT) => (c(s, context) ? a(s, context) : b(s, context));
     }
     return c;
   }
@@ -173,7 +186,7 @@ class Parser {
       this.i++;
       const L = l;
       const r = this.and();
-      l = (s) => L(s) || r(s);
+      l = (s, context = EMPTY_CONTEXT) => L(s, context) || r(s, context);
     }
     return l;
   }
@@ -183,7 +196,7 @@ class Parser {
       this.i++;
       const L = l;
       const r = this.eq();
-      l = (s) => L(s) && r(s);
+      l = (s, context = EMPTY_CONTEXT) => L(s, context) && r(s, context);
     }
     return l;
   }
@@ -194,7 +207,7 @@ class Parser {
       this.i++;
       const L = l;
       const r = this.rel();
-      l = op === "==" ? (s) => L(s) == r(s) : (s) => L(s) != r(s);
+      l = op === "==" ? (s, context = EMPTY_CONTEXT) => L(s, context) == r(s, context) : (s, context = EMPTY_CONTEXT) => L(s, context) != r(s, context);
     }
     return l;
   }
@@ -205,10 +218,10 @@ class Parser {
       this.i++;
       const L = l;
       const r = this.add();
-      if (op === "<") l = (s) => L(s) < r(s);
-      else if (op === ">") l = (s) => L(s) > r(s);
-      else if (op === "<=") l = (s) => L(s) <= r(s);
-      else l = (s) => L(s) >= r(s);
+      if (op === "<") l = (s, context = EMPTY_CONTEXT) => L(s, context) < r(s, context);
+      else if (op === ">") l = (s, context = EMPTY_CONTEXT) => L(s, context) > r(s, context);
+      else if (op === "<=") l = (s, context = EMPTY_CONTEXT) => L(s, context) <= r(s, context);
+      else l = (s, context = EMPTY_CONTEXT) => L(s, context) >= r(s, context);
     }
     return l;
   }
@@ -219,7 +232,7 @@ class Parser {
       this.i++;
       const L = l;
       const r = this.mul();
-      l = op === "+" ? (s) => L(s) + r(s) : (s) => L(s) - r(s);
+      l = op === "+" ? (s, context = EMPTY_CONTEXT) => L(s, context) + r(s, context) : (s, context = EMPTY_CONTEXT) => L(s, context) - r(s, context);
     }
     return l;
   }
@@ -230,9 +243,9 @@ class Parser {
       this.i++;
       const L = l;
       const r = this.unary();
-      if (op === "*") l = (s) => L(s) * r(s);
-      else if (op === "/") l = (s) => L(s) / r(s);
-      else l = (s) => L(s) % r(s);
+      if (op === "*") l = (s, context = EMPTY_CONTEXT) => L(s, context) * r(s, context);
+      else if (op === "/") l = (s, context = EMPTY_CONTEXT) => L(s, context) / r(s, context);
+      else l = (s, context = EMPTY_CONTEXT) => L(s, context) % r(s, context);
     }
     return l;
   }
@@ -240,7 +253,7 @@ class Parser {
     if (this.isOp("-")) {
       this.i++;
       const u = this.unary();
-      return (s) => -u(s);
+      return (s, context = EMPTY_CONTEXT) => -u(s, context);
     }
     if (this.isOp("+")) {
       this.i++;
@@ -249,7 +262,7 @@ class Parser {
     if (this.isOp("!")) {
       this.i++;
       const u = this.unary();
-      return (s) => !u(s);
+      return (s, context = EMPTY_CONTEXT) => !u(s, context);
     }
     return this.pow();
   }
@@ -258,7 +271,7 @@ class Parser {
     if (this.isOp("^")) {
       this.i++;
       const e = this.unary();
-      return (s) => Math.pow(base(s), e(s));
+      return (s, context = EMPTY_CONTEXT) => Math.pow(base(s, context), e(s, context));
     }
     return base;
   }
@@ -269,7 +282,7 @@ class Parser {
       const idx = this.ternary();
       this.expect("]");
       const N = n;
-      n = (s) => N(s)[idx(s)];
+      n = (s, context = EMPTY_CONTEXT) => N(s, context)[idx(s, context)];
     }
     return n;
   }
@@ -301,10 +314,10 @@ class Parser {
         this.expect(")");
         const f = FN[name];
         if (!f) throw new Error(`Неизвестная функция ${name}() в выражении: ${this.src}`);
-        return (s) => f(args.map((a) => a(s)), s);
+        return (s, context = EMPTY_CONTEXT) => f(args.map((a) => a(s, context)), s, context);
       }
       return (s) => {
-        if (name in s) return s[name];
+        if (Object.prototype.hasOwnProperty.call(s, name)) return s[name];
         if (name === "pi" || name === "PI") return Math.PI;
         if (name === "true") return true;
         if (name === "false") return false;
@@ -328,7 +341,7 @@ class Parser {
         }
       }
       this.expect("]");
-      return (s) => items.map((a) => a(s));
+      return (s, context = EMPTY_CONTEXT) => items.map((a) => a(s, context));
     }
     throw new Error(`Неожиданный токен в выражении: ${this.src}`);
   }
@@ -339,40 +352,62 @@ const cache = new Map<string, Node>();
 export function compile(src: string): Node {
   let n = cache.get(src);
   if (!n) {
-    n = new Parser(tokenize(src), src).parse();
+    if (src.length > 4096) throw new Error("Выражение слишком длинное (лимит 4096)");
+    const tokens = tokenize(src);
+    if (tokens.length > 512) throw new Error("Слишком много токенов в выражении (лимит 512)");
+    let depth = 0;
+    for (const t of tokens) {
+      if (t.t === "op" && (t.v === "(" || t.v === "[")) depth++;
+      if (depth > 40) throw new Error("Выражение слишком вложенное (лимит 40)");
+      if (t.t === "op" && (t.v === ")" || t.v === "]")) depth--;
+    }
+    n = new Parser(tokens, src).parse();
+    if (cache.size >= 1000) cache.delete(cache.keys().next().value!);
     cache.set(src, n);
   }
   return n;
 }
 
-export function evaluate(src: string, scope: Scope): any {
-  return compile(src)(scope);
+export function evaluate(src: string, scope: Scope, context: ExpressionContext = EMPTY_CONTEXT): any {
+  return compile(src)(scope, context);
 }
 
 /** Число → число; строка → выражение; массив → поэлементно; объект → как есть */
-export function ev(v: any, scope: Scope): any {
+export function ev(v: any, scope: Scope, context: ExpressionContext = EMPTY_CONTEXT): any {
   if (typeof v === "number" || typeof v === "boolean" || v == null) return v;
-  if (typeof v === "string") return evaluate(v, scope);
-  if (Array.isArray(v)) return v.map((x) => ev(x, scope));
+  if (typeof v === "string") return evaluate(v, scope, context);
+  if (Array.isArray(v)) return v.map((x) => ev(x, scope, context));
   return v;
 }
 
-export function evNum(v: any, scope: Scope, fallback = 0): number {
+export function evNum(v: any, scope: Scope, fallback = 0, context: ExpressionContext = EMPTY_CONTEXT): number {
   if (v == null) return fallback;
-  const r = ev(v, scope);
+  const r = ev(v, scope, context);
   const n = Number(r);
   if (!Number.isFinite(n)) throw new Error(`Выражение «${String(v)}» не является числом (${String(r)})`);
   return n;
 }
 
 /** Шаблон «Болт M{size}×{l}» — в фигурных скобках выражения */
-export function template(tpl: string, scope: Scope): string {
+export function template(tpl: string, scope: Scope, context: ExpressionContext = EMPTY_CONTEXT): string {
   return tpl.replace(/\{([^}]+)\}/g, (_m, e) => {
     try {
-      const v = evaluate(e, scope);
+      const v = evaluate(e, scope, context);
       return typeof v === "number" ? String(parseFloat(v.toFixed(3))) : String(v);
     } catch {
       return "?";
     }
   });
 }
+
+/** Explicit scoped facade for consumers with many expressions (builds, paths, assemblies). */
+export function createEvaluator(context: ExpressionContext = EMPTY_CONTEXT) {
+  return {
+    evaluate: (src: string, scope: Scope) => evaluate(src, scope, context),
+    ev: (value: any, scope: Scope) => ev(value, scope, context),
+    evNum: (value: any, scope: Scope, fallback = 0) => evNum(value, scope, fallback, context),
+    template: (text: string, scope: Scope) => template(text, scope, context),
+  };
+}
+export type Evaluator = ReturnType<typeof createEvaluator>;
+export const defaultEvaluator: Evaluator = createEvaluator();

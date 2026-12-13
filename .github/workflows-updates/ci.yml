@@ -7,30 +7,58 @@ on:
 
 jobs:
   verify:
-    name: Typecheck, Test & Build
+    name: Application — Types, Tests & Production Browser
     runs-on: ubuntu-latest
-
+    timeout-minutes: 10
     steps:
       - name: Checkout
         uses: actions/checkout@v4
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-
       - name: Install dependencies
         run: npm ci
-
       - name: Typecheck
         run: npm run typecheck
-
       - name: Unit & Integration Tests
         run: npm test
+      - name: Passport Metadata Audit
+        run: npm run audit -- --json=out/passport-audit.json
+      - name: Production Build & Browser Regression Tests
+        run: npm run test:browser
+      - name: Browser Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-screenshots
+          path: |
+            out/browser-*.png
+            out/passport-audit.json
+          if-no-files-found: ignore
 
+  geometry:
+    name: Strict Catalog Geometry & Cross-quality Regressions
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
       - name: Catalog Geometry Verification
-        run: npm run test:catalog
-
-      - name: Production Build
-        run: npm run build
+        run: npm run test:catalog -- --json=out/geometry-report-draft.json
+      - name: Cross-quality Regression and Tolerance Sweep
+        run: npm run test:catalog -- --quality=all --regressions --tolerance-sweep --json=out/geometry-report-regressions.json
+      - name: Geometry Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: geometry-reports
+          path: out/geometry-report-*.json

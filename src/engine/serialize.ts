@@ -26,6 +26,7 @@ export function serializeBuildResult(res: BuildResult): {
     for (const body of ins.part.bodies) {
       if (body.mesh.pos.buffer instanceof ArrayBuffer) transferSet.add(body.mesh.pos.buffer);
       if (body.mesh.idx.buffer instanceof ArrayBuffer) transferSet.add(body.mesh.idx.buffer);
+      if (body.mesh.surface?.buffer instanceof ArrayBuffer) transferSet.add(body.mesh.surface.buffer);
     }
   }
 

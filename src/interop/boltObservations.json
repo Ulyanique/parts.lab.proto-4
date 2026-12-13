@@ -1,0 +1,10 @@
+{
+  "schema": "labs.bolt-ui-observations/1",
+  "profile": "iso4017-m10x40-zinc/1",
+  "peerRevision": "fe773e61708950be7c36cb20eb14a913b40f5b29",
+  "measurements": [
+    { "id": "peer-default", "label": "Proto-3 · исходное качество", "massG": 31.322531151948503 },
+    { "id": "local-draft", "label": "Proto-4 · draft", "massG": 30.431406603212366 },
+    { "id": "local-fine", "label": "Proto-4 · fine", "massG": 30.522721602503747 }
+  ]
+}

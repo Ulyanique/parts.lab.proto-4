@@ -21,3 +21,6 @@ Thumbs.db
 .idea/
 *.swp
 *.swo
+
+# Connected-app download staging (canonical copies are in docs/labs)
+google_drive/

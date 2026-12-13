@@ -1,4 +1,4 @@
-import { ev, evNum, Scope } from "./expr";
+import { defaultEvaluator, type Evaluator, type Scope } from "./expr";
 
 export type V2 = [number, number];
 
@@ -126,7 +126,8 @@ function roundCorners(nodes: PN[], closed: boolean, segFull: number): V2[] {
  *   {p:[x,y], r, c}                          — то же объектом
  *   {arc:[cx, cy, R, a0°, a1°]}              — дуга (a1<a0 — по часовой)
  */
-export function buildPath(items: any[], scope: Scope, segFull: number, closed: boolean): V2[] {
+export function buildPath(items: any[], scope: Scope, segFull: number, closed: boolean, expr: Evaluator = defaultEvaluator): V2[] {
+  const { ev, evNum } = expr;
   const nodes: PN[] = [];
   for (const raw of items) {
     if (Array.isArray(raw)) {
@@ -167,7 +168,8 @@ function xf(pts: V2[], at: V2 | null, rotDeg: number): V2[] {
   return pts.map(([x, y]) => [x * c - y * s + (at ? at[0] : 0), x * s + y * c + (at ? at[1] : 0)] as V2);
 }
 
-function outline(sh: any, scope: Scope, segFull: number): V2[] {
+function outline(sh: any, scope: Scope, segFull: number, expr: Evaluator): V2[] {
+  const { ev, evNum } = expr;
   switch (sh.type) {
     case "circle": {
       const r = sh.r != null ? evNum(sh.r, scope) : evNum(sh.d, scope) / 2;
@@ -220,7 +222,7 @@ function outline(sh: any, scope: Scope, segFull: number): V2[] {
       return cleanLoop(pts, true);
     }
     case "path":
-      return buildPath(sh.pts, scope, segFull, true);
+      return buildPath(sh.pts, scope, segFull, true, expr);
     case "keyed_bore": {
       // отверстие со шпоночным пазом (ISO 773 / DIN 6885-1): d, b, t2 (от низа отверстия: d + t2)
       const d = evNum(sh.d, scope),
@@ -246,19 +248,20 @@ function outline(sh: any, scope: Scope, segFull: number): V2[] {
       return pts;
     }
     case "gear":
-      return gearOutline(sh, scope, segFull);
+      return gearOutline(sh, scope, segFull, expr);
     default:
       throw new Error("Неизвестный тип формы: " + sh.type);
   }
 }
 
 /** Список контуров: [внешний, ...отверстия] */
-export function buildLoops(sh: any, scope: Scope, segFull: number): V2[][] {
+export function buildLoops(sh: any, scope: Scope, segFull: number, expr: Evaluator = defaultEvaluator): V2[][] {
+  const { ev, evNum } = expr;
   const at = sh.at ? (ev(sh.at, scope) as V2) : null;
   const rot = evNum(sh.rot, scope, 0);
-  const loops: V2[][] = [xf(outline(sh, scope, segFull), at, rot)];
+  const loops: V2[][] = [xf(outline(sh, scope, segFull, expr), at, rot)];
   for (const h of sh.holes || []) {
-    const hl = buildLoops(h, scope, segFull);
+    const hl = buildLoops(h, scope, segFull, expr);
     loops.push(hl[0]);
   }
   return loops;
@@ -268,7 +271,8 @@ export function buildLoops(sh: any, scope: Scope, segFull: number): V2[][] {
 /*  Эвольвентное зубчатое колесо (ISO 53 / ГОСТ 13755-81)               */
 /* ------------------------------------------------------------------ */
 
-function gearOutline(sh: any, scope: Scope, segFull: number): V2[] {
+function gearOutline(sh: any, scope: Scope, segFull: number, expr: Evaluator): V2[] {
+  const { evNum } = expr;
   const m = evNum(sh.m, scope);
   const z = Math.round(evNum(sh.z, scope));
   const alpha = evNum(sh.alpha, scope, 20) * D2R;

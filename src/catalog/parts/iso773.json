@@ -4,6 +4,7 @@
   "category": "keys",
   "name": { "ru": "Шпонка призматическая", "en": "Parallel key" },
   "designations": ["ISO 773", "DIN 6885-1", "ГОСТ 23360-78"],
+  "standards": [{"code": "ISO 773", "rel": "осн."}, {"code": "DIN 6885-1", "rel": "≈"}, {"code": "ГОСТ 23360-78", "rel": "≈"}],
   "description": "Формы A (оба торца скруглены), B (оба торца прямые), C (один торец скруглён). Фаска по периметру c. Размеры пазов t₁ и t₂ — в таблице размеров.",
   "table": { "ref": "key_parallel", "key": "size" },
   "params": {

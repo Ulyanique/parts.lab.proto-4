@@ -4,6 +4,7 @@
   "category": "bolts",
   "name": { "ru": "Винт с потайной головкой и внутренним шестигранником", "en": "Hexagon socket countersunk head screw" },
   "designations": ["ISO 10642", "DIN 7991"],
+  "standards": [{"code": "ISO 10642", "rel": "осн."}, {"code": "DIN 7991", "rel": "≈"}],
   "description": "Потайная головка 90°, длина l измеряется от плоскости торца головки до конца винта. Резьба до головки.",
   "table": { "ref": "button_csk", "key": "size" },
   "params": {

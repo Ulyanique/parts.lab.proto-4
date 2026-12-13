@@ -20,7 +20,7 @@ export default function AxesIndicator({ axes, onView }: Props) {
 
   return (
     <div
-      className="absolute bottom-3 left-3 select-none"
+      className="viewport-axes absolute bottom-3 left-3 select-none"
       title="Нажмите на ось X / Y / Z для выравнивания камеры"
     >
       <svg width={64} height={64} viewBox="0 0 64 64" className="overflow-visible">

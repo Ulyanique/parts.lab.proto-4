@@ -4,6 +4,8 @@
   "category": "nuts",
   "name": { "ru": "Гайка шестигранная, нормальная высота", "en": "Hexagon nut, style 1" },
   "designations": ["ISO 4032", "DIN 934", "ГОСТ 5915-70"],
+  "standards": [{"code": "ISO 4032", "rel": "осн."}, {"code": "DIN 934", "rel": "≈"}, {"code": "ГОСТ 5915-70", "rel": "≈"}],
+  "notes": ["DIN 934 и ГОСТ 5915-70 — близкие ссылки, не подтверждение одинаковой высоты и размеров под ключ; сверка изданий не выполнялась."],
   "description": "Шестигранник с фасками 30° с обеих сторон, зенковка 120° на входе резьбы, внутренняя резьба по ISO 68-1 (D1 = D − 1,0825·P, поле 6H).",
   "table": { "ref": "hex_nut", "key": "size" },
   "params": {
@@ -42,7 +44,7 @@
       "name": "Корпус",
       "material": "main",
       "solid": {
-        "type": "subtract",
+        "type": "subtract", "surface": {"all": "forged", "clip": "trimmed"}, "surfaceClip": "s/2",
         "children": [
           {
             "type": "intersect",
@@ -58,7 +60,7 @@
     {
       "name": "Резьба",
       "material": "main",
-      "solid": { "type": "thread", "internal": true, "major": "d", "pitch": "P", "z0": 0, "z1": "m", "outer": "R", "hand": "hand", "clip": "clip" }
+      "solid": { "type": "thread", "surface": {"all": "tapped"}, "internal": true, "major": "d", "pitch": "P", "z0": 0, "z1": "m", "outer": "R", "hand": "hand", "clip": "clip" }
     }
   ]
 }

@@ -2,18 +2,26 @@ import { useState } from "react";
 import { BuildResult, Catalog, PartDef, Resolved } from "../engine/build";
 import { cn } from "../utils/cn";
 import { fmtDimensions, fmtMass, fmtVolume } from "../utils/format";
+import PassportSummary from "./inspector/PassportSummary";
 import ParamRow from "./inspector/ParamRow";
 import BomTab from "./inspector/BomTab";
 import DimsTab from "./inspector/DimsTab";
 import ExportBar from "./inspector/ExportBar";
+import MaterialBridge from "./inspector/MaterialBridge";
+import type { AppearanceBridge } from "../interop/appearanceBridge";
 import JsonTab from "./inspector/JsonTab";
+import BoltPairExchange from "./inspector/BoltPairExchange";
 
 interface Props {
   cat: Catalog;
+  appearance?: { materialId: string; bridge: AppearanceBridge };
+  onAppearance: (materialId: string, bridge: AppearanceBridge) => void;
+  onClearAppearance: () => void;
   def: PartDef;
   resolved: Resolved;
   result: BuildResult | null;
   hidden: Set<string>;
+  canExport: boolean;
   hasCustomParams: boolean;
   isCustomJson: boolean;
   onValue: (key: string, v: any) => void;
@@ -22,6 +30,7 @@ interface Props {
   onApplyJson: (next: PartDef) => void;
   onResetJson: () => void;
   onCopyLink: () => Promise<boolean>;
+  onApplyBoltPair: () => void;
   onToggle: (group: string) => void;
   onShowAll: () => void;
   onHover: (group: string | null) => void;
@@ -29,10 +38,14 @@ interface Props {
 
 export default function Inspector({
   cat,
+  appearance,
+  onAppearance,
+  onClearAppearance,
   def,
   resolved,
   result,
   hidden,
+  canExport,
   hasCustomParams,
   isCustomJson,
   onValue,
@@ -41,6 +54,7 @@ export default function Inspector({
   onApplyJson,
   onResetJson,
   onCopyLink,
+  onApplyBoltPair,
   onToggle,
   onShowAll,
   onHover,
@@ -78,7 +92,7 @@ export default function Inspector({
   ];
 
   return (
-    <aside className="flex h-full min-h-0 flex-col border-l border-[var(--line)] bg-white">
+    <aside aria-label="Параметры и экспорт" className="inspector-panel flex h-full min-h-0 flex-col border-l border-[var(--line)] bg-white">
       {/* паспорт */}
       <div className="border-b border-[var(--line)] p-3">
         <div className="mb-1 flex items-center justify-between gap-2">
@@ -105,13 +119,7 @@ export default function Inspector({
             {copiedDesig ? "✓" : "⧉"}
           </span>
         </button>
-        <div className="mt-1 flex flex-wrap gap-1">
-          {def.designations.map((d) => (
-            <span key={d} className="mono border border-zinc-300 px-1.5 text-[10px] leading-[16px] text-zinc-600">
-              {d}
-            </span>
-          ))}
-        </div>
+        <PassportSummary def={def} />
         <div className="mt-3 grid grid-cols-2 gap-px border border-[var(--line)] bg-[var(--line)]">
           {[
             ["Масса", result ? fmtMass(result.mass) : "—"],
@@ -158,7 +166,7 @@ export default function Inspector({
                 {resolved.slots.map((s) => (
                   <div key={s.key} className="grid grid-cols-[104px_1fr] items-center gap-2 py-1.5">
                     <label className="text-[11px] leading-[14px] text-zinc-600">{s.label}</label>
-                    <select className="h-7 w-full border border-[var(--line)] bg-white px-1.5 text-[12px]" value={s.value} onChange={(e) => onSlot(s.key, e.target.value)}>
+                    <select aria-label={s.label} className="h-7 w-full border border-[var(--line)] bg-white px-1.5 text-[12px]" value={s.value} onChange={(e) => onSlot(s.key, e.target.value)}>
                       {s.options.map((o) => (
                         <option key={o} value={o}>
                           {cat.materials[o]?.name ?? o}
@@ -172,13 +180,17 @@ export default function Inspector({
                 </div>
               </>
             )}
+            {def.id === "iso4017" && <BoltPairExchange key={`bolt-pair:${def.id}`} def={def} resolved={resolved} catalog={cat}
+              custom={isCustomJson} appearance={Boolean(appearance)} disabled={!canExport} onApply={onApplyBoltPair} />}
+            <MaterialBridge key={def.id} targets={[...new Set(result?.instances.flatMap((i) => i.part.bodies.map((b) => b.material)) ?? [])].map((id) => ({ id, name: cat.materials[id]?.name ?? id }))}
+              active={appearance} onApply={onAppearance} onClear={onClearAppearance} disabled={!canExport} />
           </div>
         )}
 
         {tab === "dims" && <DimsTab resolved={resolved} result={result} size={size} />}
 
         {tab === "bom" && (
-          <BomTab cat={cat} result={result} hidden={hidden} fmtMass={fmtMass} onToggle={onToggle} onShowAll={onShowAll} onHover={onHover} />
+          <BomTab canExport={canExport} cat={cat} result={result} hidden={hidden} fmtMass={fmtMass} onToggle={onToggle} onShowAll={onShowAll} onHover={onHover} />
         )}
 
         {tab === "json" && (
@@ -186,7 +198,7 @@ export default function Inspector({
         )}
       </div>
 
-      <ExportBar cat={cat} def={def} result={result} hidden={hidden} />
+      <ExportBar hasAppearance={Boolean(appearance)} canExport={canExport} cat={cat} def={def} result={result} hidden={hidden} />
     </aside>
   );
 }

@@ -39,7 +39,8 @@ export default function Sidebar({ cat, selected, lang, favorites, onSelect, onTo
     const onKey = (e: KeyboardEvent) => {
       const tag = (e.target as HTMLElement | null)?.tagName;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || e.metaKey || e.ctrlKey || e.altKey) return;
-      if (e.key === "/") {
+      if (e.target instanceof Element && e.target.closest("dialog[open]")) return;
+      if (e.key === "/" && inputRef.current?.checkVisibility()) {
         e.preventDefault();
         inputRef.current?.focus();
         inputRef.current?.select();
@@ -52,7 +53,7 @@ export default function Sidebar({ cat, selected, lang, favorites, onSelect, onTo
   const isEn = lang === "en";
 
   return (
-    <aside className="flex h-full min-h-0 flex-col border-r border-[var(--line)] bg-white">
+    <aside aria-label={isEn ? "Parts catalog" : "Каталог деталей"} className="catalog-panel flex h-full min-h-0 flex-col border-r border-[var(--line)] bg-white">
       <div className="flex items-center gap-1.5 border-b border-[var(--line)] p-3">
         <div className="relative flex-1">
           <input
@@ -62,9 +63,10 @@ export default function Sidebar({ cat, selected, lang, favorites, onSelect, onTo
             onChange={(e) => setQ(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === "Escape") {
-                if (q) setQ("");
+                if (q) { e.preventDefault(); setQ(""); }
                 else inputRef.current?.blur();
               } else if (e.key === "Enter") {
+                e.preventDefault();
                 const first = sections[0]?.subs[0]?.items[0];
                 if (first) {
                   onSelect(first.id);
@@ -80,7 +82,7 @@ export default function Sidebar({ cat, selected, lang, favorites, onSelect, onTo
               type="button"
               aria-label={isEn ? "Clear search" : "Очистить поиск"}
               onClick={() => setQ("")}
-              className="absolute right-1.5 top-1/2 -translate-y-1/2 px-1 text-[13px] leading-none text-zinc-400 hover:text-zinc-900"
+              className="search-clear absolute right-1.5 top-1/2 -translate-y-1/2 px-1 text-[13px] leading-none text-zinc-400 hover:text-zinc-900"
             >
               ×
             </button>
@@ -91,6 +93,7 @@ export default function Sidebar({ cat, selected, lang, favorites, onSelect, onTo
           className="btn !h-8 !px-2 text-[12px]"
           data-on={onlyFav}
           onClick={() => setOnlyFav((v) => !v)}
+          aria-label={isEn ? "Show favorites only" : "Показать только избранные"}
           title={isEn ? "Show favorites only" : "Показать только избранные"}
         >
           ★
@@ -140,9 +143,10 @@ export default function Sidebar({ cat, selected, lang, favorites, onSelect, onTo
                         <button
                           type="button"
                           onClick={() => onToggleFavorite(p.id)}
+                          aria-label={fav ? (isEn ? "Remove from favorites" : "Убрать из избранного") : isEn ? "Add to favorites" : "В избранное"}
                           title={fav ? (isEn ? "Remove from favorites" : "Убрать из избранного") : isEn ? "Add to favorites" : "В избранное"}
                           className={cn(
-                            "px-2 py-1.5 text-[12px] leading-none transition-opacity",
+                            "favorite-toggle px-2 py-1.5 text-[12px] leading-none transition-opacity",
                             fav ? "text-amber-500 opacity-100" : "text-zinc-300 opacity-0 hover:text-zinc-600 group-hover:opacity-100",
                           )}
                         >
